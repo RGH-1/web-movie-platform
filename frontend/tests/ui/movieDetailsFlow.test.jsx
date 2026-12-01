@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import MovieDiscovery from "../../src/pages/MovieDiscovery";
@@ -9,6 +9,7 @@ import { movieDetailsResponse } from "../fixtures/movieDetails";
 
 vi.mock("../../src/services/movies", () => ({
     searchMovies: vi.fn(),
+    getPopularMovies: async () => ({ data: [], meta: { total_pages: 0, total_results: 0 } }),
     getMovieDetails: vi.fn(),
 }));
 
@@ -59,7 +60,7 @@ describe("Movie details complete navigation flow (AB#56)", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         // 5. Verify the search request.
-        expect(searchMovies).toHaveBeenCalledWith("Interstellar", 1);
+        await waitFor(() => expect(searchMovies).toHaveBeenCalledWith("Interstellar", 1));
 
         // 6. Find the movie card's details link.
         const detailsLink = await screen.findByRole("link", {

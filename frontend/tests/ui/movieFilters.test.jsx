@@ -1,32 +1,57 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import MovieFilters from '../../src/components/MovieFilters';
 import MovieDiscovery from '../../src/pages/MovieDiscovery';
-import { discoverMovies, getMovieGenres, getPopularMovies, getUpcomingMovies, searchMovies } from '../../src/services/movies';
+import {
+    discoverMovies, getMovieGenres, getPopularMovies, getUpcomingMovies, searchMovies,
+} from '../../src/services/movies';
 
-vi.mock('../../src/services/movies', () => ({ discoverMovies: vi.fn(), getMovieGenres: vi.fn(), searchMovies: vi.fn(), getPopularMovies: vi.fn(), getUpcomingMovies: vi.fn() }));
+vi.mock('../../src/services/movies', () => ({
+    discoverMovies: vi.fn(), getMovieGenres: vi.fn(), searchMovies: vi.fn(),
+    getPopularMovies: vi.fn(), getUpcomingMovies: vi.fn(),
+}));
+
 const defaults = { genre_id: '', year: '', min_rating: '', sort_by: 'popularity_desc' };
-const results = { data: [{ tmdb_id: 597, title: 'Titanic', release_date: '1997-12-19' }], meta: { page: 1, total_pages: 3, total_results: 45 } };
-const show = () => render(<MemoryRouter><MovieFilters /></MemoryRouter>);
-async function ready() { await screen.findByRole('heading', { name: 'Titanic' }); }
+const result = (title = 'Titanic', page = 1) => ({
+    data: [{ tmdb_id: 596 + page, title, release_date: '1997-12-19' }],
+    meta: { page, total_pages: 3, total_results: 45 },
+});
+
+function CurrentUrl() {
+    const { search } = useLocation();
+    return <output aria-label="Current filters">{search}</output>;
+}
+
+function show(path = '/movies?tab=browse') {
+    return render(<MemoryRouter initialEntries={[path]}><MovieDiscovery /><CurrentUrl /></MemoryRouter>);
+}
+const ready = () => screen.findByRole('heading', { name: 'Titanic' });
+const change = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const choose = (name) => fireEvent.click(screen.getByRole('tab', { name }));
+const applied = () => screen.getByLabelText('Applied filters');
+const clear = () => fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+const loadMore = () => fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
 
 beforeEach(() => {
     vi.resetAllMocks();
-    sessionStorage.clear();
     getMovieGenres.mockResolvedValue([{ id: 987, name: 'Provider genre' }]);
-    discoverMovies.mockImplementation((filters, page) => Promise.resolve({ ...results, meta: { ...results.meta, page } }));
+    discoverMovies.mockImplementation((filters, page) => Promise.resolve(
+        result(page === 1 ? 'Titanic' : 'Filtered page ' + page, page),
+    ));
+    getPopularMovies.mockResolvedValue(result('Popular film'));
+    getUpcomingMovies.mockResolvedValue(result('Upcoming film'));
+    searchMovies.mockResolvedValue(result('Title result'));
 });
 
 describe('filtered movie discovery', () => {
     it('keeps title search available alongside filtered browsing', async () => {
-        render(<MemoryRouter><MovieDiscovery /></MemoryRouter>);
+        show('/movies');
         expect(screen.getByRole('searchbox', { name: 'Movie title' })).toBeVisible();
-        fireEvent.click(screen.getByRole('button', { name: 'Browse by filters' }));
+        choose('Browse by filters');
         await ready();
-        expect(screen.queryByRole('searchbox', { name: 'Movie title' })).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Search by title' }));
         expect(screen.getByRole('searchbox', { name: 'Movie title' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Browse by filters' })).toHaveAttribute('aria-selected', 'true');
+        expect(screen.queryByRole('tab', { name: 'Search results' })).not.toBeInTheDocument();
     });
 
     it('loads default movies and builds the genre selector from Laravel', async () => {
@@ -37,36 +62,36 @@ describe('filtered movie discovery', () => {
         expect(screen.getByRole('link', { name: 'View details for Titanic' })).toHaveAttribute('href', '/movies/597');
     });
 
-    it('combines filters, preserves applied filters during pagination and resets new submissions to page one', async () => {
+    it('combines debounced filters, appends results with those filters, and resets depth on change', async () => {
         show();
         await ready();
-        fireEvent.change(screen.getByLabelText('Genre'), { target: { value: '987' } });
-        fireEvent.change(screen.getByLabelText('Release year'), { target: { value: '2024' } });
-        fireEvent.change(screen.getByLabelText('Minimum rating'), { target: { value: '7.5' } });
-        fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'rating_desc' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-        const applied = { genre_id: '987', year: '2024', min_rating: '7.5', sort_by: 'rating_desc' };
-        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith(applied, 1));
+        await screen.findByRole('option', { name: 'Provider genre' });
+        change('Genre', '987');
+        change('Release year', '2024');
+        change('Minimum TMDB score', '7');
+        change('Sort by', 'rating_desc');
+        expect(discoverMovies).toHaveBeenCalledTimes(1);
+        const selection = { genre_id: '987', year: '2024', min_rating: '7', sort_by: 'rating_desc' };
+        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith(selection, 1));
         await ready();
-        fireEvent.change(screen.getByLabelText('Release year'), { target: { value: '2020' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith(applied, 2));
-        await ready();
-        fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith({ ...applied, year: '2020' }, 1));
-        await ready();
-        fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith(defaults, 1));
+        expect(discoverMovies).toHaveBeenCalledTimes(2);
+        loadMore();
+        await screen.findByRole('heading', { name: 'Filtered page 2' });
+        expect(discoverMovies).toHaveBeenLastCalledWith(selection, 2);
+        expect(screen.getByLabelText('Current filters')).toHaveTextContent('page=2');
+        change('Release year', '2020');
+        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith({ ...selection, year: '2020' }, 1));
+        expect(screen.getByLabelText('Current filters')).not.toHaveTextContent('page=2');
     });
 
     it('offers all six sorts and shows empty results successfully', async () => {
         discoverMovies.mockResolvedValue({ data: [], meta: { page: 1, total_pages: 0, total_results: 0 } });
         show();
-        expect(await screen.findByText(/No movies found on this page/)).toBeInTheDocument();
-        expect([...screen.getByLabelText('Sort by').options].map(option => option.value)).toEqual([
+        expect(await screen.findByText('No movies match your filters.')).toBeInTheDocument();
+        expect([...screen.getByLabelText('Sort by').options].map((option) => option.value)).toEqual([
             'popularity_desc', 'popularity_asc', 'rating_desc', 'rating_asc', 'release_date_desc', 'release_date_asc',
         ]);
-        expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     });
 
     it('keeps other filters available when genres fail and retries the list', async () => {
@@ -94,96 +119,81 @@ describe('filtered movie discovery', () => {
 });
 
 it.each([
-    ['Genre', '987', 'genre_id'],
-    ['Release year', '2024', 'year'],
-    ['Minimum rating', '8', 'min_rating'],
-])('applies %s independently and shows the applied value rather than later draft edits', async (label, value, key) => {
+    ['Genre', '987', 'genre_id', 'Provider genre'],
+    ['Release year', '2024', 'year', '2024'],
+    ['Minimum TMDB score', '8', 'min_rating', 'TMDB 8+'],
+])('applies %s independently after the debounce and exposes a removable filter', async (label, value, key, chip) => {
     show();
     await ready();
     await screen.findByRole('option', { name: 'Provider genre' });
-    fireEvent.change(screen.getByLabelText(label), { target: { value } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    await ready();
-    expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, [key]: value }, 1);
-    const applied = screen.getByLabelText('Applied filters');
-    expect(applied).toHaveTextContent(key === 'genre_id' ? 'Provider genre' : value);
-    fireEvent.change(screen.getByLabelText(label), { target: { value: '' } });
-    expect(applied).toHaveTextContent(key === 'genre_id' ? 'Provider genre' : value);
+    change(label, value);
+    expect(discoverMovies).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, [key]: value }, 1));
+    const button = within(applied()).getByRole('button', { name: 'Remove ' + chip });
+    expect(button).toBeVisible();
+    fireEvent.click(button);
+    expect(screen.getByLabelText('Current filters')).not.toHaveTextContent(key + '=');
+    expect(screen.getByLabelText(label)).toHaveValue('');
 });
 
 it.each(['popularity_desc', 'popularity_asc', 'rating_desc', 'rating_asc', 'release_date_desc', 'release_date_asc'])(
-    'submits sort %s and resets to page 1', async (sort) => {
-        show();
-        await ready();
-        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-        await screen.findByText('Page 2 of 3');
-        fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: sort } });
-        fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-        await screen.findByText('Page 1 of 3');
-        expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, sort_by: sort }, 1);
-    }
+    'sets sort %s and resets depth to one',
+    async (sort) => {
+        const initialSort = sort === 'popularity_desc' ? 'rating_desc' : 'popularity_desc';
+        show('/movies?tab=browse&sort_by=' + initialSort + '&page=2');
+        await screen.findByRole('heading', { name: 'Filtered page 2' });
+        change('Sort by', sort);
+        await waitFor(() => expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, sort_by: sort }, 1));
+        expect(screen.getByLabelText('Current filters')).not.toHaveTextContent('page=2');
+    },
 );
 
 it.each(['1800', '2024.5', '9999'])('rejects invalid year %s before calling Laravel', async (year) => {
-    show();
-    await ready();
-    fireEvent.change(screen.getByLabelText('Release year'), { target: { value: year } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a four-digit year');
-    expect(discoverMovies).toHaveBeenCalledTimes(1);
+    show('/movies?tab=browse&year=' + year);
+    expect(screen.getByLabelText('Release year')).toHaveAccessibleDescription(/^Choose a release year from 1874 to /);
+    await act(async () => {});
+    expect(discoverMovies).not.toHaveBeenCalled();
 });
 
 it.each(['-1', '10.1'])('rejects out-of-range TMDB rating %s', async (rating) => {
-    show();
-    await ready();
-    fireEvent.change(screen.getByLabelText('Minimum rating'), { target: { value: rating } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a TMDB rating from 0 to 10');
-    expect(discoverMovies).toHaveBeenCalledTimes(1);
+    show('/movies?tab=browse&min_rating=' + rating);
+    expect(screen.getByLabelText('Minimum TMDB score')).toHaveAccessibleDescription(/Choose a TMDB score from 0 to 10/);
+    await act(async () => {});
+    expect(discoverMovies).not.toHaveBeenCalled();
 });
 
-it('labels the rating scale, jumps directly to a page with applied filters, and clears to defaults', async () => {
-    discoverMovies.mockImplementation((filters, page) => Promise.resolve({ ...results, meta: { ...results.meta, page, total_pages: 500 } }));
-    show();
+it('groups exact years by decade, restores filtered depth and clears to defaults', async () => {
+    show('/movies?tab=browse&min_rating=7.5&year=2024&page=2');
+    await screen.findByRole('heading', { name: 'Filtered page 2' });
+    expect(screen.getByLabelText('Minimum TMDB score')).toHaveAccessibleDescription('TMDB rating out of 10. Platform user ratings use 1–5.');
+    expect(screen.getByLabelText('Minimum TMDB score')).toHaveValue('7.5');
+    expect(within(screen.getByRole('group', { name: '2020s' })).getByRole('option', { name: '2024' })).toHaveValue('2024');
+    expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, min_rating: '7.5', year: '2024' }, 2);
+    clear();
     await ready();
-    expect(screen.getByLabelText('Minimum rating')).toHaveAccessibleDescription('TMDB rating out of 10. Platform user ratings use 1–5.');
-    fireEvent.change(screen.getByLabelText('Minimum rating'), { target: { value: '7.5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }));
-    await ready();
-    const input = screen.getByRole('spinbutton', { name: 'Page number' });
-    fireEvent.change(input, { target: { value: '45' } });
-    fireEvent.submit(input.form);
-    await screen.findByText('Page 45 of 500');
-    expect(discoverMovies).toHaveBeenLastCalledWith({ ...defaults, min_rating: '7.5' }, 45);
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
-    await screen.findByText('Page 1 of 500');
     expect(discoverMovies).toHaveBeenLastCalledWith(defaults, 1);
-    expect(screen.getByLabelText('Minimum rating')).toHaveValue(null);
-    expect(screen.getByLabelText('Applied filters')).toHaveTextContent('Any rating');
+    expect(screen.getByLabelText('Minimum TMDB score')).toHaveValue('');
+    expect(screen.getByLabelText('Current filters')).not.toHaveTextContent('page=2');
 });
 
-it('keeps popular/upcoming/search accessible and ignores filtered results arriving after a mode switch', async () => {
+it('offers keyboard tab navigation and ignores filtered results after a tab switch', async () => {
     let finish;
-    discoverMovies.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }))
-        .mockResolvedValue({ ...results, data: [{ tmdb_id: 10, title: 'New discovery' }] });
-    getPopularMovies.mockResolvedValue({ ...results, data: [{ tmdb_id: 20, title: 'Popular film' }] });
-    getUpcomingMovies.mockResolvedValue({ ...results, data: [{ tmdb_id: 30, title: 'Upcoming film' }] });
-    searchMovies.mockResolvedValue({ ...results, data: [{ tmdb_id: 40, title: 'Title result' }] });
-    render(<MemoryRouter><MovieDiscovery /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Browse by filters' }));
-    await screen.findByText('Loading movies...');
-    const categories = screen.getByRole('navigation', { name: 'Movie categories' });
-    fireEvent.click(within(categories).getByRole('button', { name: 'Popular' }));
+    discoverMovies.mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    show();
+    await act(async () => {});
+    const browse = screen.getByRole('tab', { name: 'Browse by filters' });
+    browse.focus();
+    fireEvent.keyDown(browse, { key: 'ArrowRight' });
+    const popular = screen.getByRole('tab', { name: 'Popular' });
+    expect(popular).toHaveFocus();
+    fireEvent.click(popular);
     await screen.findByRole('heading', { name: 'Popular film' });
-    await act(async () => finish(results));
+    await act(async () => finish(result()));
     expect(screen.queryByRole('heading', { name: 'Titanic' })).not.toBeInTheDocument();
-    fireEvent.click(within(categories).getByRole('button', { name: 'Upcoming' }));
+    choose('Upcoming');
     await screen.findByRole('heading', { name: 'Upcoming film' });
-    fireEvent.click(within(categories).getByRole('button', { name: 'Title search' }));
-    await screen.findByRole('heading', { name: 'New discovery' });
-    fireEvent.click(screen.getByRole('button', { name: 'Search by title' }));
-    fireEvent.change(screen.getByLabelText('Movie title'), { target: { value: 'Title' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+    change('Movie title', 'Title');
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
     await screen.findByRole('heading', { name: 'Title result' });
     expect(searchMovies).toHaveBeenCalledWith('Title', 1);
 });

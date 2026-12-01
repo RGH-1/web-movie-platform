@@ -76,11 +76,11 @@ function submitShellSearch(value) {
 it('loads a shell search on Discover and submits a second query from the same page', async () => {
     render(<StrictMode><Session signedIn /></StrictMode>);
     submitShellSearch('  Arrival  ');
-    expect(await screen.findByRole('heading', { name: 'Results for "Arrival"' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Results for “Arrival”' })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Arrival', 1);
 
     submitShellSearch('Dune & Part Two');
-    expect(await screen.findByRole('heading', { name: 'Results for "Dune & Part Two"' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Results for “Dune & Part Two”' })).toBeVisible();
     expect(searchMovies).toHaveBeenLastCalledWith('Dune & Part Two', 1);
 });
 
@@ -97,9 +97,10 @@ it('returns a guest to the submitted search after sign-in', async () => {
     fireEvent.change(within(login).getByLabelText('Password'), { target: { value: 'correct-password' } });
     fireEvent.click(within(login).getByRole('button', { name: 'Log in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Results for "Arrival"' })).toBeVisible();
+    expect(await screen.findByText('Welcome back, Rana G.!')).toBeVisible();
+
+    expect(await screen.findByRole('heading', { name: 'Results for “Arrival”' })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Arrival', 1);
-    expect(screen.getByText('Welcome back, Rana G.!')).toBeVisible();
 });
 
 it('counts pending invitations and closes the account menu with Escape', async () => {
@@ -147,7 +148,7 @@ it('preserves the guest search through account creation', async () => {
     fireEvent.change(registration.getByLabelText(/confirm password/i), { target: { value: 'GreatPassword42!' } });
     fireEvent.click(form);
 
-    expect(await screen.findByRole('heading', { name: 'Results for "Arrival"' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Results for “Arrival”' })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Arrival', 1);
 });
 
@@ -161,7 +162,7 @@ it('restores a pending social search exactly once after the existing callback la
     guest.unmount();
 
     const callback = render(<StrictMode><Session signedIn path="/" /></StrictMode>);
-    expect(await screen.findByRole('heading', { name: 'Results for "Dune & Part Two"' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Results for “Dune & Part Two”' })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Dune & Part Two', 1);
     callback.unmount();
 
