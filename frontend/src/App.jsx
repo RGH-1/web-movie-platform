@@ -12,6 +12,7 @@ import Login from "./pages/Login";
 import PasswordPage from "./pages/PasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import MovieDiscovery from "./pages/MovieDiscovery";
+import BrowseGateProvider from "./components/movie/BrowseGateProvider";
 import MovieDetailNavigation from "./pages/MovieDetailNavigation";
 import MyMoviesPage from "./pages/MyMoviesPage";
 import MyListsPage from "./pages/MyListsPage";
@@ -129,10 +130,11 @@ function Home() {
 function App() {
     return (
         <Routes>
-            <Route element={<AppShell />}>
+            <Route element={<BrowseGateProvider><AppShell /></BrowseGateProvider>}>
                 <Route path="/" element={<Home />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/movies" element={<MovieDiscovery />} />
                 <Route
                     path="/forgot-password"
                     element={<PasswordPage mode="forgot" />}
@@ -172,7 +174,6 @@ function App() {
                         path="/account/password"
                         element={<PasswordPage mode="change" />}
                     />
-                    <Route path="/movies" element={<MovieDiscovery />} />
                     <Route
                         path="/movies/:tmdbId"
                         element={<MovieDetailNavigation />}

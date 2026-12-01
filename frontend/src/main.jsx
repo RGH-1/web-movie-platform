@@ -17,6 +17,7 @@ import './styles/components/confirm-dialog.css';
 import './styles/components/toast.css';
 import './styles/components/feedback.css';
 import './styles/components/poster.css';
+import './styles/components/sign-in-gate.css';
 import App from './App.jsx';
 
 

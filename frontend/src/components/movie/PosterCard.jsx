@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useBrowseGate } from '../../context/BrowseGateContext';
+import { isPlainLinkClick } from './browseDestination';
 import { movieDetailPath } from './movieDetailPath';
 
 const scoreFormat = new Intl.NumberFormat(undefined, {
@@ -32,6 +34,7 @@ function PosterArtwork({ src, title, year, priority }) {
 }
 
 export default function PosterCard({ movie, headingAs: Heading = 'h3', size, actions, priority, onOpen, reason }) {
+    const gate = useBrowseGate();
     const title = movie.title?.trim() || 'Untitled movie';
     const year = typeof movie.release_date === 'string' ? /^\d{4}/.exec(movie.release_date)?.[0] : null;
     const score = movie.vote_average;
@@ -56,7 +59,14 @@ export default function PosterCard({ movie, headingAs: Heading = 'h3', size, act
                     className="mp-poster__link"
                     to={destination}
                     aria-label={`View details for ${title}`}
-                    onClick={onOpen}
+                    onClick={(event) => {
+                        onOpen?.(event);
+                        if (isPlainLinkClick(event) && gate?.requestSignIn(
+                            { pathname: destination },
+                            'Sign in to see the full page for ' + title + '.',
+                            event.currentTarget,
+                        )) event.preventDefault();
+                    }}
                 >
                     {content}
                 </Link>

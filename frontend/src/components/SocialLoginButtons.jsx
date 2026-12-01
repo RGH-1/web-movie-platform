@@ -1,6 +1,8 @@
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaFacebookF } from "react-icons/fa";
 
+import { isPlainLinkClick, rememberBrowseDestination } from './movie/browseDestination';
+
 const providers = [
     { id: "google", name: "Google", Icon: FcGoogle },
     { id: "github", name: "GitHub", Icon: FaGithub },
@@ -17,7 +19,7 @@ function getOAuthUrl(provider, returnTo) {
     return returnTo ? `${url}?${new URLSearchParams({ return_to: returnTo })}` : url;
 }
 
-function SocialLoginButtons({ returnTo }) {
+function SocialLoginButtons({ returnTo, browseFrom }) {
     return (
         <div className="mt-4">
             <div className="d-flex align-items-center gap-3 mb-3">
@@ -33,6 +35,9 @@ function SocialLoginButtons({ returnTo }) {
                     <a
                         key={id}
                         href={getOAuthUrl(id, returnTo)}
+                        onClick={(event) => {
+                            if (isPlainLinkClick(event)) rememberBrowseDestination(browseFrom);
+                        }}
                         className="btn btn-outline-secondary w-100"
                     >
                         <span className="d-inline-flex align-items-center gap-2">

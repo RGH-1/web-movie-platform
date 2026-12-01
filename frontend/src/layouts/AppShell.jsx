@@ -12,6 +12,8 @@ import {
 } from 'react-icons/lu';
 import { useAuth } from '../hooks/useAuth';
 import Skeleton from '../components/ui/Skeleton';
+import { useBrowseGate } from '../context/BrowseGateContext';
+import { browseSearchDestination } from '../components/movie/browseDestination';
 import { getMyMovieNightInvitations } from '../services/movieNights';
 
 const primaryLinks = [
@@ -68,6 +70,7 @@ function usePendingInvitations(userId, pathname) {
 }
 
 function ShellSearch() {
+    const gate = useBrowseGate();
     const [expanded, setExpanded] = useState(false);
     const navigate = useNavigate();
     const input = useRef(null);
@@ -87,8 +90,12 @@ function ShellSearch() {
         const q = input.current.value.trim();
         if (!q || q.length > 200) return;
 
+        const destination = browseSearchDestination(q);
+        const trigger = event.nativeEvent.submitter ?? input.current;
+        if (gate?.requestSignIn(destination, 'Sign in to search for movies.', trigger)) return;
+
         if (expanded) closeSearch();
-        navigate({ pathname: '/movies', search: new URLSearchParams({ q }).toString() });
+        navigate(destination);
     }
 
     return (

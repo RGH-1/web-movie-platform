@@ -7,16 +7,20 @@ import ToastProvider from '../../src/components/ui/ToastProvider';
 import WelcomeToast from '../../src/components/ui/WelcomeToast';
 import { AuthContext } from '../../src/context/AuthContext';
 import { getMyMovieNightInvitations } from '../../src/services/movieNights';
-import { searchMovies } from '../../src/services/movies';
+import { getPopularMovies, searchMovies } from '../../src/services/movies';
 
 vi.mock('../../src/services/movies', async (importOriginal) => ({
     ...await importOriginal(),
     searchMovies: vi.fn(),
+    getPopularMovies: vi.fn(),
 }));
 vi.mock('../../src/services/movieNights', async (importOriginal) => ({
     ...await importOriginal(),
     getMyMovieNightInvitations: vi.fn(),
 }));
+
+vi.mock('../../src/components/ApiHealthCheck', () => ({ default: () => null }));
+vi.mock('../../src/components/TmdbIntegrationTest', () => ({ default: () => null }));
 
 const demoUser = { id: '42', name: 'Rana G.', can_access_admin: true };
 
@@ -27,6 +31,10 @@ function Session({ signedIn, path = '/missing' }) {
             user,
             isAuthenticated: !!user,
             loading: false,
+            signUp: async () => {
+                setUser(demoUser);
+                return demoUser;
+            },
             signIn: async () => {
                 setUser(demoUser);
                 return demoUser;
@@ -44,6 +52,10 @@ function Session({ signedIn, path = '/missing' }) {
 
 beforeEach(() => {
     getMyMovieNightInvitations.mockResolvedValue({ data: [], meta: { last_page: 1 } });
+    getPopularMovies.mockResolvedValue({
+        data: [{ tmdb_id: 597, title: 'Titanic' }],
+        meta: { page: 1, total_pages: 1, total_results: 1 },
+    });
     searchMovies.mockResolvedValue({
         data: [],
         meta: { page: 1, total_pages: 1, total_results: 0 },
@@ -75,6 +87,9 @@ it('loads a shell search on Discover and submits a second query from the same pa
 it('returns a guest to the submitted search after sign-in', async () => {
     render(<Session />);
     submitShellSearch('Arrival');
+    const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
+    expect(gate).toHaveAccessibleDescription('Sign in to search for movies.');
+    fireEvent.click(within(gate).getByRole('link', { name: 'Sign in' }));
     await screen.findByRole('heading', { name: 'Welcome back' });
     const login = screen.getByRole('main');
     expect(searchMovies).not.toHaveBeenCalled();
@@ -103,4 +118,54 @@ it('counts pending invitations and closes the account menu with Escape', async (
     fireEvent.keyDown(admin, { key: 'Escape' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
+});
+
+it('allows public browsing and closes the title gate with Escape without leaving the grid', async () => {
+    render(<Session path="/movies" />);
+    const poster = await screen.findByRole('link', { name: 'View details for Titanic' });
+    poster.focus();
+    fireEvent.click(poster);
+
+    const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
+    expect(gate).toHaveAccessibleDescription('Sign in to see the full page for Titanic.');
+    expect(within(gate).getByRole('link', { name: 'Sign in' })).toHaveFocus();
+    fireEvent(gate, new Event('cancel', { cancelable: true }));
+    expect(gate).not.toBeInTheDocument();
+    expect(poster).toHaveFocus();
+    expect(searchMovies).not.toHaveBeenCalled();
+});
+
+it('preserves the guest search through account creation', async () => {
+    render(<Session />);
+    submitShellSearch('Arrival');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: 'Create account' }));
+    const form = await screen.findByRole('button', { name: 'Create account' });
+    const registration = within(form.closest('form'));
+    fireEvent.change(registration.getByLabelText('Full name'), { target: { value: 'Rana G.' } });
+    fireEvent.change(registration.getByLabelText(/email/i), { target: { value: 'rana@example.com' } });
+    fireEvent.change(registration.getByLabelText(/^password$/i), { target: { value: 'GreatPassword42!' } });
+    fireEvent.change(registration.getByLabelText(/confirm password/i), { target: { value: 'GreatPassword42!' } });
+    fireEvent.click(form);
+
+    expect(await screen.findByRole('heading', { name: 'Results for "Arrival"' })).toBeVisible();
+    expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Arrival', 1);
+});
+
+it('restores a pending social search exactly once after the existing callback lands on Home', async () => {
+    const guest = render(<Session />);
+    submitShellSearch('Dune & Part Two');
+    const provider = within(screen.getByRole('dialog')).getByRole('link', { name: 'Continue with Google' });
+    expect(provider).toHaveAttribute('href', 'http://127.0.0.1:8000/auth/google/redirect');
+    document.addEventListener('click', event => event.preventDefault(), { once: true });
+    fireEvent.click(provider);
+    guest.unmount();
+
+    const callback = render(<StrictMode><Session signedIn path="/" /></StrictMode>);
+    expect(await screen.findByRole('heading', { name: 'Results for "Dune & Part Two"' })).toBeVisible();
+    expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Dune & Part Two', 1);
+    callback.unmount();
+
+    render(<Session signedIn path="/" />);
+    expect(await screen.findByRole('heading', { name: 'Movie Platform' })).toBeVisible();
+    expect(searchMovies).toHaveBeenCalledTimes(1);
 });

@@ -7,6 +7,8 @@ import PosterGrid from '../components/ui/PosterGrid';
 import MovieFeed from '../components/MovieFeed';
 import MoviePagination from '../components/MoviePagination';
 import MovieFilters from '../components/MovieFilters';
+import { useBrowseGate } from '../context/BrowseGateContext';
+import { browseSearchDestination } from '../components/movie/browseDestination';
 import { searchMovies } from '../services/movies';
 
 const STORAGE_KEY = 'movieDiscoveryState';
@@ -37,10 +39,19 @@ function getSavedState() {
 }
 
 function MovieDiscovery() {
+    const gate = useBrowseGate();
+    if (gate?.loading) {
+        return <main className="container py-4"><Skeleton label="Loading Discover…" /></main>;
+    }
+
+    return <Discovery key={gate?.isGuest ? 'guest' : 'member'} gate={gate} />;
+}
+
+function Discovery({ gate }) {
     const location = useLocation();
     const urlQuery = new URLSearchParams(location.search).get('q')?.trim();
-    const [category, setCategory] = useState('search');
-    const [saved] = useState(getSavedState);
+    const [category, setCategory] = useState(gate?.isGuest && urlQuery === undefined ? 'popular' : 'search');
+    const [saved] = useState(() => gate?.isGuest ? null : getSavedState());
 
 
     const [mode, setMode] = useState('search');
@@ -73,7 +84,9 @@ function MovieDiscovery() {
         };
     }, []);
 
+    const isGuest = Boolean(gate?.isGuest);
     useEffect(() => {
+        if (isGuest) return;
         try {
             sessionStorage.setItem(
                 STORAGE_KEY,
@@ -91,6 +104,7 @@ function MovieDiscovery() {
             // Search still works if session storage is unavailable.
         }
     }, [
+        isGuest,
         query,
         submittedQuery,
         movies,
@@ -174,7 +188,7 @@ function MovieDiscovery() {
         }
     }
 
-    function submitSearch(trimmedQuery) {
+    function submitSearch(trimmedQuery, trigger) {
 
         if (!trimmedQuery) {
             setValidationError('Please enter a movie title.');
@@ -185,6 +199,12 @@ function MovieDiscovery() {
             setValidationError('Movie title cannot exceed 200 characters.');
             return;
         }
+
+        if (gate?.requestSignIn(
+            browseSearchDestination(trimmedQuery),
+            'Sign in to search for movies.',
+            trigger,
+        )) return;
 
         // Every new submission starts at page 1.
         performSearch(trimmedQuery, 1);
@@ -210,7 +230,7 @@ function MovieDiscovery() {
 
     function handleSubmit(event) {
         event.preventDefault();
-        submitSearch(query.trim());
+        submitSearch(query.trim(), event.nativeEvent.submitter ?? event.currentTarget.elements.namedItem('movie-query'));
     }
 
     function changePage(nextPage) {

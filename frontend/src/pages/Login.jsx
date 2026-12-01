@@ -3,6 +3,7 @@ import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
+import { getBrowseDestination } from "../components/movie/browseDestination";
 
 // Validate login fields before calling Laravel.
 function validateForm(form) {
@@ -289,11 +290,11 @@ function Login() {
                                 </button>
                             </form>
 
-                            <SocialLoginButtons returnTo={listReturnTo} />
+                            <SocialLoginButtons returnTo={listReturnTo} browseFrom={getBrowseDestination(from)} />
 
                             <p className="text-center mt-4 mb-0">
                                 Don't have an account?{" "}
-                                <Link to="/register">Sign up</Link>
+                                <Link to="/register" state={from ? { from } : undefined}>Sign up</Link>
                             </p>
                         </div>
                     </div>

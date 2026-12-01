@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId, useRef } from 'react';
+import { useModalFocus } from '../../hooks/useModalFocus';
 
 export default function ConfirmDialog({
     title,
@@ -16,17 +17,7 @@ export default function ConfirmDialog({
     const dialogRef = useRef(null);
     const cancelRef = useRef(null);
 
-    useLayoutEffect(() => {
-        const dialog = dialogRef.current;
-        const previousFocus = dialog.ownerDocument.activeElement;
-        dialog.showModal();
-        cancelRef.current.focus();
-
-        return () => {
-            dialog.close();
-            if (previousFocus?.isConnected) previousFocus.focus();
-        };
-    }, []);
+    useModalFocus(dialogRef, cancelRef);
 
     return (
         <dialog
