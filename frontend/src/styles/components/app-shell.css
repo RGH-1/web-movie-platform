@@ -1,6 +1,5 @@
 .mp-shell {
   --mp-shell-bar-height: 64px;
-  --mp-shell-tabs-height: 56px;
   --mp-shell-control: color-mix(in srgb, var(--mp-shell), var(--mp-on-shell) 8%);
   --mp-shell-rule: color-mix(in srgb, var(--mp-shell), var(--mp-on-shell) 16%);
   display: flex;

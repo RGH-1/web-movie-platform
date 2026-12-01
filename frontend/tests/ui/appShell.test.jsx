@@ -3,6 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../../src/App';
+import ToastProvider from '../../src/components/ui/ToastProvider';
+import WelcomeToast from '../../src/components/ui/WelcomeToast';
 import { AuthContext } from '../../src/context/AuthContext';
 import { getMyMovieNightInvitations } from '../../src/services/movieNights';
 import { searchMovies } from '../../src/services/movies';
@@ -30,7 +32,12 @@ function Session({ signedIn, path = '/missing' }) {
                 return demoUser;
             },
         }}>
-            <MemoryRouter initialEntries={[path]}><App /></MemoryRouter>
+            <MemoryRouter initialEntries={[path]}>
+                <ToastProvider>
+                    <WelcomeToast />
+                    <App />
+                </ToastProvider>
+            </MemoryRouter>
         </AuthContext.Provider>
     );
 }
@@ -77,6 +84,7 @@ it('returns a guest to the submitted search after sign-in', async () => {
 
     expect(await screen.findByRole('heading', { name: 'Results for "Arrival"' })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledExactlyOnceWith('Arrival', 1);
+    expect(screen.getByText('Welcome back, Rana G.!')).toBeVisible();
 });
 
 it('counts pending invitations and closes the account menu with Escape', async () => {

@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 
 import ApiHealthCheck from "./components/ApiHealthCheck";
 import TmdbIntegrationTest from "./components/TmdbIntegrationTest";
@@ -36,22 +36,13 @@ const WatchRoomPage = lazy(() => import("./pages/WatchRoomPage.jsx"));
 
 // Development homepage
 function Home() {
-    const location = useLocation();
     const { user, isAuthenticated, profileCompletion } = useAuth();
 
-    const successMessage =
-        location.state?.registrationSuccess || location.state?.loginSuccess;
 
     return (
         <main className="container py-5">
             <h1>Movie Platform</h1>
             <p className="mb-4">Development Environment</p>
-
-            {successMessage && (
-                <div className="alert alert-success" role="status">
-                    {successMessage}
-                </div>
-            )}
 
             {isAuthenticated && (
                 <ProfileCompletionNotice completion={profileCompletion} />

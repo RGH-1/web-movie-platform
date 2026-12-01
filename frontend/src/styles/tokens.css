@@ -102,6 +102,7 @@
   --mp-butter-hover: #e7b33c;
   --mp-selection: rgba(var(--mp-butter-rgb), .35);
   --mp-container: 1360px;
+  --mp-shell-tabs-height: 56px;
   --mp-gutter: var(--mp-4);
   --poster-w: 112px;
 }
