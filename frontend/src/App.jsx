@@ -32,8 +32,6 @@ import WatchRoomPage from "./pages/WatchRoomPage";
 
 import { useAuth } from "./hooks/useAuth";
 
-import "./App.css";
-
 // Development homepage
 function Home() {
     const location = useLocation();

@@ -7,7 +7,9 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
-import './index.css';
+import './styles/tokens.css';
+import './styles/bootstrap-bridge.css';
+import './styles/base.css';
 import App from './App.jsx';
 
 
