@@ -1,8 +1,9 @@
 import { useState } from "react";
 import InlineNotice from '../components/ui/InlineNotice';
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
+import { getBrowseDestination } from "../components/movie/browseDestination";
 
 // Check form values before sending them to Laravel.
 function validateForm(form) {
@@ -49,6 +50,8 @@ function validateForm(form) {
 
 function Register() {
     const navigate = useNavigate();
+    const { state } = useLocation();
+    const from = getBrowseDestination(state?.from);
 
     const [form, setForm] = useState({
         name: "",
@@ -97,9 +100,10 @@ function Register() {
         try {
             const user = await signUp(form);
 
-            navigate("/", {
+            navigate(from ?? "/", {
                 replace: true,
                 state: {
+                    browseWatchlist: from?.watchlistTmdbId,
                     registrationSuccess: `Welcome, ${user.name}! Your account has been created.`,
                 },
             });
@@ -275,11 +279,11 @@ function Register() {
                                 </button>
                             </form>
 
-                            <SocialLoginButtons />
+                            <SocialLoginButtons browseFrom={from} />
 
                             <p className="text-center mt-4 mb-0">
                                 Already have an account?{" "}
-                                <Link to="/login">Log in</Link>
+                                <Link to="/login" state={from ? { from } : undefined}>Log in</Link>
                             </p>
                         </div>
                     </div>

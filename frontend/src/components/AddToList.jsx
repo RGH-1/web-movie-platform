@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import InlineNotice from './ui/InlineNotice';
+import { LuChevronDown, LuListPlus, LuX } from 'react-icons/lu';
+import { ToastContext } from '../context/ToastContext';
+import { useModalFocus } from '../hooks/useModalFocus';
+import Skeleton from './ui/Skeleton';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { addMovieToList, getMyLists } from '../services/lists';
 import { useAuth } from '../hooks/useAuth';
 import { completionFromError } from '../utils/profileCompletion';
 import MoviePagination from './MoviePagination';
 
-export default function AddToList({ movie }) {
+export default function AddToList({ movie, onAdded }) {
+    const toast = useContext(ToastContext);
+    const pickerId = useId();
     const { user, profileCompletion } = useAuth();
     const location = useLocation();
     const [opened, setOpened] = useState(false);
@@ -56,7 +62,11 @@ export default function AddToList({ movie }) {
         setSuccess(null);
         try {
             await addMovieToList(selected, movie, { signal: controller.signal });
-            if (!controller.signal.aborted) setSuccess(selected);
+            if (!controller.signal.aborted) {
+                setSuccess(selected);
+                onAdded?.(result.data.find(({ id }) => id === selected));
+                toast?.({ message: 'Movie saved to your list.' });
+            }
         } catch (err) {
             if (controller.signal.aborted) return;
             if (err.response?.status === 401) setUnauthenticated(true);
@@ -68,32 +78,59 @@ export default function AddToList({ movie }) {
     }
 
     if (unauthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
+    if (!user) return <Link to="/login" state={{ from: location }}>Log in to add to a list</Link>;
+    if (incomplete || profileCompletion?.complete === false) {
+        return <Link to="/profile?edit=1">Complete your profile to add to a list</Link>;
+    }
+
+    const unavailable = movie.catalog_deactivated || movie.is_active === false;
     return (
-        <section className="card mt-4" aria-label="Add to list">
-            <div className="card-body">
-                <h2 className="h4">Add to list</h2>
-                {!user ? <Link to="/login" state={{ from: location }}>Log in to add to a list</Link>
-                    : incomplete || profileCompletion?.complete === false ? <Link to="/profile?edit=1">Complete your profile to add to a list</Link>
-                    : movie.catalog_deactivated || movie.is_active === false ? <p>This movie is unavailable for new list entries.</p>
-                    : <>
-                        {!opened && <button type="button" className="btn btn-outline-primary" onClick={() => load()}>Choose a list</button>}
-                        {loading && <p role="status">Loading your lists...</p>}
-                        {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
-                        {opened && !loading && <button type="button" className="btn btn-outline-secondary mb-3" disabled={busy} onClick={() => load()}>Refresh lists</button>}
-                        {result && result.data.length === 0 && <p>You have no lists on this page. <Link to="/my-lists">Create or manage lists</Link></p>}
-                        {result && result.data.length > 0 && <form onSubmit={add}>
-                            <label htmlFor="add-list-id" className="form-label">Choose one of your lists</label>
-                            <select id="add-list-id" className="form-select mb-3" required disabled={busy} value={selected} onChange={(event) => { setSelected(event.target.value); setSuccess(null); }}>
-                                <option value="">Select a list</option>
-                                {result.data.map((list) => <option key={list.id} value={list.id}>{list.name} ({list.is_public ? 'Public' : 'Private'})</option>)}
-                            </select>
-                            <button type="submit" className="btn btn-primary" disabled={busy || !selected}>{busy ? 'Adding...' : 'Add movie'}</button>
-                            <p className="small text-body-secondary mt-2">If the movie is already in this list, it will appear only once.</p>
-                        </form>}
-                        {result?.meta.last_page > 1 && <MoviePagination page={page} totalPages={result.meta.last_page} loading={busy} onPageChange={load} label="List selector pagination" />}
-                        {success && <InlineNotice tone="success" className="mt-3" role="status">Movie saved to your list. <Link to={`/lists/${success}`}>View list</Link></InlineNotice>}
-                    </>}
-            </div>
-        </section>
+        <>
+            <button type="button" className="btn btn-outline-secondary mp-title-list-trigger" aria-haspopup="dialog"
+                aria-expanded={opened} aria-controls={opened ? pickerId : undefined} disabled={busy || unavailable}
+                onClick={(event) => { event.currentTarget.focus(); load(); }}>
+                <LuListPlus aria-hidden="true" /> Add to list <LuChevronDown aria-hidden="true" />
+            </button>
+            {opened && (
+                <ListPicker id={pickerId} onClose={() => setOpened(false)}>
+                    {loading && <Skeleton label="Loading your lists…" />}
+                    {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
+                    {!loading && <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => load()}>Refresh lists</button>}
+                    {result && result.data.length === 0 && <p>You have no lists on this page. <Link to="/my-lists">Create or manage lists</Link></p>}
+                    {result && result.data.length > 0 && <form onSubmit={add} className="mp-title-list-picker__form">
+                        <label htmlFor={pickerId + '-selection'} className="form-label">Choose one of your lists</label>
+                        <select id={pickerId + '-selection'} className="form-select" required disabled={busy} value={selected}
+                            onChange={(event) => { setSelected(event.target.value); setSuccess(null); }}>
+                            <option value="">Select a list</option>
+                            {result.data.map((list) => <option key={list.id} value={list.id}>{list.name} ({list.is_public ? 'Public' : 'Private'})</option>)}
+                        </select>
+                        <button type="submit" className="btn btn-primary" disabled={busy || !selected}>{busy ? 'Adding…' : 'Add movie'}</button>
+                        <p>If the movie is already in this list, it will appear only once.</p>
+                    </form>}
+                    {result?.meta.last_page > 1 && <MoviePagination page={page} totalPages={result.meta.last_page} loading={busy}
+                        onPageChange={load} label="List selector pagination" />}
+                    {success && <InlineNotice tone="success" role="status">Movie saved to your list. <Link to={`/lists/${success}`}>View list</Link></InlineNotice>}
+                </ListPicker>
+            )}
+        </>
+    );
+}
+
+function ListPicker({ id, children, onClose }) {
+    const dialog = useRef(null);
+    const close = useRef(null);
+    useModalFocus(dialog, close);
+
+    return (
+        <dialog ref={dialog} id={id} className="mp-title-list-picker" aria-labelledby={id + '-heading'}
+            onCancel={(event) => { event.preventDefault(); onClose(); }}>
+            <header className="mp-title-list-picker__heading">
+                <h2 id={id + '-heading'}>Add to list</h2>
+                <button ref={close} type="button" className="btn btn-outline-secondary" aria-label="Close list picker" onClick={onClose}>
+                    <LuX aria-hidden="true" />
+                </button>
+            </header>
+            {children}
+        </dialog>
     );
 }

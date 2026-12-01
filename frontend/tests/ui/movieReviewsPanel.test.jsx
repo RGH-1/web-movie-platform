@@ -51,7 +51,7 @@ function open(details = movie, user = { id: 8 }) {
     );
 }
 
-it('lists rating-only reviews, paginates, and opens the correct author profile', async () => {
+it('lists rating-only reviews, appends pages, and opens the correct author profile', async () => {
     api.defaults.adapter = async (config) => {
         if (config.url === '/v1/users/8/profile') {
             return reply(config, { data: author });
@@ -71,15 +71,20 @@ it('lists rating-only reviews, paginates, and opens the correct author profile',
     open(movie, null);
     expect(screen.getByRole('status')).toHaveTextContent(/Loading reviews/i);
     expect(await screen.findByText('Rating only')).toBeInTheDocument();
-    expect(screen.getByText(/4\.25 \/ 5.*11 ratings/)).toBeInTheDocument();
+    expect(screen.getByText(/4\.3 \/ 5.*11 ratings/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: author.name })).toHaveAttribute('href', '/users/8');
     expect(screen.queryByRole('button', { name: 'Delete review' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    const reveal = await screen.findByRole('button', { name: 'Load more reviews' });
+    fireEvent.click(reveal);
+    const read = await screen.findByRole('button', { name: 'Read review' });
+    expect(screen.queryByText('Page two review.')).not.toBeInTheDocument();
+    fireEvent.click(read);
+    expect(screen.getByText('Rating only')).toBeInTheDocument();
     expect(await screen.findByText('Page two review.')).toBeInTheDocument();
-    expect(screen.getByText(/4\.25 \/ 5.*11 ratings/)).toBeInTheDocument();
+    expect(screen.getByText(/4\.3 \/ 5.*11 ratings/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('link', { name: author.name }));
+    fireEvent.click(screen.getAllByRole('link', { name: author.name })[0]);
     expect(await screen.findByRole('heading', { name: author.name })).toBeInTheDocument();
 });
 
@@ -125,7 +130,8 @@ it('edits the owner review, confirms deletion, and refetches the statistics', as
     };
 
     open({ ...movie, viewer_review: ownReview });
-    expect(await screen.findByText('Original text.')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Read review' }));
+    expect(screen.getByText('Original text.')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit review' }));
     expect(screen.getByRole('radio', { name: '4 out of 5' })).toBeChecked();
@@ -137,9 +143,10 @@ it('edits the owner review, confirms deletion, and refetches the statistics', as
 
     const reviewList = () => screen.getByRole('region', { name: 'Movie reviews' });
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Read review' }));
     await waitFor(() => {
         expect(within(reviewList()).getByText('Edited text.')).toBeInTheDocument();
-        expect(reviewList()).toHaveTextContent(/Platform rating:\s*5 \/ 5\s*\(1 rating\)/);
+        expect(reviewList()).toHaveTextContent(/Platform rating:\s*5\.0 \/ 5\s*\(1 rating\)/);
     });
 
     const deleteButton = screen.getByRole('button', { name: 'Delete review' });
@@ -156,6 +163,7 @@ it('edits the owner review, confirms deletion, and refetches the statistics', as
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm delete' }));
     expect(await screen.findByText('Review deleted.')).toBeInTheDocument();
     expect(await screen.findByText('No reviews yet.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Write a review' }));
     expect(screen.getByRole('button', { name: 'Submit review' })).toBeEnabled();
     expect(writes).toEqual([['patch', '/v1/reviews/17'], ['delete', '/v1/reviews/17']]);
     expect(loadedPages).toEqual([1, 1, 1]);

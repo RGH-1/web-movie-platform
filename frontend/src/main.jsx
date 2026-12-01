@@ -16,6 +16,13 @@ import './styles/components/app-shell.css';
 import './styles/components/confirm-dialog.css';
 import './styles/components/toast.css';
 import './styles/components/feedback.css';
+import './styles/components/poster.css';
+import './styles/components/sign-in-gate.css';
+import './styles/components/discover.css';
+import './styles/components/stub.css';
+import './styles/components/home.css';
+import './styles/components/title.css';
+import './styles/components/reviews.css';
 import App from './App.jsx';
 
 

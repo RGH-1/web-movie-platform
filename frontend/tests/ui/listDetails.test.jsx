@@ -11,7 +11,7 @@ import { getLocalMovieDetails } from '../../src/services/movies';
 vi.mock('../../src/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 vi.mock('../../src/services/lists', () => ({ getList: vi.fn(), getMyLists: vi.fn(), addMovieToList: vi.fn(), removeMovieFromList: vi.fn() }));
 vi.mock('../../src/services/movies', () => ({ getLocalMovieDetails: vi.fn(), getMovieDetails: vi.fn() }));
-vi.mock('../../src/components/MovieStatusActions.jsx', () => ({ default: () => null }));
+vi.mock('../../src/components/MovieStatusActions.jsx', () => ({ default: ({ children }) => children?.({}) ?? null }));
 vi.mock('../../src/components/MovieReviewSection.jsx', () => ({ default: () => null }));
 const id = '9007199254740993';
 const movie = { local_movie_id: '42', tmdb_id: 157336, title: 'Interstellar', is_active: true };
@@ -106,7 +106,7 @@ it('loads selector pages and supports repeated adds without duplicate error mess
     getMyLists.mockResolvedValueOnce(lists(1, 2)).mockResolvedValueOnce(lists(2, 2));
     selector();
     expect(getMyLists).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to list' }));
     await screen.findByRole('option', { name: 'Weekend (Private)' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await screen.findByText('Page 2 of 2');
@@ -122,7 +122,7 @@ it('loads selector pages and supports repeated adds without duplicate error mess
 it('shows creation guidance for an empty selector and can retry a load failure', async () => {
     getMyLists.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: [], meta: { last_page: 1 } });
     selector();
-    fireEvent.click(screen.getByRole('button', { name: 'Choose a list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to list' }));
     await screen.findByText('Could not load your lists. Please try again.');
     fireEvent.click(screen.getByRole('button', { name: 'Refresh lists' }));
     expect(await screen.findByRole('link', { name: 'Create or manage lists' })).toHaveAttribute('href', '/my-lists');
@@ -130,7 +130,7 @@ it('shows creation guidance for an empty selector and can retry a load failure',
 
 it('does not offer adds for inactive movies or incomplete profiles', () => {
     const { unmount } = selector({ ...movie, catalog_deactivated: true });
-    expect(screen.queryByRole('button', { name: 'Choose a list' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add to list' })).toBeDisabled();
     unmount();
     useAuth.mockReturnValue({ user: { id: 1 }, profileCompletion: { complete: false } });
     selector();
@@ -141,8 +141,8 @@ it('does not offer adds for inactive movies or incomplete profiles', () => {
 it('opens a local movie without substituting its ID for a provider ID', async () => {
     getLocalMovieDetails.mockResolvedValue({ ...movie, local_movie_id: id, tmdb_id: null, genres: [{ tmdb_id: null, name: 'Student' }], cast: [{ tmdb_person_id: null, name: 'Actor' }] });
     open(`/movies/local/${id}`);
-    await screen.findByRole('heading', { name: 'Interstellar' });
+    await screen.findByRole('heading', { name: 'Interstellar', level: 1 });
     expect(getLocalMovieDetails).toHaveBeenCalledWith(id);
-    expect(screen.getByText('Student')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Details' })).toHaveTextContent('Student');
     expect(screen.getByText('Actor')).toBeInTheDocument();
 });

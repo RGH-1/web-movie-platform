@@ -1,17 +1,15 @@
 import { lazy } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 
-import ApiHealthCheck from "./components/ApiHealthCheck";
-import TmdbIntegrationTest from "./components/TmdbIntegrationTest";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
-import ProfileCompletionNotice from "./components/ProfileCompletionNotice";
 
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import PasswordPage from "./pages/PasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import MovieDiscovery from "./pages/MovieDiscovery";
+import BrowseGateProvider from "./components/movie/BrowseGateProvider";
 import MovieDetailNavigation from "./pages/MovieDetailNavigation";
 import MyMoviesPage from "./pages/MyMoviesPage";
 import MyListsPage from "./pages/MyListsPage";
@@ -24,8 +22,8 @@ import MovieNightDetailsPage from "./pages/MovieNightDetailsPage";
 import RecommendationsPage from "./pages/RecommendationsPage";
 import UserRelationshipListPage from "./pages/UserRelationshipListPage";
 
-import { useAuth } from "./hooks/useAuth";
 import AppShell from "./layouts/AppShell";
+import HomePage from "./pages/HomePage";
 
 const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage.jsx"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
@@ -34,105 +32,16 @@ const AdminReviewsPage = lazy(() => import("./pages/AdminReviewsPage.jsx"));
 const NearbyCinemasPage = lazy(() => import("./pages/NearbyCinemasPage.jsx"));
 const WatchRoomPage = lazy(() => import("./pages/WatchRoomPage.jsx"));
 
-// Development homepage
-function Home() {
-    const { user, isAuthenticated, profileCompletion } = useAuth();
-
-
-    return (
-        <main className="container py-5">
-            <h1>Movie Platform</h1>
-            <p className="mb-4">Development Environment</p>
-
-            {isAuthenticated && (
-                <ProfileCompletionNotice completion={profileCompletion} />
-            )}
-
-            <div className="d-flex justify-content-center gap-2 mb-4 flex-wrap">
-                <Link to="/movies" className="btn btn-outline-primary">
-                    Discover Movies
-                </Link>
-
-                {isAuthenticated && (
-                    <>
-                        <Link to="/feed" className="btn btn-outline-primary">
-                            Following feed
-                        </Link>
-                        <Link
-                            to="/recommendations"
-                            className="btn btn-outline-primary"
-                        >
-                            Recommendations
-                        </Link>
-                        <Link to="/cinemas/nearby" className="btn btn-outline-primary">
-                            Nearby cinemas
-                        </Link>
-                        <Link
-                            to="/my-lists"
-                            className="btn btn-outline-primary"
-                        >
-                            My Lists
-                        </Link>
-                        <Link
-                            to="/lists/public"
-                            className="btn btn-outline-primary"
-                        >
-                            Public movie lists
-                        </Link>
-                        <Link to="/my-movies" className="btn btn-primary">
-                            My Movies
-                        </Link>
-                        <Link
-                            to="/movie-nights"
-                            className="btn btn-outline-primary"
-                        >
-                            My Movie Nights
-                        </Link>
-                        {user?.can_access_admin === true && (
-                            <>
-                                <Link
-                                    to="/admin/dashboard"
-                                    className="btn btn-outline-primary"
-                                >
-                                    Admin dashboard
-                                </Link>
-                                <Link
-                                    to="/admin/users"
-                                    className="btn btn-outline-primary"
-                                >
-                                    User management
-                                </Link>
-                                <Link
-                                    to="/admin/movies"
-                                    className="btn btn-outline-primary"
-                                >
-                                    Movie management
-                                </Link>
-                                <Link
-                                    to="/admin/reviews"
-                                    className="btn btn-outline-primary"
-                                >
-                                    Review moderation
-                                </Link>
-                            </>
-                        )}
-                    </>
-                )}
-            </div>
-
-            <ApiHealthCheck />
-            <TmdbIntegrationTest />
-        </main>
-    );
-}
-
+const DevelopmentDiagnostics = import.meta.env.DEV ? lazy(() => import("./pages/DevelopmentDiagnostics.jsx")) : null;
 function App() {
     return (
         <Routes>
-            <Route element={<AppShell />}>
-                <Route path="/" element={<Home />} />
+            <Route element={<BrowseGateProvider><AppShell /></BrowseGateProvider>}>
+                <Route path="/" element={<HomePage />} />
+                {DevelopmentDiagnostics && <Route path="/dev/diagnostics" element={<DevelopmentDiagnostics />} />}
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/movies" element={<MovieDiscovery />} />
                 <Route
                     path="/forgot-password"
                     element={<PasswordPage mode="forgot" />}
@@ -172,7 +81,6 @@ function App() {
                         path="/account/password"
                         element={<PasswordPage mode="change" />}
                     />
-                    <Route path="/movies" element={<MovieDiscovery />} />
                     <Route
                         path="/movies/:tmdbId"
                         element={<MovieDetailNavigation />}

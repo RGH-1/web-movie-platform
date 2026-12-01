@@ -11,7 +11,7 @@ vi.mock("../../src/services/movies", () => ({
 }));
 
 vi.mock("../../src/components/MovieStatusActions.jsx", () => ({
-    default: () => null,
+    default: ({ children }) => children?.({}) ?? null,
 }));
 
 function renderMovieDetails(url) {
@@ -39,7 +39,7 @@ describe("Movie details navigation (AB#56)", () => {
         renderMovieDetails("/movies/157336");
 
         expect(
-            await screen.findByRole("heading", { name: "Interstellar" }),
+            await screen.findByRole("heading", { name: "Interstellar", level: 1 }),
         ).toBeInTheDocument();
 
         expect(getMovieDetails).toHaveBeenCalledWith(157336);
@@ -64,7 +64,7 @@ describe("Movie details navigation (AB#56)", () => {
         finishRequest(movieDetailsResponse.data);
 
         expect(
-            await screen.findByRole("heading", { name: "Interstellar" }),
+            await screen.findByRole("heading", { name: "Interstellar", level: 1 }),
         ).toBeInTheDocument();
     });
 
@@ -78,16 +78,15 @@ describe("Movie details navigation (AB#56)", () => {
         expect(getMovieDetails).not.toHaveBeenCalled();
     });
 
-    it("shows Movie not found when the backend returns 404", async () => {
+    it("offers title search when the backend returns 404", async () => {
         getMovieDetails.mockRejectedValue({
             response: { status: 404 },
         });
 
         renderMovieDetails("/movies/999999999");
 
-        expect(await screen.findByRole("alert")).toHaveTextContent(
-            "Movie not found.",
-        );
+        expect(await screen.findByRole("heading", { name: "We can’t find that film" })).toBeVisible();
+        expect(screen.getByRole("search", { name: "Search for another film" })).toHaveAttribute("action", "/movies");
 
         expect(getMovieDetails).toHaveBeenCalledWith(999999999);
     });

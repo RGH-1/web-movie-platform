@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 
 import MovieStatusActions from "../../src/components/MovieStatusActions.jsx";
 import { useAuth } from "../../src/hooks/useAuth.js";
+import { prepareReviewWrite, resolveMovieForReview } from "../../src/services/reviews.js";
 import {
     getMovieStatus,
     updateMovieStatus,
@@ -17,6 +18,11 @@ vi.mock("../../src/hooks/useAuth.js", () => ({
 vi.mock("../../src/services/movieStatus.js", () => ({
     getMovieStatus: vi.fn(),
     updateMovieStatus: vi.fn(),
+}));
+
+vi.mock("../../src/services/reviews.js", () => ({
+    prepareReviewWrite: vi.fn(),
+    resolveMovieForReview: vi.fn(),
 }));
 
 function makeStatus(overrides = {}) {
@@ -71,7 +77,7 @@ describe("MovieStatusActions", () => {
 
         renderMovie();
 
-        expect(screen.getByText("Checking authentication...")).toBeTruthy();
+        expect(screen.getByText("Checking authentication…")).toBeTruthy();
 
         expect(getMovieStatus).not.toHaveBeenCalled();
     });
@@ -120,6 +126,20 @@ describe("MovieStatusActions", () => {
         expect(getMovieStatus).not.toHaveBeenCalled();
     });
 
+    it("resolves a provider title only when a status is saved", async () => {
+        resolveMovieForReview.mockResolvedValue("15");
+        updateMovieStatus.mockResolvedValue(makeStatus({ in_watchlist: true }));
+        renderMovie({ tmdb_id: 157336, local_movie_id: null });
+        expect(resolveMovieForReview).not.toHaveBeenCalled();
+        expect(getMovieStatus).not.toHaveBeenCalled();
+
+        await userEvent.click(screen.getByRole("button", { name: "Add to watchlist" }));
+        await waitFor(() => expect(updateMovieStatus).toHaveBeenCalledExactlyOnceWith("15", { in_watchlist: true }));
+        expect(prepareReviewWrite).toHaveBeenCalledTimes(1);
+        expect(resolveMovieForReview).toHaveBeenCalledExactlyOnceWith(157336, expect.any(AbortSignal));
+        expect(screen.getByRole("button", { name: "On watchlist" })).toHaveAttribute("aria-pressed", "true");
+    });
+
     it("shows a loading message while fetching saved status", async () => {
         const request = deferred();
 
@@ -127,7 +147,7 @@ describe("MovieStatusActions", () => {
 
         renderMovie();
 
-        expect(screen.getByText("Loading your movie status...")).toBeTruthy();
+        expect(screen.getByText("Loading your movie status…")).toBeTruthy();
 
         await act(async () => {
             request.resolve(makeStatus());
@@ -135,7 +155,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeTruthy();
 
@@ -160,11 +180,11 @@ describe("MovieStatusActions", () => {
         renderMovie();
 
         const watchlistButton = await screen.findByRole("button", {
-            name: "Remove from Watchlist",
+            name: "On watchlist",
         });
 
         const watchedButton = screen.getByRole("button", {
-            name: "Mark as Unwatched",
+            name: "Watched",
         });
 
         expect(watchlistButton.getAttribute("aria-pressed")).toBe("true");
@@ -182,7 +202,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         );
 
@@ -192,7 +212,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         );
 
@@ -202,7 +222,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeTruthy();
     });
@@ -223,7 +243,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Mark as Watched",
+                name: "Mark as watched",
             }),
         );
 
@@ -233,7 +253,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Mark as Unwatched",
+                name: "Watched",
             }),
         );
 
@@ -243,7 +263,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Mark as Watched",
+                name: "Mark as watched",
             }),
         ).toBeTruthy();
     });
@@ -270,7 +290,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         );
 
@@ -280,13 +300,13 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
         expect(
             screen.getByRole("button", {
-                name: "Mark as Unwatched",
+                name: "Watched",
             }),
         ).toBeTruthy();
     });
@@ -300,17 +320,18 @@ describe("MovieStatusActions", () => {
         renderMovie();
 
         const button = await screen.findByRole("button", {
-            name: "Add to Watchlist",
+            name: "Add to watchlist",
         });
 
         await user.click(button);
 
         expect(updateMovieStatus).toHaveBeenCalledTimes(1);
         expect(button.disabled).toBe(true);
+        expect(button).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Mark as Watched",
+                name: "Mark as watched",
             }).disabled,
         ).toBe(true);
 
@@ -325,7 +346,7 @@ describe("MovieStatusActions", () => {
         await waitFor(() => {
             expect(
                 screen.getByRole("button", {
-                    name: "Remove from Watchlist",
+                    name: "On watchlist",
                 }).disabled,
             ).toBe(false);
         });
@@ -340,7 +361,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         );
 
@@ -348,13 +369,13 @@ describe("MovieStatusActions", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeTruthy();
 
         expect(
             screen.getByRole("button", {
-                name: "Mark as Watched",
+                name: "Mark as watched",
             }),
         ).toBeTruthy();
     });
@@ -378,7 +399,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeTruthy();
 
@@ -418,7 +439,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
@@ -433,13 +454,13 @@ describe("MovieStatusActions", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
         expect(
             screen.queryByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeNull();
     });
@@ -453,7 +474,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         ).toBeTruthy();
 
@@ -463,7 +484,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
@@ -489,7 +510,7 @@ describe("MovieStatusActions", () => {
 
         await user.click(
             await screen.findByRole("button", {
-                name: "Add to Watchlist",
+                name: "Add to watchlist",
             }),
         );
 
@@ -505,7 +526,7 @@ describe("MovieStatusActions", () => {
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
@@ -522,19 +543,19 @@ describe("MovieStatusActions", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Remove from Watchlist",
+                name: "On watchlist",
             }),
         ).toBeTruthy();
 
         expect(
             screen.getByRole("button", {
-                name: "Mark as Watched",
+                name: "Mark as watched",
             }),
         ).toBeTruthy();
 
         expect(
             screen.queryByRole("button", {
-                name: "Mark as Unwatched",
+                name: "Watched",
             }),
         ).toBeNull();
     });
