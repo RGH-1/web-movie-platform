@@ -55,8 +55,7 @@ export default function CinemaMap({ latitude, longitude, cinemas }) {
             ref={container}
             role="region"
             aria-label="Nearby cinemas map"
-            className="rounded border"
-            style={{ height: 'clamp(280px, 50vh, 480px)' }}
+            className="rounded border mp-cinema-map"
         />
     );
 }

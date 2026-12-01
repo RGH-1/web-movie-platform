@@ -385,7 +385,6 @@ it.each([
     { scenario: 'a sole leader', secondCount: 2, leaders: ['22'], winnerId: '22', payload: {} },
     { scenario: 'a tied leader', secondCount: 4, leaders: ['22', '23'], winnerId: '23', payload: { candidate_id: '23' } },
 ])('shows the winner and totals after an organizer finalizes $scenario', async ({ secondCount, leaders, winnerId, payload }) => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const first = { id: '22', vote_count: 4, movie: { local_movie_id: '42', title: 'First movie', is_active: true } };
     const second = { id: '23', vote_count: secondCount, movie: { local_movie_id: '43', title: 'Second movie', is_active: true } };
     const candidates = [first, second];
@@ -410,6 +409,9 @@ it.each([
     const action = await screen.findByRole('button', { name: `Finalize ${winner.title}` });
     expect(screen.getAllByRole('button', { name: /^Finalize / })).toHaveLength(leaders.length);
     fireEvent.click(action);
+    const confirmation = screen.getByRole('dialog', { name: 'Finalize this movie as the winner?' });
+    expect(confirmation).toHaveTextContent(winner.title);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Confirm winner' }));
     expect(await screen.findByRole('link', { name: winner.title })).toHaveAttribute('href', `/movies/local/${winner.local_movie_id}`);
     expect(screen.getByText('Finalized', { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getByText(`${totalVotes} total votes`)).toBeInTheDocument();

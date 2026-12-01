@@ -51,7 +51,7 @@ it('lists and filters stored movies, paginates, and links by canonical ID', asyn
     api.defaults.adapter = vi.fn(async (config) => getPage(config, [movie], 2));
     open();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading movies');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     expect(await screen.findByText('TMDB · 376867')).toBeInTheDocument();
     expect(screen.getByText('No poster')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View details for Moonlight' })).toHaveAttribute('href', `/movies/local/${id}`);

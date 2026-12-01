@@ -1,3 +1,5 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import MovieNightError from '../components/MovieNightError';
@@ -123,7 +125,7 @@ function MovieNightDetails({ nightId }) {
             {!night && !invitation && !readError && <p role="status">Loading movie night…</p>}
             {readError && <MovieNightError error={readError} message="Could not load this movie night."
                 onRetry={() => { setReadError(null); setAttempt(attempt + 1); }} />}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
             {!night && invitation && <MovieNightInvitations nightId={nightId} invitation={invitation}
                 onAccepted={() => { setInvitation(null); setReadError(null); setAttempt((value) => value + 1); }} />}
             {night && (
@@ -135,23 +137,24 @@ function MovieNightDetails({ nightId }) {
                             setNotice('Movie night saved.');
                         }} />}
                     {mode === 'cancel' && (
-                        <section className="alert alert-warning" aria-labelledby="confirm-cancel-title">
-                            <h2 id="confirm-cancel-title" className="h5">Cancel this movie night?</h2>
-                            <p>The event will be marked cancelled and will remain in My Movie Nights.</p>
+                        <ConfirmDialog
+                            title="Cancel this movie night?"
+                            description="The event will be marked cancelled and will remain in My Movie Nights."
+                            confirmLabel="Confirm cancellation"
+                            cancelLabel="Keep movie night"
+                            busy={cancelling}
+                            busyLabel="Cancelling…"
+                            onConfirm={confirmCancellation}
+                            onCancel={() => { setCancelError(null); setMode(null); }}
+                        >
                             {cancelError && <MovieNightError error={cancelError} message="Could not cancel this movie night. Please try again." />}
-                            <div className="d-flex flex-wrap gap-2">
-                                <button type="button" className="btn btn-danger" onClick={confirmCancellation}
-                                    disabled={cancelling}>{cancelling ? 'Cancelling…' : 'Confirm cancellation'}</button>
-                                <button type="button" className="btn btn-outline-secondary" disabled={cancelling}
-                                    onClick={() => { setCancelError(null); setMode(null); }}>Keep movie night</button>
-                            </div>
-                        </section>
+                        </ConfirmDialog>
                     )}
 
                     <div className="row g-4">
                         <section className="col-12 col-lg-8" aria-labelledby="night-overview">
                             <h2 id="night-overview" className="h4">Event details</h2>
-                            {night.description && <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{night.description}</p>}
+                            {night.description && <p className="text-break mp-preserve-lines">{night.description}</p>}
                             <dl className="row mb-0">
                                 <dt className="col-sm-4">Organizer</dt>
                                 <dd className="col-sm-8 text-break"><Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link></dd>

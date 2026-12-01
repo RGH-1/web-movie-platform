@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
 import AdminMovieError from '../components/AdminMovieError';
@@ -16,7 +17,7 @@ export default function AdminMoviesPage() {
             <main className="container py-4 text-start">
                 <Link to="/">Back to home</Link>
                 <h1 className="h2 mt-3">Movie management</h1>
-                <p className="alert alert-warning" role="alert">Administrator access is required.</p>
+                <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             </main>
         );
     }
@@ -26,8 +27,7 @@ export default function AdminMoviesPage() {
 
 function Poster({ url }) {
     const [failed, setFailed] = useState(false);
-    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0"
-        style={{ width: 64 }}>No poster</p>;
+    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0 mp-admin-poster-fallback">No poster</p>;
     return <img src={url} alt="" width={64} height={96} className="rounded object-fit-cover flex-shrink-0"
         loading="lazy" onError={() => setFailed(true)} />;
 }
@@ -100,12 +100,12 @@ function AdminMovieCatalog() {
     const accessDenied = [401, 403].includes(current?.error?.response?.status);
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
                 <h1 className="h2 mb-0">Movie management</h1>
                 {response && !editor && <button type="button" className="btn btn-primary" disabled={!!selected}
                     onClick={() => { setNotice(''); setEditor({}); }}>Create local movie</button>}
             </header>
+            <AdminNavigation />
 
             {editor ? (
                 <AdminMovieForm movieId={editor.movieId} onClose={() => setEditor(null)}
@@ -147,7 +147,7 @@ function AdminMovieCatalog() {
                     {!current && <p role="status">Loading movies…</p>}
                     {current?.error && <AdminMovieError error={current.error} message="Could not load catalog movies."
                         onRetry={() => setRequest({ ...request })} />}
-                    {notice && <p role="status" className="alert alert-success">{notice}</p>}
+                    {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
                     {response?.data.length === 0 && <p role="status">No movies match your filters.</p>}
                     {response?.data.length > 0 && (
                         <div className="row g-3">
@@ -164,15 +164,15 @@ function AdminMovieCatalog() {
                                                         <h2 className="h5 mb-1">{movie.title}</h2>
                                                         <p className="small text-body-secondary mb-2">{movie.release_date || 'Release date unavailable'}</p>
                                                         <div className="d-flex flex-wrap gap-1">
-                                                            <span className="badge text-bg-light">{movie.source === 'tmdb' ? `TMDB · ${movie.tmdb_id}` : 'Local'}</span>
-                                                            <span className={`badge ${movie.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                                                            <span className="mp-pill mp-pill--light">{movie.source === 'tmdb' ? `TMDB · ${movie.tmdb_id}` : 'Local'}</span>
+                                                            <span className={`mp-pill ${movie.is_active ? 'mp-pill--success' : 'mp-pill--secondary'}`}>
                                                                 {movie.is_active ? 'Active' : 'Deactivated'}
                                                             </span>
                                                         </div>
                                                     </div>
                                                 </div>
                                                 {confirming ? (
-                                                    <section aria-label="Confirm deactivation" className="alert alert-warning mb-0">
+                                                    <InlineNotice aria-label="Confirm deactivation" tone="warning" as="section" className="mb-0" role={null}>
                                                         <p>Deactivate this movie? It will be removed from the public catalog. Its history will be kept.</p>
                                                         {changeError && <AdminMovieError error={changeError} message="Could not deactivate this movie. Please try again." />}
                                                         <div className="d-flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ function AdminMovieCatalog() {
                                                             <button type="button" className="btn btn-outline-dark btn-sm" disabled={busy}
                                                                 onClick={() => setSelected(null)}>Cancel</button>
                                                         </div>
-                                                    </section>
+                                                    </InlineNotice>
                                                 ) : (
                                                     <div className="d-flex flex-wrap align-items-center gap-2">
                                                         <button type="button" className="btn btn-outline-primary btn-sm" disabled={!!selected}

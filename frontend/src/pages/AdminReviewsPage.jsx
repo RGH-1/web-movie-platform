@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
 import MoviePagination from '../components/MoviePagination';
@@ -91,8 +92,8 @@ export default function AdminReviewsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <h1 className="h2 mt-3">Review moderation</h1>
+            <AdminNavigation />
             {status !== 403 && (
                 <div className="d-flex flex-wrap align-items-end gap-3 mb-4">
                     <div>
@@ -114,13 +115,13 @@ export default function AdminReviewsPage() {
 
             {!current && <p role="status">Loading reviews…</p>}
             {current?.error && (
-                <div role="alert" className="alert alert-danger">
+                <InlineNotice role="alert" tone="danger">
                     {status === 403 ? 'Administrator access is required.' : 'Could not load reviews.'}
                     {status !== 403 && <button type="button" className="btn btn-outline-danger btn-sm d-block mt-2"
                         onClick={() => setRequest({ ...request })}>Try again</button>}
-                </div>
+                </InlineNotice>
             )}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
             {response?.data.length === 0 && <p role="status">No reviews match this status.</p>}
 
             {response?.data.length > 0 && (
@@ -143,12 +144,12 @@ export default function AdminReviewsPage() {
                                                 {' · '}{review.rating} / 5
                                             </p>
                                         </div>
-                                        <span className={`badge ${hidden ? 'text-bg-secondary' : 'text-bg-success'}`}>{hidden ? 'Hidden' : 'Visible'}</span>
+                                        <span className={`mp-pill ${hidden ? 'mp-pill--secondary' : 'mp-pill--success'}`}>{hidden ? 'Hidden' : 'Visible'}</span>
                                     </header>
                                     {review.review_text?.trim() ? (
                                         <details className="mb-2">
                                             <summary>Read review</summary>
-                                            <p className="text-break mt-2 mb-0" style={{ whiteSpace: 'pre-wrap' }}>{review.review_text}</p>
+                                            <p className="text-break mt-2 mb-0 mp-preserve-lines">{review.review_text}</p>
                                         </details>
                                     ) : <p className="small text-body-secondary mb-2">Rating only</p>}
                                     {moderation.moderated_at && (
@@ -157,7 +158,7 @@ export default function AdminReviewsPage() {
                                                 Last moderated by {moderation.moderator?.name ?? 'Former moderator'} on{' '}
                                                 <time dateTime={moderation.moderated_at}>{new Date(moderation.moderated_at).toLocaleString()}</time>
                                             </p>
-                                            {moderation.reason && <p className="mb-0 text-break" style={{ whiteSpace: 'pre-wrap' }}>Reason: {moderation.reason}</p>}
+                                            {moderation.reason && <p className="mb-0 text-break mp-preserve-lines">Reason: {moderation.reason}</p>}
                                         </div>
                                     )}
                                     {confirming ? (
@@ -168,8 +169,8 @@ export default function AdminReviewsPage() {
                                                 <textarea id="moderation-reason" className="form-control mb-2" rows={3}
                                                     required value={reason} onChange={(event) => setReason(event.target.value)}
                                                     aria-invalid={!!fieldError} aria-describedby={fieldError ? 'moderation-reason-error' : undefined} />
-                                                {fieldError && <p id="moderation-reason-error" className="small text-danger" role="alert">{fieldError}</p>}
-                                                {actionError && <p className="text-danger" role="alert">{actionError}</p>}
+                                                {fieldError && <p id="moderation-reason-error" className="small mp-text-danger" role="alert">{fieldError}</p>}
+                                                {actionError && <p className="mp-text-danger" role="alert">{actionError}</p>}
                                                 <div className="d-flex flex-wrap gap-2">
                                                     <button type="submit" className={`btn ${hidden ? 'btn-primary' : 'btn-danger'}`}>
                                                         {saving ? 'Saving…' : hidden ? 'Confirm restore' : 'Confirm hide'}

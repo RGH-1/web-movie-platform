@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import api from '../services/api';
 import { getMovieNight } from '../services/movieNights';
 import {
@@ -84,13 +85,13 @@ function CalendarDownloadButton({
             </button>
 
             {error && (
-                <p className="alert alert-danger mt-3" role="alert">
+                <InlineNotice tone="danger" className="mt-3" role="alert">
                     {error}
-                </p>
+                </InlineNotice>
             )}
 
             {success && (
-                <p className="text-success mt-2" role="status">
+                <p className="mp-text-success mt-2" role="status">
                     {success}
                 </p>
             )}

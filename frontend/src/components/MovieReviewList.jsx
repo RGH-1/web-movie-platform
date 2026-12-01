@@ -1,3 +1,5 @@
+import Skeleton from './ui/Skeleton';
+import EmptyState from './ui/EmptyState';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMovieReviews } from '../services/reviews.js';
@@ -41,8 +43,7 @@ function ReviewCard({ review }) {
 
             {review.review_text ? (
                 <p
-                    className="mt-2 mb-0 text-break"
-                    style={{ whiteSpace: 'pre-wrap' }}
+                    className="mt-2 mb-0 text-break mp-preserve-lines"
                 >
                     {review.review_text}
                 </p>
@@ -158,7 +159,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
     } else if (!movieId) {
         content = <p className="mb-0">No platform ratings yet.</p>;
     } else if (!current) {
-        content = <p role="status" className="mb-0">Loading reviews.</p>;
+        content = <Skeleton variant="review" label="Loading reviews…" />;
     } else if (current.error) {
         content = (
             <>
@@ -206,7 +207,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
                 {refreshing && <p role="status">Refreshing reviews.</p>}
 
                 {current.refreshError && (
-                    <p role="alert" className="text-danger">
+                    <p role="alert" className="mp-text-danger">
                         Could not refresh reviews. Showing the last loaded reviews.
                     </p>
                 )}
@@ -225,11 +226,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
                         ))}
                     </div>
                 ) : (
-                    <p className="mb-0">
-                        {count === 0
-                            ? 'No reviews yet.'
-                            : 'No reviews on this page.'}
-                    </p>
+                    <EmptyState heading={count === 0 ? 'No reviews yet.' : 'No reviews on this page.'} />
                 )}
 
                 {meta.last_page > 1 && (

@@ -58,7 +58,7 @@ describe("Movie details navigation (AB#56)", () => {
         renderMovieDetails("/movies/157336");
 
         expect(screen.getByRole("status")).toHaveTextContent(
-            "Loading movie details...",
+            "Loading movie details…",
         );
 
         finishRequest(movieDetailsResponse.data);

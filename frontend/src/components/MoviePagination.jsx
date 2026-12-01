@@ -1,3 +1,4 @@
+import { LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { useId } from 'react';
 
 function MoviePagination({ page, totalPages, loading = false, onPageChange, label = 'Movie results pagination' }) {
@@ -15,10 +16,10 @@ function MoviePagination({ page, totalPages, loading = false, onPageChange, labe
 
     return (
         <nav className="d-flex flex-column align-items-center gap-2 mt-5" aria-label={label}>
-            <form onSubmit={jumpToPage} className="input-group" style={{ maxWidth: '260px' }}>
+            <form onSubmit={jumpToPage} className="input-group mp-pagination">
                 <button type="button" className="btn btn-outline-primary px-3" aria-label="Previous"
                     disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)}>
-                    <span aria-hidden="true">&#8249;</span>
+                    <LuChevronLeft aria-hidden="true" />
                 </button>
                 <input key={`${page}-${totalPages}`} type="number" name="page"
                     aria-label="Page number" aria-describedby={helpId}
@@ -26,7 +27,7 @@ function MoviePagination({ page, totalPages, loading = false, onPageChange, labe
                     min={1} max={totalPages} step={1} required disabled={loading} />
                 <button type="button" className="btn btn-outline-primary px-3" aria-label="Next"
                     disabled={loading || page >= totalPages} onClick={() => onPageChange(page + 1)}>
-                    <span aria-hidden="true">&#8250;</span>
+                    <LuChevronRight aria-hidden="true" />
                 </button>
                 <button type="submit" className="visually-hidden-focusable" disabled={loading}>Go to page</button>
             </form>

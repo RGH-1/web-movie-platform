@@ -136,7 +136,7 @@ function MovieStatusContent({
     } else if (!status) {
         content = (
             <div>
-                <p role="alert" className="text-danger">
+                <p role="alert" className="mp-text-danger">
                     {error}
                 </p>
                 <button
@@ -200,7 +200,7 @@ function MovieStatusContent({
                 )}
 
                 {error && (
-                    <p role="alert" className="text-danger mt-2 mb-0">
+                    <p role="alert" className="mp-text-danger mt-2 mb-0">
                         {error}
                     </p>
                 )}

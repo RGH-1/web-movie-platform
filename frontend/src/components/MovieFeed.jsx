@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { getPopularMovies, getUpcomingMovies } from '../services/movies';
 import MovieCard from './MovieCard';
 import MoviePagination from './MoviePagination';
+import EmptyState from './ui/EmptyState';
+import ErrorState from './ui/ErrorState';
+import Skeleton from './ui/Skeleton';
+import { retryAfterDeadline } from './ui/retryAfter';
 
 function MovieFeed({ category }) {
     const [page, setPage] = useState(1);
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(null);
     const [attempt, setAttempt] = useState(0);
     const title = category === 'popular' ? 'Popular' : 'Upcoming';
 
@@ -18,9 +22,12 @@ function MovieFeed({ category }) {
         load(page).then((data) => {
             if (active) setResult(data);
         }).catch((err) => {
-            if (active) setError(err.response?.status === 503
+            if (!active) return;
+            const retryAt = retryAfterDeadline(err);
+            const message = [429, 503].includes(err.response?.status)
                 ? 'Movie listings are busy. Please try again shortly.'
-                : 'Movie listings are temporarily unavailable. Please try again.');
+                : 'Movie listings are temporarily unavailable. Please try again.';
+            setError({ message, retryAt });
         }).finally(() => {
             if (active) setLoading(false);
         });
@@ -31,29 +38,24 @@ function MovieFeed({ category }) {
 
     function loadPage(nextPage = page) {
         setLoading(true);
-        setError('');
+        setError(null);
         setResult(null);
         setPage(nextPage);
-        if (nextPage === page) setAttempt(attempt + 1);
+        if (nextPage === page) setAttempt((value) => value + 1);
     }
 
     return (
         <section aria-label={`${title} movies`} aria-busy={loading}>
             <h2 className="fs-5 mb-3">{title} movies</h2>
-            {loading && <p role="status">Loading {category} movies...</p>}
-            {error && (
-                <div className="alert alert-danger" role="alert">
-                    {error}
-                    <button type="button" className="btn btn-outline-danger ms-2"
-                        onClick={() => loadPage()}>Try again</button>
-                </div>
-            )}
+            {loading && <Skeleton variant="poster" count={4} label={`Loading ${category} movies…`} />}
+            {error && <ErrorState message={error.message} retryAt={error.retryAt} onRetry={() => loadPage()} />}
             {result && (
                 <>
                     {result.data.length === 0 ? (
-                        <p className="alert alert-info" role="status">
-                            No {category} movies on this page.
-                        </p>
+                        <EmptyState
+                            heading={`No ${category} movies on this page.`}
+                            description="Check another category or try a different page."
+                        />
                     ) : (
                         <div className="row g-4">
                             {result.data.map((movie) => (

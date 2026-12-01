@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
@@ -137,7 +138,7 @@ function Register() {
         <main className="container py-4 py-md-5">
             <div className="row justify-content-center">
                 <div className="col-12 col-sm-10 col-md-8 col-lg-6">
-                    <div className="card shadow-sm border-0">
+                    <div className="card">
                         <div className="card-body p-4 p-md-5">
                             <h1 className="fs-2 mb-2">Create your account</h1>
 
@@ -146,12 +147,12 @@ function Register() {
                             </p>
 
                             {generalError && (
-                                <div
-                                    className="alert alert-danger"
+                                <InlineNotice
+                                    tone="danger"
                                     role="alert"
                                 >
                                     {generalError}
-                                </div>
+                                </InlineNotice>
                             )}
 
                             <form onSubmit={handleSubmit} noValidate>

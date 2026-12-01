@@ -168,7 +168,7 @@ export default function MovieNightMessages({ nightId, canSend, playbackTime, get
                                             Reveal spoiler
                                         </button>
                                     </div>
-                                ) : <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>{message.text}</p>}
+                                ) : <p className="mb-0 mp-preserve-lines">{message.text}</p>}
                             </li>
                         );
                     })}

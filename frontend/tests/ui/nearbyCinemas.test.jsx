@@ -45,7 +45,7 @@ it('waits for a location click and supports city search after permission denial'
     expect(getCurrentPosition).not.toHaveBeenCalled();
     expect(api.get).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use my location' }, { timeout: 4000 }));
     expect(getCurrentPosition).toHaveBeenCalledOnce();
     expect(screen.getByRole('alert')).toHaveTextContent('Location permission was denied');
 
@@ -73,7 +73,7 @@ it('searches with device coordinates and shows an empty result', async () => {
     api.get.mockResolvedValueOnce({ data: { data: [] } });
 
     openPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Use my location' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use my location' }, { timeout: 4000 }));
 
     expect(await screen.findByText(/No cinemas found within 10 km/)).toBeInTheDocument();
     expect(api.get).toHaveBeenCalledExactlyOnceWith('/v1/cinemas/nearby', {
@@ -87,6 +87,7 @@ it('shows an error when the cinema request fails', async () => {
         .mockRejectedValueOnce(new Error('Offline'));
 
     openPage();
+    await screen.findByRole('button', { name: 'Search city' }, { timeout: 4000 });
     searchCity('Beirut, Lebanon');
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load nearby cinemas');

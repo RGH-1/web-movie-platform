@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { addMovieToList, getMyLists } from '../services/lists';
 import { useAuth } from '../hooks/useAuth';
@@ -77,7 +78,7 @@ export default function AddToList({ movie }) {
                     : <>
                         {!opened && <button type="button" className="btn btn-outline-primary" onClick={() => load()}>Choose a list</button>}
                         {loading && <p role="status">Loading your lists...</p>}
-                        {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                        {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
                         {opened && !loading && <button type="button" className="btn btn-outline-secondary mb-3" disabled={busy} onClick={() => load()}>Refresh lists</button>}
                         {result && result.data.length === 0 && <p>You have no lists on this page. <Link to="/my-lists">Create or manage lists</Link></p>}
                         {result && result.data.length > 0 && <form onSubmit={add}>
@@ -90,7 +91,7 @@ export default function AddToList({ movie }) {
                             <p className="small text-body-secondary mt-2">If the movie is already in this list, it will appear only once.</p>
                         </form>}
                         {result?.meta.last_page > 1 && <MoviePagination page={page} totalPages={result.meta.last_page} loading={busy} onPageChange={load} label="List selector pagination" />}
-                        {success && <p className="alert alert-success mt-3" role="status">Movie saved to your list. <Link to={`/lists/${success}`}>View list</Link></p>}
+                        {success && <InlineNotice tone="success" className="mt-3" role="status">Movie saved to your list. <Link to={`/lists/${success}`}>View list</Link></InlineNotice>}
                     </>}
             </div>
         </section>

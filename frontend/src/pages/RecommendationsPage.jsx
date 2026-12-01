@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
@@ -119,23 +120,23 @@ export default function RecommendationsPage() {
                     {locationError && <p className="text-body-secondary" role="status">{locationError}</p>}
                     {!current && <p role="status">Loading recommendations…</p>}
                     {current?.error && (
-                        <div className="alert alert-danger" role="alert">
+                        <InlineNotice tone="danger" role="alert">
                             <p>{current.error.response?.status === 429
                                 ? 'Too many requests. Wait a minute and try again.'
                                 : 'Could not load recommendations. Please try again.'}</p>
                             <button type="button" className="btn btn-outline-danger" disabled={locating} onClick={retry}>
                                 Try again
                             </button>
-                        </div>
+                        </InlineNotice>
                     )}
                     {response && (
                         <>
                             {current.cityUnavailable ? (
-                                <div className="alert alert-warning" role="status">
+                                <InlineNotice tone="warning" role="status">
                                     <p>Could not confirm that city. Try including the country or region. Showing recommendations without weather.</p>
                                     <button type="button" className="btn btn-sm btn-outline-dark"
                                         disabled={locating} onClick={retry}>Retry city lookup</button>
-                                </div>
+                                </InlineNotice>
                             ) : weather.status === 'available' ? (
                                 <p className="text-break">
                                     <strong>Weather for {place}</strong>{' · '}
@@ -154,14 +155,14 @@ export default function RecommendationsPage() {
                                 <p className="text-body-secondary">Some recommendation sources are temporarily unavailable.</p>
                             )}
                             {response.data.length === 0 ? (
-                                <div className="alert alert-info" role="status">
+                                <InlineNotice tone="info" role="status">
                                     <p className="mb-0">{response.meta.empty_reason === 'sources_unavailable'
                                         ? 'Recommendation sources are temporarily unavailable.' : 'No eligible movies to recommend yet.'}</p>
                                     {response.meta.empty_reason === 'sources_unavailable' && (
                                         <button type="button" className="btn btn-sm btn-outline-dark mt-2"
                                             disabled={locating} onClick={retry}>Try again</button>
                                     )}
-                                </div>
+                                </InlineNotice>
                             ) : (
                                 <div className="row g-4">
                                     {response.data.map((movie) => (

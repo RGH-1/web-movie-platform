@@ -7,6 +7,11 @@ import api from '../../src/services/api';
 
 vi.mock('../../src/hooks/useAuth', () => ({ useAuth: vi.fn() }));
 
+vi.mock('../../src/services/movieNights', async (importOriginal) => ({
+    ...await importOriginal(),
+    getMyMovieNightInvitations: async () => ({ data: [] }),
+}));
+
 const originalAdapter = api.defaults.adapter;
 const admin = { id: '4', name: 'Site admin', email: 'admin@example.com', status: 'enabled', is_admin: true };
 const member = { id: '9007199254740993', name: 'Morgan', email: 'morgan@example.com', status: 'enabled', is_admin: false };
@@ -48,7 +53,7 @@ it('searches and paginates, protects admin rows, and reflects both status change
     });
     api.defaults.adapter = requests;
     open();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading users');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     const protectedRow = await screen.findByRole('row', { name: /Site admin/ });
     expect(within(protectedRow).getByText('Protected')).toBeInTheDocument();
     expect(within(protectedRow).queryByRole('button')).not.toBeInTheDocument();

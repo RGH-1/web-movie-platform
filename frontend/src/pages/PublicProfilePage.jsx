@@ -100,11 +100,11 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                                 state={{ from: { pathname: `/users/${userId}` } }}>Log in to follow</Link>
                         ))}
                     </header>
-                    {followError && <p role="alert" className="text-danger">{followError}</p>}
+                    {followError && <p role="alert" className="mp-text-danger">{followError}</p>}
                     {refreshing && <p role="status">Refreshing public reviews.</p>}
 
                     {current.refreshError && (
-                        <p role="alert" className="text-danger">
+                        <p role="alert" className="mp-text-danger">
                             Could not refresh public reviews. Showing the last loaded profile.
                         </p>
                     )}
@@ -135,7 +135,7 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                                         <Link to={`/movies/local/${encodeURIComponent(review.movie_id)}`}>View movie</Link>
                                         <strong>{review.rating} / 5</strong>
                                     </div>
-                                    <p className="text-break mt-2 mb-0" style={{ whiteSpace: 'pre-wrap' }}>{review.review_text || 'Rating only'}</p>
+                                    <p className="text-break mt-2 mb-0 mp-preserve-lines">{review.review_text || 'Rating only'}</p>
                                     <ReviewSentiment review={review} />
                                 </article>)}
                             </div> : <p>No public reviews yet.</p>}

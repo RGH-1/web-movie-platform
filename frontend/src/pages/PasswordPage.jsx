@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { getProfile } from '../services/profile';
@@ -113,7 +114,7 @@ function PasswordForm({ mode }) {
                 value={form[name]} required readOnly={resetting && name === 'email'}
                 aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `password-${name}-error` : undefined}
                 onChange={(event) => { setForm({ ...form, [name]: event.target.value }); setErrors({ ...errors, [name]: undefined }); }} />
-            {errors[name] && <p id={`password-${name}-error`} className="text-danger" role="alert">{errors[name].join(' ')}</p>}
+            {errors[name] && <p id={`password-${name}-error`} className="mp-text-danger" role="alert">{errors[name].join(' ')}</p>}
         </div>;
     }
 
@@ -126,18 +127,18 @@ function PasswordForm({ mode }) {
                 <h1 className="h2">{title}</h1>
                 <p>This manages your movie-platform password. Your Google, Facebook, or GitHub password stays with that provider.</p>
                 {loading && <p role="status">Loading password settings...</p>}
-                {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
                 {changing && !loading && !profile && <button className="btn btn-outline-primary" onClick={() => { setLoading(true); setError(''); setAttempt(value => value + 1); }}>Try again</button>}
-                {changing && profile?.has_local_password === false && <div className="alert alert-info">
+                {changing && profile?.has_local_password === false && <InlineNotice tone="info" role={null}>
                     <p>You have not set a movie-platform password. Continue using social login, or verify your account email to set an app password.</p>
                     {profile.email ? <Link to="/forgot-password?setup=1">Email me a password setup link</Link>
                         : <p>Your account has no email address, so email recovery is unavailable. Continue using your social login.</p>}
-                </div>}
-                {resetting && !reset.valid && <div className="alert alert-warning" role="alert">This reset link is invalid or has expired. <Link to="/forgot-password">Request a new link</Link></div>}
+                </InlineNotice>}
+                {resetting && !reset.valid && <InlineNotice tone="warning" role="alert">This reset link is invalid or has expired. <Link to="/forgot-password">Request a new link</Link></InlineNotice>}
                 {settingUp && <p>Enter your account email to receive a secure link for choosing a movie-platform password. Your social login will remain available.</p>}
-                {success && <p className="alert alert-success" role="status">{settingUp
+                {success && <InlineNotice tone="success" role="status">{settingUp
                     ? 'If an account exists for this email, a password setup link has been sent.'
-                    : 'If an account exists for this email, a password reset link has been sent.'}</p>}
+                    : 'If an account exists for this email, a password reset link has been sent.'}</InlineNotice>}
                 {showForm && <form onSubmit={submit} noValidate className="card"><div className="card-body">
                     <fieldset disabled={busy || retryAt !== null}>
                         {!changing && field('email', 'Email', 'email', 'email')}

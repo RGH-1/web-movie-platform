@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, Route, Routes, useLocation } from "react-router-dom";
+import { lazy } from "react";
+import { Link, Route, Routes } from "react-router-dom";
 
 import ApiHealthCheck from "./components/ApiHealthCheck";
 import TmdbIntegrationTest from "./components/TmdbIntegrationTest";
@@ -19,39 +19,30 @@ import ListDetailsPage from "./pages/ListDetailsPage";
 import PublicListsPage from "./pages/PublicListsPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import FollowingFeedPage from "./pages/FollowingFeedPage";
-import AdminUsersPage from "./pages/AdminUsersPage";
-import AdminDashboardPage from "./pages/AdminDashboardPage";
-import AdminMoviesPage from "./pages/AdminMoviesPage";
-import AdminReviewsPage from "./pages/AdminReviewsPage";
 import MyMovieNightsPage from "./pages/MyMovieNightsPage";
 import MovieNightDetailsPage from "./pages/MovieNightDetailsPage";
 import RecommendationsPage from "./pages/RecommendationsPage";
-import NearbyCinemasPage from "./pages/NearbyCinemasPage";
 import UserRelationshipListPage from "./pages/UserRelationshipListPage";
-import WatchRoomPage from "./pages/WatchRoomPage";
 
 import { useAuth } from "./hooks/useAuth";
+import AppShell from "./layouts/AppShell";
 
-import "./App.css";
+const AdminUsersPage = lazy(() => import("./pages/AdminUsersPage.jsx"));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage.jsx"));
+const AdminMoviesPage = lazy(() => import("./pages/AdminMoviesPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./pages/AdminReviewsPage.jsx"));
+const NearbyCinemasPage = lazy(() => import("./pages/NearbyCinemasPage.jsx"));
+const WatchRoomPage = lazy(() => import("./pages/WatchRoomPage.jsx"));
 
 // Development homepage
 function Home() {
-    const location = useLocation();
     const { user, isAuthenticated, profileCompletion } = useAuth();
 
-    const successMessage =
-        location.state?.registrationSuccess || location.state?.loginSuccess;
 
     return (
         <main className="container py-5">
             <h1>Movie Platform</h1>
             <p className="mb-4">Development Environment</p>
-
-            {successMessage && (
-                <div className="alert alert-success" role="status">
-                    {successMessage}
-                </div>
-            )}
 
             {isAuthenticated && (
                 <ProfileCompletionNotice completion={profileCompletion} />
@@ -129,8 +120,6 @@ function Home() {
                 )}
             </div>
 
-            <AuthControls />
-
             <ApiHealthCheck />
             <TmdbIntegrationTest />
         </main>
@@ -140,143 +129,81 @@ function Home() {
 function App() {
     return (
         <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/login" element={<Login />} />
-            <Route
-                path="/forgot-password"
-                element={<PasswordPage mode="forgot" />}
-            />
-            <Route
-                path="/reset-password"
-                element={<PasswordPage mode="reset" />}
-            />
-            <Route path="/users/:userId" element={<PublicProfilePage />} />
-            <Route
-                path="/users/:userId/followers"
-                element={<UserRelationshipListPage relationship="followers" />}
-            />
-            <Route
-                path="/users/:userId/following"
-                element={<UserRelationshipListPage relationship="following" />}
-            />
+            <Route element={<AppShell />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/login" element={<Login />} />
+                <Route
+                    path="/forgot-password"
+                    element={<PasswordPage mode="forgot" />}
+                />
+                <Route
+                    path="/reset-password"
+                    element={<PasswordPage mode="reset" />}
+                />
+                <Route path="/users/:userId" element={<PublicProfilePage />} />
+                <Route
+                    path="/users/:userId/followers"
+                    element={<UserRelationshipListPage relationship="followers" />}
+                />
+                <Route
+                    path="/users/:userId/following"
+                    element={<UserRelationshipListPage relationship="following" />}
+                />
 
-            <Route element={<ProtectedRoute />}>
-                <Route path="/feed" element={<FollowingFeedPage />} />
-                <Route element={<AdminRoute />}>
-                    <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-                    <Route path="/admin/users" element={<AdminUsersPage />} />
-                    <Route path="/admin/movies" element={<AdminMoviesPage />} />
+                <Route element={<ProtectedRoute />}>
+                    <Route path="/feed" element={<FollowingFeedPage />} />
+                    <Route element={<AdminRoute />}>
+                        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                        <Route path="/admin/users" element={<AdminUsersPage />} />
+                        <Route path="/admin/movies" element={<AdminMoviesPage />} />
+                        <Route
+                            path="/admin/reviews"
+                            element={<AdminReviewsPage />}
+                        />
+                    </Route>
                     <Route
-                        path="/admin/reviews"
-                        element={<AdminReviewsPage />}
+                        path="/recommendations"
+                        element={<RecommendationsPage />}
+                    />
+                    <Route path="/cinemas/nearby" element={<NearbyCinemasPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route
+                        path="/account/password"
+                        element={<PasswordPage mode="change" />}
+                    />
+                    <Route path="/movies" element={<MovieDiscovery />} />
+                    <Route
+                        path="/movies/:tmdbId"
+                        element={<MovieDetailNavigation />}
+                    />
+                    <Route path="/my-movies" element={<MyMoviesPage />} />
+                    <Route path="/movie-nights" element={<MyMovieNightsPage />} />
+                    <Route
+                        path="/movie-nights/:nightId"
+                        element={<MovieNightDetailsPage />}
+                    />
+                    <Route path="/movie-nights/:nightId/watch-room" element={<WatchRoomPage />} />
+                    <Route path="/my-lists" element={<MyListsPage />} />
+                    <Route path="/lists/public" element={<PublicListsPage />} />
+                    <Route path="/lists/:listId" element={<ListDetailsPage />} />
+                    <Route
+                        path="/movies/local/:movieId"
+                        element={<MovieDetailNavigation />}
                     />
                 </Route>
+
                 <Route
-                    path="/recommendations"
-                    element={<RecommendationsPage />}
-                />
-                <Route path="/cinemas/nearby" element={<NearbyCinemasPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route
-                    path="/account/password"
-                    element={<PasswordPage mode="change" />}
-                />
-                <Route path="/movies" element={<MovieDiscovery />} />
-                <Route
-                    path="/movies/:tmdbId"
-                    element={<MovieDetailNavigation />}
-                />
-                <Route path="/my-movies" element={<MyMoviesPage />} />
-                <Route path="/movie-nights" element={<MyMovieNightsPage />} />
-                <Route
-                    path="/movie-nights/:nightId"
-                    element={<MovieNightDetailsPage />}
-                />
-                <Route path="/movie-nights/:nightId/watch-room" element={<WatchRoomPage />} />
-                <Route path="/my-lists" element={<MyListsPage />} />
-                <Route path="/lists/public" element={<PublicListsPage />} />
-                <Route path="/lists/:listId" element={<ListDetailsPage />} />
-                <Route
-                    path="/movies/local/:movieId"
-                    element={<MovieDetailNavigation />}
+                    path="*"
+                    element={
+                        <main className="container py-5">
+                            <h1 className="fs-2">Page not found</h1>
+                            <Link to="/">Go home</Link>
+                        </main>
+                    }
                 />
             </Route>
-
-            <Route
-                path="*"
-                element={
-                    <main className="container py-5">
-                        <h1 className="fs-2">Page not found</h1>
-                        <Link to="/">Go home</Link>
-                    </main>
-                }
-            />
         </Routes>
-    );
-}
-
-function AuthControls() {
-    const { user, isAuthenticated, loading, signOut } = useAuth();
-
-    const [loggingOut, setLoggingOut] = useState(false);
-    const [error, setError] = useState("");
-
-    async function handleLogout() {
-        setLoggingOut(true);
-        setError("");
-
-        try {
-            await signOut();
-        } catch {
-            setError("Logout failed. Please try again.");
-        } finally {
-            setLoggingOut(false);
-        }
-    }
-
-    if (loading) {
-        return <p>Checking authentication...</p>;
-    }
-
-    return (
-        <div className="mt-3">
-            {isAuthenticated ? (
-                <>
-                    <p>Logged in as {user.name}</p>
-                    <Link
-                        to="/profile"
-                        className="btn btn-outline-primary me-2"
-                    >
-                        My profile
-                    </Link>
-
-                    <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={handleLogout}
-                        disabled={loggingOut}
-                    >
-                        {loggingOut ? "Logging out..." : "Log out"}
-                    </button>
-                </>
-            ) : (
-                <>
-                    <Link to="/login" className="btn btn-primary me-2">
-                        Log in
-                    </Link>
-                    <Link to="/register" className="btn btn-outline-primary">
-                        Sign up
-                    </Link>
-                </>
-            )}
-
-            {error && (
-                <div className="alert alert-danger mt-3" role="alert">
-                    {error}
-                </div>
-            )}
-        </div>
     );
 }
 

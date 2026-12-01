@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import CinemaMap from '../components/CinemaMap';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
@@ -126,20 +127,20 @@ export default function NearbyCinemasPage() {
             </fieldset>
 
             {locating && <p role="status">Waiting for device location…</p>}
-            {locationError && <p className="alert alert-warning" role="alert">{locationError}</p>}
+            {locationError && <InlineNotice tone="warning" role="alert">{locationError}</InlineNotice>}
             {selection && !current && <p role="status">Searching for cinemas…</p>}
             {current?.cityUnavailable && (
-                <p className="alert alert-warning" role="alert">
+                <InlineNotice tone="warning" role="alert">
                     Could not look up that city. Try including the country or region.
-                </p>
+                </InlineNotice>
             )}
             {completion && <ProfileCompletionNotice completion={completion} />}
             {current?.error && !completion && (
-                <p className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     {status === 429
                         ? 'Too many requests. Wait a minute and try again.'
                         : 'Could not load nearby cinemas. Please try again.'}
-                </p>
+                </InlineNotice>
             )}
             {current?.cinemas?.length === 0 && (
                 <p role="status">No cinemas found within 10 km of this location.</p>

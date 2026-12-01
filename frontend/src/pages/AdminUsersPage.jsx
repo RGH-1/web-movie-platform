@@ -1,3 +1,5 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
@@ -82,8 +84,8 @@ export default function AdminUsersPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <h1 className="h2 mt-3">User management</h1>
+            <AdminNavigation />
             {status !== 403 && (
                 <form className="mb-4" onSubmit={submitSearch}>
                     <label className="form-label" htmlFor="admin-user-search">Search by name or email</label>
@@ -97,31 +99,42 @@ export default function AdminUsersPage() {
 
             {!current && <p role="status">Loading users…</p>}
             {current?.error && (
-                <div role="alert" className="alert alert-danger">
+                <InlineNotice role="alert" tone="danger">
                     {status === 403 ? 'Administrator access is required.' : 'Could not load users.'}
                     {status !== 403 && <button type="button" className="btn btn-outline-danger btn-sm d-block mt-2"
                         onClick={() => setRequest({ ...request })}>Try again</button>}
-                </div>
+                </InlineNotice>
             )}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
-            {selected && (
-                <section className="alert alert-warning text-break" aria-labelledby="admin-user-confirmation">
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
+            {selected?.status === 'enabled' && (
+                <ConfirmDialog
+                    title={`Disable ${selected.name}?`}
+                    description="This user will be signed out and will lose access to protected features."
+                    confirmLabel="Confirm disable"
+                    busy={busy}
+                    onConfirm={confirmChange}
+                    onCancel={() => setSelected(null)}
+                >
+                    {selected.email && <p>{selected.email}</p>}
+                    {changeError && <p role="alert" className="mp-text-danger">{changeError}</p>}
+                </ConfirmDialog>
+            )}
+            {selected?.status === 'disabled' && (
+                <InlineNotice tone="warning" as="section" className="text-break" role={null} aria-labelledby="admin-user-confirmation">
                     <h2 className="h5" id="admin-user-confirmation">
-                        {selected.status === 'enabled' ? 'Disable' : 'Enable'} {selected.name}?
+                        Enable {selected.name}?
                     </h2>
                     {selected.email && <p>{selected.email}</p>}
-                    <p>{selected.status === 'enabled'
-                        ? 'This user will be signed out and will lose access to protected features.'
-                        : 'This user will be able to sign in again.'}</p>
-                    {changeError && <p role="alert" className="text-danger">{changeError}</p>}
+                    <p>This user will be able to sign in again.</p>
+                    {changeError && <p role="alert" className="mp-text-danger">{changeError}</p>}
                     <div className="d-flex flex-wrap gap-2">
-                        <button type="button" className={`btn ${selected.status === 'enabled' ? 'btn-danger' : 'btn-primary'}`}
+                        <button type="button" className="btn btn-primary"
                             onClick={confirmChange} disabled={busy}>
-                            {busy ? 'Saving…' : selected.status === 'enabled' ? 'Confirm disable' : 'Confirm enable'}
+                            {busy ? 'Saving…' : 'Confirm enable'}
                         </button>
                         <button type="button" className="btn btn-outline-dark" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
                     </div>
-                </section>
+                </InlineNotice>
             )}
             {response?.data.length === 0 && <p role="status">No users found.</p>}
             {response?.data.length > 0 && (
@@ -152,7 +165,7 @@ export default function AdminUsersPage() {
                                         {user.is_admin ? 'Protected' : (
                                             <button type="button"
                                                 className={`btn btn-sm ${user.status === 'enabled' ? 'btn-outline-danger' : 'btn-outline-primary'}`}
-                                                disabled={!!selected}
+                                                disabled={!!selected && (selected.status === 'disabled' || selected.id !== user.id)}
                                                 aria-label={`${user.status === 'enabled' ? 'Disable' : 'Enable'} ${user.name}${user.email ? ` (${user.email})` : ''}`}
                                                 onClick={() => { setNotice(''); setChangeError(''); setSelected(user); }}>
                                                 {user.status === 'enabled' ? 'Disable' : 'Enable'}

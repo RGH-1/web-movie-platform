@@ -51,7 +51,7 @@ it('requests the dashboard and displays backend values and ordering', async () =
     }));
     open();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading dashboard');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     const watched = await screen.findByRole('table', { name: 'Most watched movies' });
     expect(api.defaults.adapter).toHaveBeenCalledWith(expect.objectContaining({
         method: 'get', url: '/v1/admin/dashboard',
@@ -68,7 +68,7 @@ it('requests the dashboard and displays backend values and ordering', async () =
     const activity = screen.getByRole('table', { name: 'Recent activity' });
     expect(within(activity).getByRole('row', { name: /Morgan Marked as watched Dune/ })
         .querySelector('time')).toHaveAttribute('datetime', occurredAt);
-    expect(screen.getByRole('link', { name: 'User management' })).toHaveAttribute('href', '/admin/users');
+    expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/admin/users');
 });
 
 it('retries a failed request and shows the empty state for every table', async () => {

@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Skeleton from '../components/ui/Skeleton';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
+import { Link, useLocation } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import MovieFeed from '../components/MovieFeed';
 import MoviePagination from '../components/MoviePagination';
@@ -34,12 +36,14 @@ function getSavedState() {
 }
 
 function MovieDiscovery() {
+    const location = useLocation();
+    const urlQuery = new URLSearchParams(location.search).get('q')?.trim();
     const [category, setCategory] = useState('search');
     const [saved] = useState(getSavedState);
 
 
     const [mode, setMode] = useState('search');
-    const [query, setQuery] = useState(saved?.query ?? '');
+    const [query, setQuery] = useState(urlQuery ?? saved?.query ?? '');
     const [submittedQuery, setSubmittedQuery] = useState(saved?.submittedQuery ?? '');
     const [movies, setMovies] = useState(saved?.movies ?? []);
     const [page, setPage] = useState(saved?.page ?? 1);
@@ -169,10 +173,7 @@ function MovieDiscovery() {
         }
     }
 
-    function handleSubmit(event) {
-        event.preventDefault();
-
-        const trimmedQuery = query.trim();
+    function submitSearch(trimmedQuery) {
 
         if (!trimmedQuery) {
             setValidationError('Please enter a movie title.');
@@ -186,6 +187,29 @@ function MovieDiscovery() {
 
         // Every new submission starts at page 1.
         performSearch(trimmedQuery, 1);
+    }
+
+    const searchFromUrl = useEffectEvent((searchQuery) => {
+        setCategory('search');
+        setMode('search');
+        setQuery(searchQuery);
+        submitSearch(searchQuery);
+    });
+
+    useEffect(() => {
+        if (urlQuery === undefined) return;
+
+        // Defer the search so Strict Mode's first effect setup can be cancelled.
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (!cancelled) searchFromUrl(urlQuery);
+        });
+        return () => { cancelled = true; };
+    }, [location.key, urlQuery]);
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        submitSearch(query.trim());
     }
 
     function changePage(nextPage) {
@@ -279,26 +303,16 @@ function MovieDiscovery() {
                 </div>
 
                 {validationError && (
-                    <div className="text-danger small mt-2" role="alert">
+                    <div className="mp-text-danger small mt-2" role="alert">
                         {validationError}
                     </div>
                 )}
             </form>
 
-            {loading && (
-                <div className="text-center py-4" role="status">
-                    <div
-                        className="spinner-border text-primary"
-                        aria-hidden="true"
-                    />
-                    <p className="mt-3">
-                        Searching for movies...
-                    </p>
-                </div>
-            )}
+            {loading && <Skeleton variant="poster" count={4} label="Searching for movies…" />}
 
             {error && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     {error}
 
                     {error.includes('log in') && (
@@ -306,7 +320,7 @@ function MovieDiscovery() {
                             Log in
                         </Link>
                     )}
-                </div>
+                </InlineNotice>
             )}
 
             {!loading && hasSearched && (
@@ -322,11 +336,11 @@ function MovieDiscovery() {
                     </div>
 
                     {movies.length === 0 ? (
-                        <div className="alert alert-info" role="status">
+                        <InlineNotice tone="info" role="status">
                             {totalResults === 0
                                 ? 'No movies found. Try another search.'
                                 : 'No movies on this page. Try a previous page.'}
-                        </div>
+                        </InlineNotice>
                     ) : (
                         <div className="row g-4">
                             {movies.map((movie) => (

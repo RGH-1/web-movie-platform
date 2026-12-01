@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { getList, removeMovieFromList } from '../services/lists';
 import { useAuth } from '../hooks/useAuth';
@@ -81,16 +82,16 @@ function ListDetails({ listId }) {
     return (
         <main className="container py-4 py-md-5 text-start">
             <Link to="/my-lists">Back to My Lists</Link>
-            {missing ? <div className="alert alert-warning mt-3" role="alert">List not found or unavailable to your account.</div> : <>
+            {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">List not found or unavailable to your account.</InlineNotice> : <>
                 {loading && <p className="mt-3" role="status">Loading list...</p>}
-                {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
-                {success && <p className="alert alert-success mt-3" role="status">{success}</p>}
+                {error && <InlineNotice tone="danger" className="mt-3" role="alert">{error}</InlineNotice>}
+                {success && <InlineNotice tone="success" className="mt-3" role="status">{success}</InlineNotice>}
                 {!loading && <button type="button" className="btn btn-outline-secondary my-3" disabled={busy !== null} onClick={() => reload()}>Refresh list</button>}
                 {result && <>
                     <h1 className="h2 text-break">{result.data.name}</h1>
                     <p>By {result.data.author.name}</p>
-                    <p><span className="badge text-bg-secondary">{result.data.is_public ? 'Public' : 'Private'}</span> - {result.data.movie_count} movie(s)</p>
-                    <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{result.data.description || 'No description.'}</p>
+                    <p><span className="mp-pill mp-pill--secondary">{result.data.is_public ? 'Public' : 'Private'}</span> - {result.data.movie_count} movie(s)</p>
+                    <p className="text-break mp-preserve-lines">{result.data.description || 'No description.'}</p>
                     {owner && <ProfileCompletionNotice completion={completion ?? profileCompletion} />}
                     {owner && <p><Link to="/my-lists">Manage your lists</Link></p>}
                     {result.data.movies.length === 0 && <p role="status">This list has no movies yet.</p>}

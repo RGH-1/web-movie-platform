@@ -1,4 +1,6 @@
+import { LuStar } from 'react-icons/lu';
 import { useEffect, useId, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import { Link, useLocation } from 'react-router-dom';
 import {
     prepareReviewWrite,
@@ -171,7 +173,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
             onSubmit={handleSubmit}
         >
             {error?.message && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     <p className={error.action ? 'mb-2' : 'mb-0'}>{error.message}</p>
                     {error.action === 'login' && (
                         <Link to="/login" state={{ from: location }}>Sign in</Link>
@@ -184,7 +186,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                             Reload movie details
                         </button>
                     )}
-                </div>
+                </InlineNotice>
             )}
 
             <fieldset disabled={saving}>
@@ -217,7 +219,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                                         htmlFor={starId}
                                         className={`review-rating-star${filled ? ' is-filled' : ''}`}
                                     >
-                                        <span aria-hidden="true">{filled ? '★' : '☆'}</span>
+                                        <LuStar aria-hidden="true" />
                                         <span className="visually-hidden">{value} out of 5</span>
                                     </label>
                                 </div>
@@ -226,7 +228,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                     </div>
 
                     {error?.rating && (
-                        <p id={`${id}-rating-error`} className="text-danger small mt-1" role="alert">
+                        <p id={`${id}-rating-error`} className="mp-text-danger small mt-1" role="alert">
                             {error.rating}
                         </p>
                     )}
@@ -248,7 +250,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                         Up to 2,000 characters.
                     </div>
                     {error?.reviewText && (
-                        <p id={`${id}-text-error`} className="text-danger small mt-1" role="alert">
+                        <p id={`${id}-text-error`} className="mp-text-danger small mt-1" role="alert">
                             {error.reviewText}
                         </p>
                     )}
@@ -270,7 +272,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                     )}
                 </div>
             </fieldset>
-            <div role="status" className="text-success mt-2">
+            <div role="status" className="mp-text-success mt-2">
                 {saving ? 'Saving your review…' : success}
             </div>
         </form>

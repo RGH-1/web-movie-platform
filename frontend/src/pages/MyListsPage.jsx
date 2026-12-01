@@ -1,3 +1,5 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { createList, deleteList, getMyLists, updateList } from '../services/lists';
@@ -101,7 +103,10 @@ export default function MyListsPage() {
             else if (err.response?.status === 422) {
                 setErrors(err.response.data?.errors ?? {});
                 setError('Please check the list details.');
-            } else if (completionFromError(err)) setCompletion(completionFromError(err));
+            } else if (completionFromError(err)) {
+                setDeleting(null);
+                setCompletion(completionFromError(err));
+            }
             else setError(err.response?.status === 404
                 ? 'This list is no longer available. Refresh your lists and try again.'
                 : 'Your changes could not be saved. Please try again.');
@@ -121,8 +126,8 @@ export default function MyListsPage() {
                     onClick={() => openForm()}>Create list</button>
             </div>
             <ProfileCompletionNotice completion={completion ?? profileCompletion} />
-            {success && <p className="alert alert-success" role="status">{success}</p>}
-            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {success && <InlineNotice tone="success" role="status">{success}</InlineNotice>}
+            {error && deleting === null && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
             {editing !== null && (
                 <section className="card mb-4" aria-labelledby="list-form-heading">
                     <div className="card-body">
@@ -134,20 +139,20 @@ export default function MyListsPage() {
                                     <input id="list-name" className="form-control" required value={form.name}
                                         aria-invalid={!!errors.name} aria-describedby={errors.name ? 'list-name-errors' : undefined}
                                         onChange={(event) => setForm({ ...form, name: event.target.value })} />
-                                    {errors.name && <div id="list-name-errors" className="text-danger" role="alert">{errors.name.join(' ')}</div>}
+                                    {errors.name && <div id="list-name-errors" className="mp-text-danger" role="alert">{errors.name.join(' ')}</div>}
                                 </div>
                                 <div className="mb-3">
                                     <label htmlFor="list-description" className="form-label">Description (optional)</label>
                                     <textarea id="list-description" className="form-control" rows={3} value={form.description}
                                         aria-invalid={!!errors.description} aria-describedby={errors.description ? 'list-description-errors' : undefined}
                                         onChange={(event) => setForm({ ...form, description: event.target.value })} />
-                                    {errors.description && <div id="list-description-errors" className="text-danger" role="alert">{errors.description.join(' ')}</div>}
+                                    {errors.description && <div id="list-description-errors" className="mp-text-danger" role="alert">{errors.description.join(' ')}</div>}
                                 </div>
                                 <div className="form-check mb-3">
                                     <input id="list-public" type="checkbox" className="form-check-input" checked={form.is_public}
                                         onChange={(event) => setForm({ ...form, is_public: event.target.checked })} />
                                     <label htmlFor="list-public" className="form-check-label">Public - other signed-in users can view this list</label>
-                                    {errors.is_public && <p className="text-danger" role="alert">{errors.is_public.join(' ')}</p>}
+                                    {errors.is_public && <p className="mp-text-danger" role="alert">{errors.is_public.join(' ')}</p>}
                                 </div>
                                 <button type="submit" className="btn btn-primary me-2">{busy ? 'Saving...' : 'Save list'}</button>
                                 <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
@@ -161,31 +166,35 @@ export default function MyListsPage() {
                 onClick={() => { setError(''); reload(); }}>Refresh lists</button>}
             {!loading && result && (
                 <>
-                    {result.data.length === 0 && <p className="alert alert-info" role="status">You have no lists yet. Create your first list.</p>}
+                    {result.data.length === 0 && <InlineNotice tone="info" role="status">You have no lists yet. Create your first list.</InlineNotice>}
                     <div className="row g-3">
                         {result.data.map((list) => (
                             <div key={list.id} className="col-12 col-md-6 col-lg-4">
                                 <article className="card h-100" aria-label={list.name}>
                                     <div className="card-body d-flex flex-column">
                                         <h2 className="h5 text-break"><Link to={`/lists/${list.id}`}>{list.name}</Link></h2>
-                                        <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{list.description || 'No description.'}</p>
-                                        <p><span className={`badge ${list.is_public ? 'text-bg-success' : 'text-bg-secondary'}`}>{list.is_public ? 'Public' : 'Private'}</span></p>
+                                        <p className="text-break mp-preserve-lines">{list.description || 'No description.'}</p>
+                                        <p><span className={`mp-pill ${list.is_public ? 'mp-pill--success' : 'mp-pill--secondary'}`}>{list.is_public ? 'Public' : 'Private'}</span></p>
                                         <p>{list.movie_count} movie(s)</p>
                                         <div className="mt-auto d-flex gap-2">
                                             <button type="button" className="btn btn-outline-primary" disabled={busy || writeBlocked || editing !== null || deleting !== null}
                                                 onClick={() => openForm(list)}>Edit</button>
-                                            <button type="button" className="btn btn-outline-danger" disabled={busy || writeBlocked || editing !== null || deleting !== null}
+                                            <button type="button" className="btn btn-outline-danger" disabled={busy || writeBlocked || editing !== null || (deleting !== null && deleting !== list.id)}
                                                 onClick={() => { setDeleting(list.id); setError(''); setSuccess(''); }}>Delete</button>
                                         </div>
                                         {deleting === list.id && (
-                                            <div className="alert alert-warning mt-3 mb-0" role="group" aria-label={`Confirm deletion of ${list.name}`}>
-                                                <p>Delete this list? Its entries will be removed, but catalog movies will remain.</p>
-                                                <button type="button" className="btn btn-danger me-2" disabled={busy}
-                                                    onClick={() => write((signal) => deleteList(list.id, { signal }), 'List deleted.', page)}>
-                                                    {busy ? 'Deleting...' : 'Confirm delete'}
-                                                </button>
-                                                <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => setDeleting(null)}>Cancel</button>
-                                            </div>
+                                            <ConfirmDialog
+                                                title={`Delete ${list.name}?`}
+                                                description="Deleting this list removes its entries."
+                                                confirmLabel="Confirm delete"
+                                                busy={busy}
+                                                busyLabel="Deleting…"
+                                                confirmDisabled={writeBlocked}
+                                                onConfirm={() => write((signal) => deleteList(list.id, { signal }), 'List deleted.', page)}
+                                                onCancel={() => { setError(''); setDeleting(null); }}
+                                            >
+                                                {error && <p className="mp-text-danger" role="alert">{error}</p>}
+                                            </ConfirmDialog>
                                         )}
                                     </div>
                                 </article>
