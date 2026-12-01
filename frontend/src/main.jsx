@@ -11,6 +11,7 @@ import './styles/tokens.css';
 import './styles/bootstrap-bridge.css';
 import './styles/base.css';
 import './styles/components/app-shell.css';
+import './styles/components/confirm-dialog.css';
 import App from './App.jsx';
 
 

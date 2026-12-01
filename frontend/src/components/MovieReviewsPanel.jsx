@@ -1,3 +1,4 @@
+import ConfirmDialog from './ui/ConfirmDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { deleteMovieReview } from '../services/reviews.js';
@@ -24,6 +25,7 @@ function MovieReviews({ movie, canManage, onReload }) {
     const [viewerReview, setViewerReview] = useState(movie.viewer_review ?? null);
     const [editing, setEditing] = useState(false);
     const [revision, setRevision] = useState(0);
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [notice, setNotice] = useState('');
     const [deleteError, setDeleteError] = useState('');
@@ -44,7 +46,6 @@ function MovieReviews({ movie, canManage, onReload }) {
 
     async function handleDelete() {
         if (!ownReview || pendingDelete.current) return;
-        if (!window.confirm('Delete your rating and review?')) return;
 
         const controller = new AbortController();
         pendingDelete.current = controller;
@@ -56,6 +57,7 @@ function MovieReviews({ movie, canManage, onReload }) {
             await deleteMovieReview(ownReview.id, { signal: controller.signal });
 
             if (!controller.signal.aborted) {
+                setConfirmingDelete(false);
                 setViewerReview(null);
                 setNotice('Review deleted.');
                 setRevision((value) => value + 1);
@@ -64,6 +66,7 @@ function MovieReviews({ movie, canManage, onReload }) {
             if (controller.signal.aborted) return;
 
             if (error.response?.status === 404) {
+                setConfirmingDelete(false);
                 setViewerReview(null);
                 setNotice('This review is no longer available.');
                 setRevision((value) => value + 1);
@@ -85,7 +88,18 @@ function MovieReviews({ movie, canManage, onReload }) {
             />
 
             {notice && <p role="status" className="text-success mt-3">{notice}</p>}
-            {deleteError && <p role="alert" className="text-danger mt-3">{deleteError}</p>}
+            {confirmingDelete && ownReview && (
+                <ConfirmDialog
+                    title="Delete your rating and review?"
+                    confirmLabel="Confirm delete"
+                    busy={deleting}
+                    busyLabel="Deleting…"
+                    onConfirm={handleDelete}
+                    onCancel={() => setConfirmingDelete(false)}
+                >
+                    {deleteError && <p role="alert" className="text-danger">{deleteError}</p>}
+                </ConfirmDialog>
+            )}
 
             {ownReview && !editing ? (
                 <section className="card mt-4" aria-label="Your rating and review">
@@ -109,7 +123,10 @@ function MovieReviews({ movie, canManage, onReload }) {
                                 type="button"
                                 className="btn btn-outline-danger"
                                 disabled={deleting}
-                                onClick={handleDelete}
+                                onClick={() => {
+                                    setDeleteError('');
+                                    setConfirmingDelete(true);
+                                }}
                             >
                                 {deleting ? 'Deleting…' : 'Delete review'}
                             </button>

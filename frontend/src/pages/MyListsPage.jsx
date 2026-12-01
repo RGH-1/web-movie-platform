@@ -1,3 +1,4 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { createList, deleteList, getMyLists, updateList } from '../services/lists';
@@ -101,7 +102,10 @@ export default function MyListsPage() {
             else if (err.response?.status === 422) {
                 setErrors(err.response.data?.errors ?? {});
                 setError('Please check the list details.');
-            } else if (completionFromError(err)) setCompletion(completionFromError(err));
+            } else if (completionFromError(err)) {
+                setDeleting(null);
+                setCompletion(completionFromError(err));
+            }
             else setError(err.response?.status === 404
                 ? 'This list is no longer available. Refresh your lists and try again.'
                 : 'Your changes could not be saved. Please try again.');
@@ -122,7 +126,7 @@ export default function MyListsPage() {
             </div>
             <ProfileCompletionNotice completion={completion ?? profileCompletion} />
             {success && <p className="alert alert-success" role="status">{success}</p>}
-            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+            {error && deleting === null && <div className="alert alert-danger" role="alert">{error}</div>}
             {editing !== null && (
                 <section className="card mb-4" aria-labelledby="list-form-heading">
                     <div className="card-body">
@@ -174,18 +178,22 @@ export default function MyListsPage() {
                                         <div className="mt-auto d-flex gap-2">
                                             <button type="button" className="btn btn-outline-primary" disabled={busy || writeBlocked || editing !== null || deleting !== null}
                                                 onClick={() => openForm(list)}>Edit</button>
-                                            <button type="button" className="btn btn-outline-danger" disabled={busy || writeBlocked || editing !== null || deleting !== null}
+                                            <button type="button" className="btn btn-outline-danger" disabled={busy || writeBlocked || editing !== null || (deleting !== null && deleting !== list.id)}
                                                 onClick={() => { setDeleting(list.id); setError(''); setSuccess(''); }}>Delete</button>
                                         </div>
                                         {deleting === list.id && (
-                                            <div className="alert alert-warning mt-3 mb-0" role="group" aria-label={`Confirm deletion of ${list.name}`}>
-                                                <p>Delete this list? Its entries will be removed, but catalog movies will remain.</p>
-                                                <button type="button" className="btn btn-danger me-2" disabled={busy}
-                                                    onClick={() => write((signal) => deleteList(list.id, { signal }), 'List deleted.', page)}>
-                                                    {busy ? 'Deleting...' : 'Confirm delete'}
-                                                </button>
-                                                <button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={() => setDeleting(null)}>Cancel</button>
-                                            </div>
+                                            <ConfirmDialog
+                                                title={`Delete ${list.name}?`}
+                                                description="Deleting this list removes its entries."
+                                                confirmLabel="Confirm delete"
+                                                busy={busy}
+                                                busyLabel="Deleting…"
+                                                confirmDisabled={writeBlocked}
+                                                onConfirm={() => write((signal) => deleteList(list.id, { signal }), 'List deleted.', page)}
+                                                onCancel={() => { setError(''); setDeleting(null); }}
+                                            >
+                                                {error && <p className="text-danger" role="alert">{error}</p>}
+                                            </ConfirmDialog>
                                         )}
                                     </div>
                                 </article>

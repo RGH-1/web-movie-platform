@@ -1,3 +1,4 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
@@ -104,20 +105,31 @@ export default function AdminUsersPage() {
                 </div>
             )}
             {notice && <p role="status" className="alert alert-success">{notice}</p>}
-            {selected && (
+            {selected?.status === 'enabled' && (
+                <ConfirmDialog
+                    title={`Disable ${selected.name}?`}
+                    description="This user will be signed out and will lose access to protected features."
+                    confirmLabel="Confirm disable"
+                    busy={busy}
+                    onConfirm={confirmChange}
+                    onCancel={() => setSelected(null)}
+                >
+                    {selected.email && <p>{selected.email}</p>}
+                    {changeError && <p role="alert" className="text-danger">{changeError}</p>}
+                </ConfirmDialog>
+            )}
+            {selected?.status === 'disabled' && (
                 <section className="alert alert-warning text-break" aria-labelledby="admin-user-confirmation">
                     <h2 className="h5" id="admin-user-confirmation">
-                        {selected.status === 'enabled' ? 'Disable' : 'Enable'} {selected.name}?
+                        Enable {selected.name}?
                     </h2>
                     {selected.email && <p>{selected.email}</p>}
-                    <p>{selected.status === 'enabled'
-                        ? 'This user will be signed out and will lose access to protected features.'
-                        : 'This user will be able to sign in again.'}</p>
+                    <p>This user will be able to sign in again.</p>
                     {changeError && <p role="alert" className="text-danger">{changeError}</p>}
                     <div className="d-flex flex-wrap gap-2">
-                        <button type="button" className={`btn ${selected.status === 'enabled' ? 'btn-danger' : 'btn-primary'}`}
+                        <button type="button" className="btn btn-primary"
                             onClick={confirmChange} disabled={busy}>
-                            {busy ? 'Saving…' : selected.status === 'enabled' ? 'Confirm disable' : 'Confirm enable'}
+                            {busy ? 'Saving…' : 'Confirm enable'}
                         </button>
                         <button type="button" className="btn btn-outline-dark" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
                     </div>
@@ -152,7 +164,7 @@ export default function AdminUsersPage() {
                                         {user.is_admin ? 'Protected' : (
                                             <button type="button"
                                                 className={`btn btn-sm ${user.status === 'enabled' ? 'btn-outline-danger' : 'btn-outline-primary'}`}
-                                                disabled={!!selected}
+                                                disabled={!!selected && (selected.status === 'disabled' || selected.id !== user.id)}
                                                 aria-label={`${user.status === 'enabled' ? 'Disable' : 'Enable'} ${user.name}${user.email ? ` (${user.email})` : ''}`}
                                                 onClick={() => { setNotice(''); setChangeError(''); setSelected(user); }}>
                                                 {user.status === 'enabled' ? 'Disable' : 'Enable'}

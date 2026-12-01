@@ -1,0 +1,34 @@
+.mp-confirm {
+  width: min(30rem, calc(100% - 2 * var(--mp-gutter)));
+  max-height: calc(100% - var(--mp-6));
+  padding: var(--mp-5);
+  border: 1px solid var(--mp-rule);
+  border-radius: var(--mp-r-lg);
+  background: var(--mp-surface);
+  color: var(--mp-text);
+  box-shadow: var(--mp-shadow-pop);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.mp-confirm::backdrop {
+  background: var(--mp-scrim);
+}
+
+.mp-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mp-2);
+  margin-top: var(--mp-5);
+}
+
+.mp-confirm__actions button {
+  min-height: 44px;
+}
+
+@media (max-width: 575.98px) {
+  .mp-confirm__actions button {
+    flex: 1 1 auto;
+  }
+}

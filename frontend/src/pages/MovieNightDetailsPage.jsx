@@ -1,3 +1,4 @@
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import MovieNightError from '../components/MovieNightError';
@@ -135,17 +136,18 @@ function MovieNightDetails({ nightId }) {
                             setNotice('Movie night saved.');
                         }} />}
                     {mode === 'cancel' && (
-                        <section className="alert alert-warning" aria-labelledby="confirm-cancel-title">
-                            <h2 id="confirm-cancel-title" className="h5">Cancel this movie night?</h2>
-                            <p>The event will be marked cancelled and will remain in My Movie Nights.</p>
+                        <ConfirmDialog
+                            title="Cancel this movie night?"
+                            description="The event will be marked cancelled and will remain in My Movie Nights."
+                            confirmLabel="Confirm cancellation"
+                            cancelLabel="Keep movie night"
+                            busy={cancelling}
+                            busyLabel="Cancelling…"
+                            onConfirm={confirmCancellation}
+                            onCancel={() => { setCancelError(null); setMode(null); }}
+                        >
                             {cancelError && <MovieNightError error={cancelError} message="Could not cancel this movie night. Please try again." />}
-                            <div className="d-flex flex-wrap gap-2">
-                                <button type="button" className="btn btn-danger" onClick={confirmCancellation}
-                                    disabled={cancelling}>{cancelling ? 'Cancelling…' : 'Confirm cancellation'}</button>
-                                <button type="button" className="btn btn-outline-secondary" disabled={cancelling}
-                                    onClick={() => { setCancelError(null); setMode(null); }}>Keep movie night</button>
-                            </div>
-                        </section>
+                        </ConfirmDialog>
                     )}
 
                     <div className="row g-4">

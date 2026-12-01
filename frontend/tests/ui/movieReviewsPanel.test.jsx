@@ -98,9 +98,6 @@ it('retries a failed list request and shows an empty state', async () => {
 });
 
 it('edits the owner review, confirms deletion, and refetches the statistics', async () => {
-    const confirm = vi.spyOn(window, 'confirm')
-        .mockReturnValueOnce(false)
-        .mockReturnValueOnce(true);
     let stored = ownReview;
     const writes = [];
     const loadedPages = [];
@@ -145,14 +142,21 @@ it('edits the owner review, confirms deletion, and refetches the statistics', as
         expect(reviewList()).toHaveTextContent(/Platform rating:\s*5 \/ 5\s*\(1 rating\)/);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete review' }));
+    const deleteButton = screen.getByRole('button', { name: 'Delete review' });
+    deleteButton.focus();
+    fireEvent.click(deleteButton);
+    const dialog = screen.getByRole('dialog', { name: 'Delete your rating and review?' });
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(deleteButton).toHaveFocus();
+    expect(dialog).not.toBeInTheDocument();
     expect(writes).toEqual([['patch', '/v1/reviews/17']]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete review' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm delete' }));
     expect(await screen.findByText('Review deleted.')).toBeInTheDocument();
     expect(await screen.findByText('No reviews yet.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Submit review' })).toBeEnabled();
-    expect(confirm).toHaveBeenCalledTimes(2);
     expect(writes).toEqual([['patch', '/v1/reviews/17'], ['delete', '/v1/reviews/17']]);
     expect(loadedPages).toEqual([1, 1, 1]);
 });
