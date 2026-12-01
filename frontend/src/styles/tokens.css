@@ -7,6 +7,7 @@
   --mp-raised: #ECEEF2;
   --mp-raised-rgb: 236, 238, 242;
   --mp-rule: #D9DCE3;
+  --mp-focus-underlay: 0 0 0 2px var(--mp-on-butter);
   --mp-shell: #15161C;
   --mp-on-shell-2: #A7A9B2;
   --mp-text: #15161C;
@@ -42,6 +43,7 @@
   --mp-raised: #262932;
   --mp-raised-rgb: 38, 41, 50;
   --mp-rule: #353946;
+  --mp-focus-underlay: none;
   --mp-shell: #101116;
 
   --mp-on-shell-2: #9EA0AA;

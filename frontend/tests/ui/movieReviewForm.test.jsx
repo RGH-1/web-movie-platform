@@ -162,7 +162,7 @@ it("prefills an existing review and patches its trimmed text", async () => {
     });
 
     expect(screen.getByRole("radio", { name: "5 out of 5" })).toBeChecked();
-    expect(screen.getAllByText("★")).toHaveLength(5);
+    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(5);
     expect(screen.getByLabelText("Review (optional)")).toHaveValue("Original");
 
     changeText("  Updated review.  ");
@@ -286,13 +286,13 @@ it("fills the stars up to the selected rating", () => {
 
     selectRating("4");
     expect(screen.getByRole("radio", { name: "4 out of 5" })).toBeChecked();
-    expect(screen.getAllByText("★")).toHaveLength(4);
-    expect(screen.getAllByText("☆")).toHaveLength(1);
+    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(4);
+    expect(document.querySelectorAll(".review-rating-star:not(.is-filled)")).toHaveLength(1);
 
     selectRating('2');
     expect(screen.getByRole('radio', { name: '2 out of 5' })).toBeChecked();
-    expect(screen.getAllByText('★')).toHaveLength(2);
-    expect(screen.getAllByText('☆')).toHaveLength(3);
+    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(2);
+    expect(document.querySelectorAll(".review-rating-star:not(.is-filled)")).toHaveLength(3);
 });
 
 it('resolves only on valid submit and blocks repeated submits during import', async () => {

@@ -139,20 +139,20 @@ export default function MyListsPage() {
                                     <input id="list-name" className="form-control" required value={form.name}
                                         aria-invalid={!!errors.name} aria-describedby={errors.name ? 'list-name-errors' : undefined}
                                         onChange={(event) => setForm({ ...form, name: event.target.value })} />
-                                    {errors.name && <div id="list-name-errors" className="text-danger" role="alert">{errors.name.join(' ')}</div>}
+                                    {errors.name && <div id="list-name-errors" className="mp-text-danger" role="alert">{errors.name.join(' ')}</div>}
                                 </div>
                                 <div className="mb-3">
                                     <label htmlFor="list-description" className="form-label">Description (optional)</label>
                                     <textarea id="list-description" className="form-control" rows={3} value={form.description}
                                         aria-invalid={!!errors.description} aria-describedby={errors.description ? 'list-description-errors' : undefined}
                                         onChange={(event) => setForm({ ...form, description: event.target.value })} />
-                                    {errors.description && <div id="list-description-errors" className="text-danger" role="alert">{errors.description.join(' ')}</div>}
+                                    {errors.description && <div id="list-description-errors" className="mp-text-danger" role="alert">{errors.description.join(' ')}</div>}
                                 </div>
                                 <div className="form-check mb-3">
                                     <input id="list-public" type="checkbox" className="form-check-input" checked={form.is_public}
                                         onChange={(event) => setForm({ ...form, is_public: event.target.checked })} />
                                     <label htmlFor="list-public" className="form-check-label">Public - other signed-in users can view this list</label>
-                                    {errors.is_public && <p className="text-danger" role="alert">{errors.is_public.join(' ')}</p>}
+                                    {errors.is_public && <p className="mp-text-danger" role="alert">{errors.is_public.join(' ')}</p>}
                                 </div>
                                 <button type="submit" className="btn btn-primary me-2">{busy ? 'Saving...' : 'Save list'}</button>
                                 <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
@@ -173,8 +173,8 @@ export default function MyListsPage() {
                                 <article className="card h-100" aria-label={list.name}>
                                     <div className="card-body d-flex flex-column">
                                         <h2 className="h5 text-break"><Link to={`/lists/${list.id}`}>{list.name}</Link></h2>
-                                        <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{list.description || 'No description.'}</p>
-                                        <p><span className={`badge ${list.is_public ? 'text-bg-success' : 'text-bg-secondary'}`}>{list.is_public ? 'Public' : 'Private'}</span></p>
+                                        <p className="text-break mp-preserve-lines">{list.description || 'No description.'}</p>
+                                        <p><span className={`mp-pill ${list.is_public ? 'mp-pill--success' : 'mp-pill--secondary'}`}>{list.is_public ? 'Public' : 'Private'}</span></p>
                                         <p>{list.movie_count} movie(s)</p>
                                         <div className="mt-auto d-flex gap-2">
                                             <button type="button" className="btn btn-outline-primary" disabled={busy || writeBlocked || editing !== null || deleting !== null}
@@ -193,7 +193,7 @@ export default function MyListsPage() {
                                                 onConfirm={() => write((signal) => deleteList(list.id, { signal }), 'List deleted.', page)}
                                                 onCancel={() => { setError(''); setDeleting(null); }}
                                             >
-                                                {error && <p className="text-danger" role="alert">{error}</p>}
+                                                {error && <p className="mp-text-danger" role="alert">{error}</p>}
                                             </ConfirmDialog>
                                         )}
                                     </div>

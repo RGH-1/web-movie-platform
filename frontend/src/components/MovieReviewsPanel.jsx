@@ -87,7 +87,7 @@ function MovieReviews({ movie, canManage, onReload }) {
                 unavailable={unavailable}
             />
 
-            {notice && <p role="status" className="text-success mt-3">{notice}</p>}
+            {notice && <p role="status" className="mp-text-success mt-3">{notice}</p>}
             {confirmingDelete && ownReview && (
                 <ConfirmDialog
                     title="Delete your rating and review?"
@@ -97,7 +97,7 @@ function MovieReviews({ movie, canManage, onReload }) {
                     onConfirm={handleDelete}
                     onCancel={() => setConfirmingDelete(false)}
                 >
-                    {deleteError && <p role="alert" className="text-danger">{deleteError}</p>}
+                    {deleteError && <p role="alert" className="mp-text-danger">{deleteError}</p>}
                 </ConfirmDialog>
             )}
 

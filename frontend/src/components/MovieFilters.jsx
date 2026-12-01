@@ -83,7 +83,7 @@ export default function MovieFilters() {
     }
 
     function fieldError(name) {
-        return errors[name] ? <div id={`${name}-error`} className="text-danger small" role="alert">{errors[name][0]}</div> : null;
+        return errors[name] ? <div id={`${name}-error`} className="mp-text-danger small" role="alert">{errors[name][0]}</div> : null;
     }
 
     return (
@@ -130,12 +130,12 @@ export default function MovieFilters() {
             <div className="mb-3" aria-label="Applied filters">
                 <h2 className="h6">Applied filters</h2>
                 <ul className="list-unstyled d-flex flex-wrap gap-2 mb-0">
-                    <li className="badge text-bg-secondary">Genre: {selection.filters.genre_id
+                    <li className="mp-pill mp-pill--secondary">Genre: {selection.filters.genre_id
                         ? genres.find((genre) => String(genre.id) === selection.filters.genre_id)?.name ?? 'Selected genre'
                         : 'All genres'}</li>
-                    <li className="badge text-bg-secondary">Year: {selection.filters.year || 'Any year'}</li>
-                    <li className="badge text-bg-secondary">TMDB rating: {selection.filters.min_rating === '' ? 'Any rating' : `${selection.filters.min_rating}+ / 10`}</li>
-                    <li className="badge text-bg-secondary">Sort: {SORTS.find(([value]) => value === selection.filters.sort_by)?.[1]}</li>
+                    <li className="mp-pill mp-pill--secondary">Year: {selection.filters.year || 'Any year'}</li>
+                    <li className="mp-pill mp-pill--secondary">TMDB rating: {selection.filters.min_rating === '' ? 'Any rating' : `${selection.filters.min_rating}+ / 10`}</li>
+                    <li className="mp-pill mp-pill--secondary">Sort: {SORTS.find(([value]) => value === selection.filters.sort_by)?.[1]}</li>
                 </ul>
             </div>
             {loading && <p role="status">Loading movies...</p>}

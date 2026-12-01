@@ -5,9 +5,9 @@ import MoviePagination from '../components/MoviePagination';
 import api from '../services/api';
 
 const activityTypes = {
-  rating: { label: 'Rating', action: 'rated', border: 'border-primary' },
-  review: { label: 'Written review', action: 'reviewed', border: 'border-success' },
-  public_list: { label: 'Public list', action: 'published', border: 'border-secondary' },
+  rating: { label: 'Rating', action: 'rated', border: 'mp-border-primary' },
+  review: { label: 'Written review', action: 'reviewed', border: 'mp-border-success' },
+  public_list: { label: 'Public list', action: 'published', border: 'mp-border-secondary' },
 };
 
 export default function FollowingFeedPage() {

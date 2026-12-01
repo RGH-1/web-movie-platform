@@ -27,8 +27,7 @@ export default function AdminMoviesPage() {
 
 function Poster({ url }) {
     const [failed, setFailed] = useState(false);
-    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0"
-        style={{ width: 64 }}>No poster</p>;
+    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0 mp-admin-poster-fallback">No poster</p>;
     return <img src={url} alt="" width={64} height={96} className="rounded object-fit-cover flex-shrink-0"
         loading="lazy" onError={() => setFailed(true)} />;
 }
@@ -165,8 +164,8 @@ function AdminMovieCatalog() {
                                                         <h2 className="h5 mb-1">{movie.title}</h2>
                                                         <p className="small text-body-secondary mb-2">{movie.release_date || 'Release date unavailable'}</p>
                                                         <div className="d-flex flex-wrap gap-1">
-                                                            <span className="badge text-bg-light">{movie.source === 'tmdb' ? `TMDB · ${movie.tmdb_id}` : 'Local'}</span>
-                                                            <span className={`badge ${movie.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                                                            <span className="mp-pill mp-pill--light">{movie.source === 'tmdb' ? `TMDB · ${movie.tmdb_id}` : 'Local'}</span>
+                                                            <span className={`mp-pill ${movie.is_active ? 'mp-pill--success' : 'mp-pill--secondary'}`}>
                                                                 {movie.is_active ? 'Active' : 'Deactivated'}
                                                             </span>
                                                         </div>

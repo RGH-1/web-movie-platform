@@ -16,22 +16,17 @@ function MovieCard({ movie, children }) {
         : hasValidId ? `/movies/${movieId}` : hasLocalId ? `/movies/local/${localId}` : null;
 
     return (
-        <article className="card h-100 shadow-sm">
+        <article className="card h-100 ">
             {movie.poster_url ? (
                 <img
                     src={movie.poster_url}
                     alt={`${movie.title} poster`}
-                    className="card-img-top"
-                    style={{
-                        aspectRatio: '2 / 3',
-                        objectFit: 'cover',
-                    }}
+                    className="card-img-top mp-poster-frame object-fit-cover"
                     loading="lazy"
                 />
             ) : (
                 <div
-                    className="bg-body-tertiary d-flex align-items-center justify-content-center text-body-secondary"
-                    style={{ aspectRatio: '2 / 3' }}
+                    className="mp-bg-surface d-flex align-items-center justify-content-center text-body-secondary mp-poster-frame"
                     role="img"
                     aria-label={`No poster available for ${movie.title}`}
                 >

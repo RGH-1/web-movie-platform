@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { ReleaseCalendarAction } from "../components/CalendarActions";
 
-function MovieImage({ src, alt, placeholder, aspectRatio }) {
+function MovieImage({ src, alt, placeholder, variant }) {
   const [failed, setFailed] = useState(false);
 
   return (
     <div
-      className="rounded overflow-hidden bg-body-tertiary"
-      style={{ aspectRatio }}
+      className={`rounded overflow-hidden mp-bg-surface ${variant === "backdrop" ? "mp-backdrop-frame" : "mp-poster-frame"}`}
     >
       {src && !failed ? (
         <img
@@ -44,7 +43,7 @@ export default function MovieDetailsPage({ movie, children }) {
         src={movie.backdrop_url}
         alt={title + " backdrop"}
         placeholder="No backdrop available"
-        aspectRatio="16 / 9"
+        variant="backdrop"
       />
 
       <div className="row g-4 mt-1 mb-5">
@@ -54,7 +53,7 @@ export default function MovieDetailsPage({ movie, children }) {
             src={movie.poster_url}
             alt={title + " poster"}
             placeholder="No poster available"
-            aspectRatio="2 / 3"
+            variant="poster"
           />
         </div>
         <div className="col-12 col-md-8 col-lg-9">
@@ -89,7 +88,7 @@ export default function MovieDetailsPage({ movie, children }) {
               {genres.map((genre, index) => (
                 <li
                   key={genre.tmdb_id ?? `local-genre-${index}`}
-                  className="badge text-bg-secondary text-wrap"
+                  className="mp-pill mp-pill--secondary text-wrap"
                 >
                   {genre.name}
                 </li>
@@ -100,7 +99,7 @@ export default function MovieDetailsPage({ movie, children }) {
           )}
 
           <h2 className="h5 mb-2">Synopsis</h2>
-          <p className="text-break" style={{ whiteSpace: "pre-wrap" }}>
+          <p className="text-break mp-preserve-lines">
             {movie.overview?.trim() || "No synopsis available."}
           </p>
         </div>

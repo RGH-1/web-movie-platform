@@ -88,4 +88,43 @@ input, textarea {
 :focus-visible {
   outline: 2px solid var(--mp-butter);
   outline-offset: 2px;
+  box-shadow: var(--mp-focus-underlay);
 }
+
+.mp-text-danger { color: var(--mp-danger); }
+.mp-text-success { color: var(--mp-sea); }
+.mp-text-warning { color: var(--mp-warning); }
+.mp-border-primary { border-color: var(--mp-sky); }
+.mp-border-secondary { border-color: var(--mp-rule); }
+.mp-border-success { border-color: var(--mp-sea); }
+.mp-bg-surface { background-color: var(--mp-surface); }
+
+.mp-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--mp-1) var(--mp-2);
+  border: 1px solid var(--mp-pill-border, var(--mp-rule));
+  border-radius: var(--mp-r-pill);
+  background: var(--mp-raised);
+  color: var(--mp-text-2);
+  font-size: .75rem;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.mp-pill--light { background: var(--mp-surface); }
+.mp-pill--success { --mp-pill-border: var(--mp-sea); }
+.mp-pill--warning { --mp-pill-border: var(--mp-warning); }
+.mp-pill--danger { --mp-pill-border: var(--mp-danger); }
+
+.mp-preserve-lines { white-space: pre-wrap; }
+.mp-min-width-zero { min-width: 0; }
+.mp-poster-frame { aspect-ratio: 2 / 3; }
+.mp-backdrop-frame { aspect-ratio: 16 / 9; }
+.mp-cinema-map { height: clamp(280px, 50vh, 480px); }
+.mp-admin-poster-fallback { width: var(--mp-8); }
+
+.mp-pagination { max-width: 260px; }
+.mp-pagination svg { stroke-width: 1.5; }

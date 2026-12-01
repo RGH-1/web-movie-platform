@@ -62,7 +62,7 @@ export default function PublicListsPage() {
                                         <p className="small text-break">
                                             By <Link to={`/users/${encodeURIComponent(list.author.id)}`}>{list.author.name}</Link>
                                         </p>
-                                        <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>
+                                        <p className="text-break mp-preserve-lines">
                                             {list.description || 'No description.'}
                                         </p>
                                         <p className="small text-body-secondary mt-auto mb-0">

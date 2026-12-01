@@ -45,7 +45,7 @@ function FormField({ field, fieldKey = field.name, value, error, onChange }) {
                 required={required} value={value}
                 aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
                 onChange={(event) => onChange(event.target.value)} />
-            {error && <p id={`${id}-error`} className="text-danger small mt-1 mb-0" role="alert">{error}</p>}
+            {error && <p id={`${id}-error`} className="mp-text-danger small mt-1 mb-0" role="alert">{error}</p>}
         </div>
     );
 }
@@ -111,7 +111,7 @@ function MovieFields({ movie, onSaved, onClose }) {
                 {error && <AdminMovieError error={error} message={movie
                     ? 'Could not save your changes. Please try again.'
                     : 'Could not confirm creation. Check the movie catalog before trying again.'} />}
-                {fieldErrors.form && <p role="alert" className="text-danger">{fieldErrors.form}</p>}
+                {fieldErrors.form && <p role="alert" className="mp-text-danger">{fieldErrors.form}</p>}
                 <form onSubmit={submit} noValidate>
                     <fieldset disabled={busy}>
                         <div className="row g-3">
@@ -126,7 +126,7 @@ function MovieFields({ movie, onSaved, onClose }) {
                         {movieCollections.map(({ name, title, item, fields }) => (
                             <fieldset key={name} className="mt-4">
                                 <legend className="h5">{title}</legend>
-                                {fieldErrors[name] && <p role="alert" className="text-danger">{fieldErrors[name]}</p>}
+                                {fieldErrors[name] && <p role="alert" className="mp-text-danger">{fieldErrors[name]}</p>}
                                 {values[name].map((row, index) => (
                                     <fieldset className="border rounded p-3 mb-3" key={index}>
                                         <legend className="h6 float-none w-auto px-1">{title === 'Cast' ? 'Cast member' : 'Genre'} {index + 1}</legend>
@@ -140,7 +140,7 @@ function MovieFields({ movie, onSaved, onClose }) {
                                                 </div>;
                                             })}
                                         </div>
-                                        {fieldErrors[`${name}.${index}`] && <p role="alert" className="text-danger">{fieldErrors[`${name}.${index}`]}</p>}
+                                        {fieldErrors[`${name}.${index}`] && <p role="alert" className="mp-text-danger">{fieldErrors[`${name}.${index}`]}</p>}
                                         <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Remove ${item} ${index + 1}`}
                                             onClick={() => setValues({ ...values, [name]: values[name].filter((_, rowIndex) => rowIndex !== index) })}>
                                             Remove {item}

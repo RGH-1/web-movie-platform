@@ -66,7 +66,7 @@
 .btn {
   --bs-btn-border-radius: var(--mp-r-md);
   --bs-btn-font-weight: 600;
-  --bs-btn-focus-box-shadow: none;
+  --bs-btn-focus-box-shadow: var(--mp-focus-underlay);
   transition: color var(--mp-fast) var(--mp-ease),
     background-color var(--mp-fast) var(--mp-ease),
     border-color var(--mp-fast) var(--mp-ease),
@@ -131,6 +131,7 @@
 .btn-check:focus-visible + .btn {
   outline: 2px solid var(--mp-butter);
   outline-offset: 2px;
+  box-shadow: var(--mp-focus-underlay);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -172,6 +173,7 @@
 :is(.was-validated :valid, .was-validated :invalid, .is-valid, .is-invalid):is(.form-control, .form-select, .form-check-input):focus-visible {
   outline: 2px solid var(--mp-butter);
   outline-offset: 2px;
+  box-shadow: var(--mp-focus-underlay);
 }
 
 .form-check-input:focus {
@@ -254,25 +256,6 @@
 
 .badge {
   --bs-badge-border-radius: var(--mp-r-pill);
-}
-
-.text-bg-secondary {
-  color: var(--mp-text-2) !important;
-  background-color: var(--mp-raised) !important;
-}
-
-.text-bg-light {
-  color: var(--mp-text) !important;
-  background-color: var(--mp-surface) !important;
-}
-
-.text-bg-success {
-  color: var(--mp-sea) !important;
-  background-color: var(--bs-success-bg-subtle) !important;
-}
-
-.text-primary {
-  color: var(--mp-sky) !important;
 }
 
 .table {

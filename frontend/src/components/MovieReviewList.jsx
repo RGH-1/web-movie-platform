@@ -43,8 +43,7 @@ function ReviewCard({ review }) {
 
             {review.review_text ? (
                 <p
-                    className="mt-2 mb-0 text-break"
-                    style={{ whiteSpace: 'pre-wrap' }}
+                    className="mt-2 mb-0 text-break mp-preserve-lines"
                 >
                     {review.review_text}
                 </p>
@@ -208,7 +207,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
                 {refreshing && <p role="status">Refreshing reviews.</p>}
 
                 {current.refreshError && (
-                    <p role="alert" className="text-danger">
+                    <p role="alert" className="mp-text-danger">
                         Could not refresh reviews. Showing the last loaded reviews.
                     </p>
                 )}

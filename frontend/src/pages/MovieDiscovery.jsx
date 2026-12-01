@@ -1,3 +1,4 @@
+import Skeleton from '../components/ui/Skeleton';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useLocation } from 'react-router-dom';
@@ -302,23 +303,13 @@ function MovieDiscovery() {
                 </div>
 
                 {validationError && (
-                    <div className="text-danger small mt-2" role="alert">
+                    <div className="mp-text-danger small mt-2" role="alert">
                         {validationError}
                     </div>
                 )}
             </form>
 
-            {loading && (
-                <div className="text-center py-4" role="status">
-                    <div
-                        className="spinner-border text-primary"
-                        aria-hidden="true"
-                    />
-                    <p className="mt-3">
-                        Searching for movies...
-                    </p>
-                </div>
-            )}
+            {loading && <Skeleton variant="poster" count={4} label="Searching for movies…" />}
 
             {error && (
                 <InlineNotice tone="danger" role="alert">

@@ -101,7 +101,7 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
                 {error && <MovieNightError error={error} message={night
                     ? 'Could not save the movie night. Please try again.'
                     : 'Could not confirm creation. Check My Movie Nights before trying again.'} />}
-                {errors.movie_night && <p role="alert" className="text-danger">{errors.movie_night.join(' ')}</p>}
+                {errors.movie_night && <p role="alert" className="mp-text-danger">{errors.movie_night.join(' ')}</p>}
                 <form noValidate onSubmit={submit}>
                     <fieldset disabled={busy}>
                         {fields.map(({ name, label, rows, ...attributes }) => {
@@ -114,7 +114,7 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
                                         value={form[name]} aria-invalid={!!errors[name]}
                                         aria-describedby={errors[name] ? `${id}-error` : undefined}
                                         onChange={(event) => setForm({ ...form, [name]: event.target.value })} />
-                                    {errors[name] && <p id={`${id}-error`} className="small text-danger mt-1" role="alert">{errors[name].join(' ')}</p>}
+                                    {errors[name] && <p id={`${id}-error`} className="small mp-text-danger mt-1" role="alert">{errors[name].join(' ')}</p>}
                                 </div>
                             );
                         })}
@@ -130,8 +130,8 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
                                 </select>
                             </div>
                         )}
-                        {errors.status && <p id={`${prefix}-status-error`} className="small text-danger" role="alert">{errors.status.join(' ')}</p>}
-                        {errors.timezone && <p className="small text-danger" role="alert">{errors.timezone.join(' ')}</p>}
+                        {errors.status && <p id={`${prefix}-status-error`} className="small mp-text-danger" role="alert">{errors.status.join(' ')}</p>}
+                        {errors.timezone && <p className="small mp-text-danger" role="alert">{errors.timezone.join(' ')}</p>}
                         <div className="d-flex flex-wrap gap-2">
                             <button type="submit" className="btn btn-primary">{busy ? 'Saving…' : 'Save movie night'}</button>
                             <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Close form</button>

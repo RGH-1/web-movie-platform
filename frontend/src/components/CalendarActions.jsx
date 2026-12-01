@@ -91,7 +91,7 @@ function CalendarDownloadButton({
             )}
 
             {success && (
-                <p className="text-success mt-2" role="status">
+                <p className="mp-text-success mt-2" role="status">
                     {success}
                 </p>
             )}

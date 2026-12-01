@@ -90,8 +90,8 @@ function ListDetails({ listId }) {
                 {result && <>
                     <h1 className="h2 text-break">{result.data.name}</h1>
                     <p>By {result.data.author.name}</p>
-                    <p><span className="badge text-bg-secondary">{result.data.is_public ? 'Public' : 'Private'}</span> - {result.data.movie_count} movie(s)</p>
-                    <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{result.data.description || 'No description.'}</p>
+                    <p><span className="mp-pill mp-pill--secondary">{result.data.is_public ? 'Public' : 'Private'}</span> - {result.data.movie_count} movie(s)</p>
+                    <p className="text-break mp-preserve-lines">{result.data.description || 'No description.'}</p>
                     {owner && <ProfileCompletionNotice completion={completion ?? profileCompletion} />}
                     {owner && <p><Link to="/my-lists">Manage your lists</Link></p>}
                     {result.data.movies.length === 0 && <p role="status">This list has no movies yet.</p>}

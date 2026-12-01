@@ -154,7 +154,7 @@ function MovieNightDetails({ nightId }) {
                     <div className="row g-4">
                         <section className="col-12 col-lg-8" aria-labelledby="night-overview">
                             <h2 id="night-overview" className="h4">Event details</h2>
-                            {night.description && <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>{night.description}</p>}
+                            {night.description && <p className="text-break mp-preserve-lines">{night.description}</p>}
                             <dl className="row mb-0">
                                 <dt className="col-sm-4">Organizer</dt>
                                 <dd className="col-sm-8 text-break"><Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link></dd>

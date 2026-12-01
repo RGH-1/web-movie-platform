@@ -116,7 +116,7 @@ export default function AdminUsersPage() {
                     onCancel={() => setSelected(null)}
                 >
                     {selected.email && <p>{selected.email}</p>}
-                    {changeError && <p role="alert" className="text-danger">{changeError}</p>}
+                    {changeError && <p role="alert" className="mp-text-danger">{changeError}</p>}
                 </ConfirmDialog>
             )}
             {selected?.status === 'disabled' && (
@@ -126,7 +126,7 @@ export default function AdminUsersPage() {
                     </h2>
                     {selected.email && <p>{selected.email}</p>}
                     <p>This user will be able to sign in again.</p>
-                    {changeError && <p role="alert" className="text-danger">{changeError}</p>}
+                    {changeError && <p role="alert" className="mp-text-danger">{changeError}</p>}
                     <div className="d-flex flex-wrap gap-2">
                         <button type="button" className="btn btn-primary"
                             onClick={confirmChange} disabled={busy}>

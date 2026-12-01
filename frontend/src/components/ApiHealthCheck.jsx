@@ -32,19 +32,19 @@ function ApiHealthCheck() {
             )}
 
             {status === 'connected' && (
-                <p className="text-success">
+                <p className="mp-text-success">
                     Connected to the Laravel API.
                 </p>
             )}
 
             {status === 'disconnected' && (
-                <p className="text-danger">
+                <p className="mp-text-danger">
                     Unable to connect to the Laravel API.
                 </p>
             )}
 
             {status === 'error' && (
-                <p className="text-warning">
+                <p className="mp-text-warning">
                     The API responded, but its health status was unexpected.
                 </p>
             )}

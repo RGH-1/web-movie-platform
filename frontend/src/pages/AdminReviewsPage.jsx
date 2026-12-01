@@ -144,12 +144,12 @@ export default function AdminReviewsPage() {
                                                 {' · '}{review.rating} / 5
                                             </p>
                                         </div>
-                                        <span className={`badge ${hidden ? 'text-bg-secondary' : 'text-bg-success'}`}>{hidden ? 'Hidden' : 'Visible'}</span>
+                                        <span className={`mp-pill ${hidden ? 'mp-pill--secondary' : 'mp-pill--success'}`}>{hidden ? 'Hidden' : 'Visible'}</span>
                                     </header>
                                     {review.review_text?.trim() ? (
                                         <details className="mb-2">
                                             <summary>Read review</summary>
-                                            <p className="text-break mt-2 mb-0" style={{ whiteSpace: 'pre-wrap' }}>{review.review_text}</p>
+                                            <p className="text-break mt-2 mb-0 mp-preserve-lines">{review.review_text}</p>
                                         </details>
                                     ) : <p className="small text-body-secondary mb-2">Rating only</p>}
                                     {moderation.moderated_at && (
@@ -158,7 +158,7 @@ export default function AdminReviewsPage() {
                                                 Last moderated by {moderation.moderator?.name ?? 'Former moderator'} on{' '}
                                                 <time dateTime={moderation.moderated_at}>{new Date(moderation.moderated_at).toLocaleString()}</time>
                                             </p>
-                                            {moderation.reason && <p className="mb-0 text-break" style={{ whiteSpace: 'pre-wrap' }}>Reason: {moderation.reason}</p>}
+                                            {moderation.reason && <p className="mb-0 text-break mp-preserve-lines">Reason: {moderation.reason}</p>}
                                         </div>
                                     )}
                                     {confirming ? (
@@ -169,8 +169,8 @@ export default function AdminReviewsPage() {
                                                 <textarea id="moderation-reason" className="form-control mb-2" rows={3}
                                                     required value={reason} onChange={(event) => setReason(event.target.value)}
                                                     aria-invalid={!!fieldError} aria-describedby={fieldError ? 'moderation-reason-error' : undefined} />
-                                                {fieldError && <p id="moderation-reason-error" className="small text-danger" role="alert">{fieldError}</p>}
-                                                {actionError && <p className="text-danger" role="alert">{actionError}</p>}
+                                                {fieldError && <p id="moderation-reason-error" className="small mp-text-danger" role="alert">{fieldError}</p>}
+                                                {actionError && <p className="mp-text-danger" role="alert">{actionError}</p>}
                                                 <div className="d-flex flex-wrap gap-2">
                                                     <button type="submit" className={`btn ${hidden ? 'btn-primary' : 'btn-danger'}`}>
                                                         {saving ? 'Saving…' : hidden ? 'Confirm restore' : 'Confirm hide'}

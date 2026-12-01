@@ -114,7 +114,7 @@ function PasswordForm({ mode }) {
                 value={form[name]} required readOnly={resetting && name === 'email'}
                 aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `password-${name}-error` : undefined}
                 onChange={(event) => { setForm({ ...form, [name]: event.target.value }); setErrors({ ...errors, [name]: undefined }); }} />
-            {errors[name] && <p id={`password-${name}-error`} className="text-danger" role="alert">{errors[name].join(' ')}</p>}
+            {errors[name] && <p id={`password-${name}-error`} className="mp-text-danger" role="alert">{errors[name].join(' ')}</p>}
         </div>;
     }
 
