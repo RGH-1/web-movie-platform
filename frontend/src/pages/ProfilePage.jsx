@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { getProfile } from '../services/profile';
 import ProfileEditForm from '../components/ProfileEditForm';
@@ -84,21 +85,21 @@ export default function ProfilePage() {
           )}
 
           {state.status === 'error' && (
-            <div className="alert alert-danger" role="alert">
+            <InlineNotice tone="danger" role="alert">
               <p className="mb-3">We couldn’t load your profile. Please try again.</p>
               <button type="button" className="btn btn-outline-danger" onClick={retry}>
                 Try again
               </button>
-            </div>
+            </InlineNotice>
           )}
 
           {state.status === 'empty' && (
-            <div className="alert alert-info" role="status">
+            <InlineNotice tone="info" role="status">
               <p className="mb-3">No profile information was returned.</p>
               <button type="button" className="btn btn-outline-primary" onClick={retry}>
                 Try again
               </button>
-            </div>
+            </InlineNotice>
           )}
 
           {state.status === 'ready' && (
@@ -111,7 +112,7 @@ export default function ProfilePage() {
 
           <p><Link to="/account/password">Password settings</Link></p>
 
-          {success && <p className="alert alert-success" role="status">{success}</p>}
+          {success && <InlineNotice tone="success" role="status">{success}</InlineNotice>}
 
           {state.status === 'ready' && editing && (
             <div className="card shadow-sm">

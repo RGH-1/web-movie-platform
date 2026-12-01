@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import { updateProfile } from '../services/profile';
 import {
   GENRE_OPTIONS, profileToForm, emailIsChanging, validateProfileForm, buildProfileUpdate,
@@ -123,7 +124,7 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
     <form onSubmit={submit} noValidate aria-labelledby="edit-profile-heading" aria-busy={saving}>
       <h2 id="edit-profile-heading" className="h5 mb-3">Edit profile</h2>
       <div ref={errorSummary} tabIndex={-1}>
-        {message && <p className="alert alert-danger" role="alert">{message}</p>}
+        {message && <InlineNotice tone="danger" role="alert">{message}</InlineNotice>}
       </div>
 
       <fieldset disabled={saving}>

@@ -1,4 +1,5 @@
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { createList, deleteList, getMyLists, updateList } from '../services/lists';
@@ -125,8 +126,8 @@ export default function MyListsPage() {
                     onClick={() => openForm()}>Create list</button>
             </div>
             <ProfileCompletionNotice completion={completion ?? profileCompletion} />
-            {success && <p className="alert alert-success" role="status">{success}</p>}
-            {error && deleting === null && <div className="alert alert-danger" role="alert">{error}</div>}
+            {success && <InlineNotice tone="success" role="status">{success}</InlineNotice>}
+            {error && deleting === null && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
             {editing !== null && (
                 <section className="card mb-4" aria-labelledby="list-form-heading">
                     <div className="card-body">
@@ -165,7 +166,7 @@ export default function MyListsPage() {
                 onClick={() => { setError(''); reload(); }}>Refresh lists</button>}
             {!loading && result && (
                 <>
-                    {result.data.length === 0 && <p className="alert alert-info" role="status">You have no lists yet. Create your first list.</p>}
+                    {result.data.length === 0 && <InlineNotice tone="info" role="status">You have no lists yet. Create your first list.</InlineNotice>}
                     <div className="row g-3">
                         {result.data.map((list) => (
                             <div key={list.id} className="col-12 col-md-6 col-lg-4">

@@ -1,4 +1,5 @@
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
@@ -98,13 +99,13 @@ export default function AdminUsersPage() {
 
             {!current && <p role="status">Loading users…</p>}
             {current?.error && (
-                <div role="alert" className="alert alert-danger">
+                <InlineNotice role="alert" tone="danger">
                     {status === 403 ? 'Administrator access is required.' : 'Could not load users.'}
                     {status !== 403 && <button type="button" className="btn btn-outline-danger btn-sm d-block mt-2"
                         onClick={() => setRequest({ ...request })}>Try again</button>}
-                </div>
+                </InlineNotice>
             )}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
             {selected?.status === 'enabled' && (
                 <ConfirmDialog
                     title={`Disable ${selected.name}?`}
@@ -119,7 +120,7 @@ export default function AdminUsersPage() {
                 </ConfirmDialog>
             )}
             {selected?.status === 'disabled' && (
-                <section className="alert alert-warning text-break" aria-labelledby="admin-user-confirmation">
+                <InlineNotice tone="warning" as="section" className="text-break" role={null} aria-labelledby="admin-user-confirmation">
                     <h2 className="h5" id="admin-user-confirmation">
                         Enable {selected.name}?
                     </h2>
@@ -133,7 +134,7 @@ export default function AdminUsersPage() {
                         </button>
                         <button type="button" className="btn btn-outline-dark" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
                     </div>
-                </section>
+                </InlineNotice>
             )}
             {response?.data.length === 0 && <p role="status">No users found.</p>}
             {response?.data.length > 0 && (

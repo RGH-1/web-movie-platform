@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import MovieCard from './MovieCard';
 import MoviePagination from './MoviePagination';
 import { discoverMovies, getMovieGenres } from '../services/movies';
@@ -125,7 +126,7 @@ export default function MovieFilters() {
                     }}>Clear filters</button>
                 </div>
             </form>
-            {genreError && <div className="alert alert-warning" role="alert">{genreError} <button className="btn btn-link" onClick={() => { setGenreError(''); setGenreAttempt(value => value + 1); }}>Retry genres</button></div>}
+            {genreError && <InlineNotice tone="warning" role="alert">{genreError} <button className="btn btn-link" onClick={() => { setGenreError(''); setGenreAttempt(value => value + 1); }}>Retry genres</button></InlineNotice>}
             <div className="mb-3" aria-label="Applied filters">
                 <h2 className="h6">Applied filters</h2>
                 <ul className="list-unstyled d-flex flex-wrap gap-2 mb-0">
@@ -138,11 +139,11 @@ export default function MovieFilters() {
                 </ul>
             </div>
             {loading && <p role="status">Loading movies...</p>}
-            {error && <div className="alert alert-danger" role="alert">{error} <button className="btn btn-link" onClick={() => applySelection(current => ({ ...current }))}>Retry discovery</button></div>}
+            {error && <InlineNotice tone="danger" role="alert">{error} <button className="btn btn-link" onClick={() => applySelection(current => ({ ...current }))}>Retry discovery</button></InlineNotice>}
             {!loading && !error && result && <>
                 <p className="text-body-secondary">{result.meta.total_results} movie(s) found</p>
                 {result.data.length === 0
-                    ? <div className="alert alert-info" role="status">No movies found on this page. Try other filters or a previous page.</div>
+                    ? <InlineNotice tone="info" role="status">No movies found on this page. Try other filters or a previous page.</InlineNotice>
                     : <div className="row g-4">{result.data.map(movie => <div key={movie.tmdb_id} className="col-12 col-sm-6 col-md-4 col-lg-3"><MovieCard movie={movie} /></div>)}</div>}
                 {result.meta.total_pages > 1 && <MoviePagination
                     page={result.meta.page} totalPages={result.meta.total_pages}

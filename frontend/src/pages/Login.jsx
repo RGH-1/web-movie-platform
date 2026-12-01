@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
@@ -204,16 +205,16 @@ function Login() {
                                 Log in to your movie discovery account.
                             </p>
 
-                            {location.state?.passwordSuccess && <p className="alert alert-success" role="status">{location.state.passwordSuccess}</p>}
+                            {location.state?.passwordSuccess && <InlineNotice tone="success" role="status">{location.state.passwordSuccess}</InlineNotice>}
                             <p><Link to="/forgot-password">Forgot password?</Link></p>
 
                             {displayedError && (
-                                <div
-                                    className="alert alert-danger"
+                                <InlineNotice
+                                    tone="danger"
                                     role="alert"
                                 >
                                     {displayedError}
-                                </div>
+                                </InlineNotice>
                             )}
 
                             <form onSubmit={handleSubmit} noValidate>

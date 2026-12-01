@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { getList, removeMovieFromList } from '../services/lists';
 import { useAuth } from '../hooks/useAuth';
@@ -81,10 +82,10 @@ function ListDetails({ listId }) {
     return (
         <main className="container py-4 py-md-5 text-start">
             <Link to="/my-lists">Back to My Lists</Link>
-            {missing ? <div className="alert alert-warning mt-3" role="alert">List not found or unavailable to your account.</div> : <>
+            {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">List not found or unavailable to your account.</InlineNotice> : <>
                 {loading && <p className="mt-3" role="status">Loading list...</p>}
-                {error && <div className="alert alert-danger mt-3" role="alert">{error}</div>}
-                {success && <p className="alert alert-success mt-3" role="status">{success}</p>}
+                {error && <InlineNotice tone="danger" className="mt-3" role="alert">{error}</InlineNotice>}
+                {success && <InlineNotice tone="success" className="mt-3" role="status">{success}</InlineNotice>}
                 {!loading && <button type="button" className="btn btn-outline-secondary my-3" disabled={busy !== null} onClick={() => reload()}>Refresh list</button>}
                 {result && <>
                     <h1 className="h2 text-break">{result.data.name}</h1>

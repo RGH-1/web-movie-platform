@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useLocation } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import MovieFeed from '../components/MovieFeed';
@@ -320,7 +321,7 @@ function MovieDiscovery() {
             )}
 
             {error && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     {error}
 
                     {error.includes('log in') && (
@@ -328,7 +329,7 @@ function MovieDiscovery() {
                             Log in
                         </Link>
                     )}
-                </div>
+                </InlineNotice>
             )}
 
             {!loading && hasSearched && (
@@ -344,11 +345,11 @@ function MovieDiscovery() {
                     </div>
 
                     {movies.length === 0 ? (
-                        <div className="alert alert-info" role="status">
+                        <InlineNotice tone="info" role="status">
                             {totalResults === 0
                                 ? 'No movies found. Try another search.'
                                 : 'No movies on this page. Try a previous page.'}
-                        </div>
+                        </InlineNotice>
                     ) : (
                         <div className="row g-4">
                             {movies.map((movie) => (

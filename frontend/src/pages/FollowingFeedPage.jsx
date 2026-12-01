@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import api from '../services/api';
@@ -53,13 +54,13 @@ export default function FollowingFeedPage() {
       <h1 className="mt-3">Following feed</h1>
       {result.status === 'loading' && <p role="status">Loading activity…</p>}
       {result.status === 'error' && (
-        <div className="alert alert-danger" role="alert">
+        <InlineNotice tone="danger" role="alert">
           <p>Could not load the following feed.</p>
           <button type="button" className="btn btn-outline-danger" onClick={() => {
             setResult({ status: 'loading' });
             setAttempt((current) => current + 1);
           }}>Try again</button>
-        </div>
+        </InlineNotice>
       )}
       {result.status === 'ready' && (
         <>

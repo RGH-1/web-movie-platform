@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link } from "react-router-dom";
 
 import MovieCard from "../components/MovieCard.jsx";
@@ -113,7 +114,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
 
     if (error) {
         return (
-            <div className="alert alert-danger" role="alert">
+            <InlineNotice tone="danger" role="alert">
                 {error === "PROFILE_INCOMPLETE" ? (
                     <>
                         Please complete your profile.{" "}
@@ -131,7 +132,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
                         </button>
                     </>
                 )}
-            </div>
+            </InlineNotice>
         );
     }
 
@@ -155,9 +156,9 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
             </p>
 
             {actionError && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     {actionError}
-                </div>
+                </InlineNotice>
             )}
 
             {entries.length === 0 ? (

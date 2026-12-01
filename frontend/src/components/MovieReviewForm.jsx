@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import { Link, useLocation } from 'react-router-dom';
 import {
     prepareReviewWrite,
@@ -171,7 +172,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
             onSubmit={handleSubmit}
         >
             {error?.message && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     <p className={error.action ? 'mb-2' : 'mb-0'}>{error.message}</p>
                     {error.action === 'login' && (
                         <Link to="/login" state={{ from: location }}>Sign in</Link>
@@ -184,7 +185,7 @@ export default function MovieReviewForm({ movieId, tmdbId, existingReview, onRel
                             Reload movie details
                         </button>
                     )}
-                </div>
+                </InlineNotice>
             )}
 
             <fieldset disabled={saving}>

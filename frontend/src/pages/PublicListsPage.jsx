@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import { getPublicLists } from '../services/lists';
@@ -39,12 +40,12 @@ export default function PublicListsPage() {
 
             {!current && <p role="status">Loading public lists…</p>}
             {current?.error && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     <p>Could not load public lists. Please try again.</p>
                     <button type="button" className="btn btn-outline-danger" onClick={() => setAttempt(attempt + 1)}>
                         Try again
                     </button>
-                </div>
+                </InlineNotice>
             )}
             {response?.data.length === 0 && <p role="status">No public movie lists yet.</p>}
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import InlineNotice from './ui/InlineNotice';
 import api from '../services/api';
 
 export default function TmdbIntegrationTest() {
@@ -83,9 +84,9 @@ export default function TmdbIntegrationTest() {
             </div>
 
             {error && (
-                <p className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     {error}
-                </p>
+                </InlineNotice>
             )}
 
             <ul className="row g-3 list-unstyled">

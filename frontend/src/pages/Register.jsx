@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
@@ -146,12 +147,12 @@ function Register() {
                             </p>
 
                             {generalError && (
-                                <div
-                                    className="alert alert-danger"
+                                <InlineNotice
+                                    tone="danger"
                                     role="alert"
                                 >
                                     {generalError}
-                                </div>
+                                </InlineNotice>
                             )}
 
                             <form onSubmit={handleSubmit} noValidate>

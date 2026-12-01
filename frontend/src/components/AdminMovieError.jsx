@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
+import InlineNotice from './ui/InlineNotice';
 
 export default function AdminMovieError({ error, message, onRetry }) {
     const location = useLocation();
@@ -8,10 +9,10 @@ export default function AdminMovieError({ error, message, onRetry }) {
         : status === 404 ? 'This movie could no longer be found.' : message;
 
     return (
-        <div className="alert alert-danger" role="alert">
+        <InlineNotice tone="danger" role="alert">
             {text}
             {onRetry && status !== 403 && status !== 404 &&
                 <button type="button" className="btn btn-outline-danger btn-sm d-block mt-2" onClick={onRetry}>Try again</button>}
-        </div>
+        </InlineNotice>
     );
 }

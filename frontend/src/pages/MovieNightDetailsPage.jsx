@@ -1,4 +1,5 @@
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
+import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import MovieNightError from '../components/MovieNightError';
@@ -124,7 +125,7 @@ function MovieNightDetails({ nightId }) {
             {!night && !invitation && !readError && <p role="status">Loading movie night…</p>}
             {readError && <MovieNightError error={readError} message="Could not load this movie night."
                 onRetry={() => { setReadError(null); setAttempt(attempt + 1); }} />}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
             {!night && invitation && <MovieNightInvitations nightId={nightId} invitation={invitation}
                 onAccepted={() => { setInvitation(null); setReadError(null); setAttempt((value) => value + 1); }} />}
             {night && (

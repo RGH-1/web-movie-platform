@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
 import AdminMovieError from '../components/AdminMovieError';
@@ -16,7 +17,7 @@ export default function AdminMoviesPage() {
             <main className="container py-4 text-start">
                 <Link to="/">Back to home</Link>
                 <h1 className="h2 mt-3">Movie management</h1>
-                <p className="alert alert-warning" role="alert">Administrator access is required.</p>
+                <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             </main>
         );
     }
@@ -147,7 +148,7 @@ function AdminMovieCatalog() {
                     {!current && <p role="status">Loading movies…</p>}
                     {current?.error && <AdminMovieError error={current.error} message="Could not load catalog movies."
                         onRetry={() => setRequest({ ...request })} />}
-                    {notice && <p role="status" className="alert alert-success">{notice}</p>}
+                    {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
                     {response?.data.length === 0 && <p role="status">No movies match your filters.</p>}
                     {response?.data.length > 0 && (
                         <div className="row g-3">
@@ -172,7 +173,7 @@ function AdminMovieCatalog() {
                                                     </div>
                                                 </div>
                                                 {confirming ? (
-                                                    <section aria-label="Confirm deactivation" className="alert alert-warning mb-0">
+                                                    <InlineNotice aria-label="Confirm deactivation" tone="warning" as="section" className="mb-0" role={null}>
                                                         <p>Deactivate this movie? It will be removed from the public catalog. Its history will be kept.</p>
                                                         {changeError && <AdminMovieError error={changeError} message="Could not deactivate this movie. Please try again." />}
                                                         <div className="d-flex flex-wrap gap-2">
@@ -181,7 +182,7 @@ function AdminMovieCatalog() {
                                                             <button type="button" className="btn btn-outline-dark btn-sm" disabled={busy}
                                                                 onClick={() => setSelected(null)}>Cancel</button>
                                                         </div>
-                                                    </section>
+                                                    </InlineNotice>
                                                 ) : (
                                                     <div className="d-flex flex-wrap align-items-center gap-2">
                                                         <button type="button" className="btn btn-outline-primary btn-sm" disabled={!!selected}

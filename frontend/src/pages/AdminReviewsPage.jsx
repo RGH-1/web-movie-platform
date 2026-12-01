@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
 import MoviePagination from '../components/MoviePagination';
@@ -114,13 +115,13 @@ export default function AdminReviewsPage() {
 
             {!current && <p role="status">Loading reviews…</p>}
             {current?.error && (
-                <div role="alert" className="alert alert-danger">
+                <InlineNotice role="alert" tone="danger">
                     {status === 403 ? 'Administrator access is required.' : 'Could not load reviews.'}
                     {status !== 403 && <button type="button" className="btn btn-outline-danger btn-sm d-block mt-2"
                         onClick={() => setRequest({ ...request })}>Try again</button>}
-                </div>
+                </InlineNotice>
             )}
-            {notice && <p role="status" className="alert alert-success">{notice}</p>}
+            {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
             {response?.data.length === 0 && <p role="status">No reviews match this status.</p>}
 
             {response?.data.length > 0 && (

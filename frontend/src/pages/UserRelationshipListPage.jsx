@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useParams } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import { getPublicProfile, getUserRelationshipList, setUserFollow } from '../services/profile';
@@ -92,19 +93,19 @@ function RelationshipList({ userId, relationship }) {
         <main className="container py-4 py-md-5 text-start" aria-labelledby="relationship-heading">
             <Link className="d-inline-block mb-3" to={`/users/${encodeURIComponent(userId)}`}>Back to public profile</Link>
             {loading && <p role="status">Loading {label.toLowerCase()}…</p>}
-            {missing && <div className="alert alert-warning" role="alert">Profile not found.</div>}
-            {error && <div className="alert alert-danger" role="alert">
+            {missing && <InlineNotice tone="warning" role="alert">Profile not found.</InlineNotice>}
+            {error && <InlineNotice tone="danger" role="alert">
                 <p className="mb-3">{error}</p>
                 <button type="button" className="btn btn-outline-danger" onClick={() => retry()}>Try again</button>
-            </div>}
-            {followError && <p className="alert alert-danger" role="alert">{followError}</p>}
+            </InlineNotice>}
+            {followError && <InlineNotice tone="danger" role="alert">{followError}</InlineNotice>}
             {!loading && !missing && !error && profile && result && <>
                 <header className="mb-4">
                     <h1 id="relationship-heading" className="h2 text-break">{label}</h1>
                     <p className="text-body-secondary mb-0">{profile.name}</p>
                 </header>
                 {result.data.length === 0 ? (
-                    <p className="alert alert-info" role="status">No {label.toLowerCase()} yet.</p>
+                    <InlineNotice tone="info" role="status">No {label.toLowerCase()} yet.</InlineNotice>
                 ) : (
                     <div className="row g-3">
                         {result.data.map((listedUser) => {
