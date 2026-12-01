@@ -91,8 +91,8 @@ export default function AdminReviewsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <h1 className="h2 mt-3">Review moderation</h1>
+            <AdminNavigation />
             {status !== 403 && (
                 <div className="d-flex flex-wrap align-items-end gap-3 mb-4">
                     <div>

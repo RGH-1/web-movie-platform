@@ -10,6 +10,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './styles/tokens.css';
 import './styles/bootstrap-bridge.css';
 import './styles/base.css';
+import './styles/components/app-shell.css';
 import App from './App.jsx';
 
 

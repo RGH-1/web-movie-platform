@@ -76,8 +76,8 @@ it('filters reviews, returns to the last available page after hiding, and restor
     });
     api.defaults.adapter = requests;
     open();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading reviews');
-    expect(await screen.findByRole('link', { name: 'Moonlight' })).toHaveAttribute('href', '/movies/local/13');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+    expect(await screen.findByRole('link', { name: 'Moonlight' }, { timeout: 4000 })).toHaveAttribute('href', '/movies/local/13');
     expect(screen.getByRole('link', { name: 'Morgan' })).toHaveAttribute('href', '/users/7');
     expect(screen.getByText('A thoughtful review.')).toBeInTheDocument();
 

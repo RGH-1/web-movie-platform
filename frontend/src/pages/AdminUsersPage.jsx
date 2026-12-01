@@ -82,8 +82,8 @@ export default function AdminUsersPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <h1 className="h2 mt-3">User management</h1>
+            <AdminNavigation />
             {status !== 403 && (
                 <form className="mb-4" onSubmit={submitSearch}>
                     <label className="form-label" htmlFor="admin-user-search">Search by name or email</label>

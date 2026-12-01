@@ -39,8 +39,8 @@ export default function AdminDashboardPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <h1 className="h2 my-3">Admin dashboard</h1>
+            <AdminNavigation />
             {!current && <p role="status">Loading dashboard…</p>}
             {status === 403 && (
                 <p className="alert alert-warning" role="alert">Administrator access is required.</p>

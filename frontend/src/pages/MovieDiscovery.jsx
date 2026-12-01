@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import MovieFeed from '../components/MovieFeed';
 import MoviePagination from '../components/MoviePagination';
@@ -34,12 +34,14 @@ function getSavedState() {
 }
 
 function MovieDiscovery() {
+    const location = useLocation();
+    const urlQuery = new URLSearchParams(location.search).get('q')?.trim();
     const [category, setCategory] = useState('search');
     const [saved] = useState(getSavedState);
 
 
     const [mode, setMode] = useState('search');
-    const [query, setQuery] = useState(saved?.query ?? '');
+    const [query, setQuery] = useState(urlQuery ?? saved?.query ?? '');
     const [submittedQuery, setSubmittedQuery] = useState(saved?.submittedQuery ?? '');
     const [movies, setMovies] = useState(saved?.movies ?? []);
     const [page, setPage] = useState(saved?.page ?? 1);
@@ -169,10 +171,7 @@ function MovieDiscovery() {
         }
     }
 
-    function handleSubmit(event) {
-        event.preventDefault();
-
-        const trimmedQuery = query.trim();
+    function submitSearch(trimmedQuery) {
 
         if (!trimmedQuery) {
             setValidationError('Please enter a movie title.');
@@ -186,6 +185,29 @@ function MovieDiscovery() {
 
         // Every new submission starts at page 1.
         performSearch(trimmedQuery, 1);
+    }
+
+    const searchFromUrl = useEffectEvent((searchQuery) => {
+        setCategory('search');
+        setMode('search');
+        setQuery(searchQuery);
+        submitSearch(searchQuery);
+    });
+
+    useEffect(() => {
+        if (urlQuery === undefined) return;
+
+        // Defer the search so Strict Mode's first effect setup can be cancelled.
+        let cancelled = false;
+        queueMicrotask(() => {
+            if (!cancelled) searchFromUrl(urlQuery);
+        });
+        return () => { cancelled = true; };
+    }, [location.key, urlQuery]);
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        submitSearch(query.trim());
     }
 
     function changePage(nextPage) {

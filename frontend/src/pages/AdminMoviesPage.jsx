@@ -100,12 +100,12 @@ function AdminMovieCatalog() {
     const accessDenied = [401, 403].includes(current?.error?.response?.status);
     return (
         <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
                 <h1 className="h2 mb-0">Movie management</h1>
                 {response && !editor && <button type="button" className="btn btn-primary" disabled={!!selected}
                     onClick={() => { setNotice(''); setEditor({}); }}>Create local movie</button>}
             </header>
+            <AdminNavigation />
 
             {editor ? (
                 <AdminMovieForm movieId={editor.movieId} onClose={() => setEditor(null)}

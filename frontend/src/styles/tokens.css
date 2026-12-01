@@ -94,6 +94,10 @@
   --mp-butter: #F2C14E;
   --mp-on-butter: #15161C;
   --mp-on-stock: #15161C;
+  --mp-avatar-sea: #5BB8A6;
+  --mp-avatar-rose: #E8738A;
+  --mp-avatar-sky: #7DB4EC;
+  --mp-avatar-warning: #F39A52;
   --mp-butter-rgb: 242, 193, 78;
   --mp-butter-hover: #e7b33c;
   --mp-selection: rgba(var(--mp-butter-rgb), .35);

@@ -6,6 +6,11 @@ import App from '../../src/App.jsx';
 import { AuthContext } from '../../src/context/AuthContext.jsx';
 import api from '../../src/services/api.js';
 
+vi.mock('../../src/services/movieNights', async (importOriginal) => ({
+    ...await importOriginal(),
+    getMyMovieNightInvitations: async () => ({ data: [] }),
+}));
+
 const originalAdapter = api.defaults.adapter;
 const viewer = { id: '5', name: 'Viewer' };
 const author = { id: '8', name: 'List author' };
