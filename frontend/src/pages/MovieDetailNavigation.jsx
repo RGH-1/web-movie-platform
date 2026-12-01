@@ -6,6 +6,10 @@ import MovieDetailsPage from "./MovieDetailsPage";
 import MovieReviewsPanel from "../components/MovieReviewsPanel.jsx";
 import MovieStatusActions from "../components/MovieStatusActions.jsx";
 import AddToList from "../components/AddToList";
+import ErrorState from "../components/ui/ErrorState";
+import InlineNotice from "../components/ui/InlineNotice";
+import Skeleton from "../components/ui/Skeleton";
+import { retryAfterDeadline } from "../components/ui/retryAfter";
 
 function MovieDetailNavigation() {
     const { tmdbId, movieId: localMovieId } = useParams();
@@ -21,7 +25,6 @@ function MovieDetailNavigation() {
         movieId <= 2147483647;
 
     const [attempt, setAttempt] = useState(0);
-    const [now, setNow] = useState(Date.now);
     const [result, setResult] = useState({
         tmdbId: null,
         attempt: null,
@@ -50,22 +53,11 @@ function MovieDetailNavigation() {
                 } else if (status === 403) {
                     message =
                         "Please complete your profile to view movie details.";
-                } else if (status === 502 || status === 503) {
+                } else if (status === 429 || status === 502 || status === 503) {
                     message = "Movie information is temporarily unavailable.";
                 }
 
-                // Laravel's rate-limit contract returns a positive delay in seconds.
-                const seconds = Number(
-                    error.response?.headers?.["retry-after"],
-                );
-                const retryAt =
-                    status === 503
-                        ? Date.now() +
-                        (Number.isSafeInteger(seconds) && seconds > 0
-                            ? seconds
-                            : 30) *
-                        1000
-                        : null;
+                const retryAt = retryAfterDeadline(error, status === 503 ? 30 : 0);
 
                 setResult({
                     tmdbId: routeId,
@@ -82,15 +74,6 @@ function MovieDetailNavigation() {
         };
     }, [tmdbId, movieId, isValidId, attempt, isLocal, localMovieId, routeId]);
 
-    useEffect(() => {
-        if (!result.retryAt) return;
-        const timer = setTimeout(
-            () => setNow(Date.now()),
-            Math.max(0, result.retryAt - Date.now()),
-        );
-        return () => clearTimeout(timer);
-    }, [result.retryAt]);
-
     const backLink = (
         <Link to="/movies" className="btn btn-outline-primary">
             Back to Movie Discovery
@@ -100,9 +83,9 @@ function MovieDetailNavigation() {
     if (!isValidId) {
         return (
             <main className="container py-5">
-                <div className="alert alert-warning" role="alert">
+                <InlineNotice tone="warning" role="alert">
                     Invalid movie identifier.
-                </div>
+                </InlineNotice>
                 {backLink}
             </main>
         );
@@ -111,7 +94,7 @@ function MovieDetailNavigation() {
     if (result.tmdbId !== routeId || result.attempt !== attempt) {
         return (
             <main className="container py-5">
-                <p role="status">Loading movie details...</p>
+                <Skeleton variant="title-hero" label="Loading movie details…" />
             </main>
         );
     }
@@ -122,30 +105,15 @@ function MovieDetailNavigation() {
 
     if (result.error) {
         const retryable = ![401, 403, 404, 422].includes(result.status);
-        const waiting = result.retryAt != null && now < result.retryAt;
 
         return (
             <main className="container py-5">
-                <div className="alert alert-danger" role="alert">
-                    {result.error}
-                </div>
-                {waiting && (
-                    <p role="status" className="mb-3">
-                        Please wait before retrying. The retry button will
-                        become available automatically.
-                    </p>
-                )}
+                <ErrorState
+                    message={result.error}
+                    retryAt={result.retryAt}
+                    onRetry={retryable ? () => setAttempt((value) => value + 1) : undefined}
+                />
                 <div className="d-flex flex-wrap justify-content-center gap-2">
-                    {retryable && (
-                        <button
-                            type="button"
-                            className="btn btn-primary"
-                            disabled={waiting}
-                            onClick={() => setAttempt((value) => value + 1)}
-                        >
-                            Try again
-                        </button>
-                    )}
                     {result.status === 403 && (
                         <Link to="/profile?edit=1" className="btn btn-primary">
                             Complete profile

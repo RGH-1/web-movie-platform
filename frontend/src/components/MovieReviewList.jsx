@@ -1,3 +1,5 @@
+import Skeleton from './ui/Skeleton';
+import EmptyState from './ui/EmptyState';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMovieReviews } from '../services/reviews.js';
@@ -158,7 +160,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
     } else if (!movieId) {
         content = <p className="mb-0">No platform ratings yet.</p>;
     } else if (!current) {
-        content = <p role="status" className="mb-0">Loading reviews.</p>;
+        content = <Skeleton variant="review" label="Loading reviews…" />;
     } else if (current.error) {
         content = (
             <>
@@ -225,11 +227,7 @@ export default function MovieReviewList({ movieId, unavailable }) {
                         ))}
                     </div>
                 ) : (
-                    <p className="mb-0">
-                        {count === 0
-                            ? 'No reviews yet.'
-                            : 'No reviews on this page.'}
-                    </p>
+                    <EmptyState heading={count === 0 ? 'No reviews yet.' : 'No reviews on this page.'} />
                 )}
 
                 {meta.last_page > 1 && (

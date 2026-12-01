@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
+import ErrorState from '../components/ui/ErrorState';
+import InlineNotice from '../components/ui/InlineNotice';
+import Skeleton from '../components/ui/Skeleton';
+import { retryAfterDeadline } from '../components/ui/retryAfter';
 import { getAdminDashboard } from '../services/adminDashboard';
 
 const count = new Intl.NumberFormat();
@@ -24,7 +28,7 @@ export default function AdminDashboardPage() {
                 if (!controller.signal.aborted) setResult({ attempt, data });
             })
             .catch((error) => {
-                if (!controller.signal.aborted) setResult({ attempt, error });
+                if (!controller.signal.aborted) setResult({ attempt, error, retryAt: retryAfterDeadline(error) });
             });
 
         return () => controller.abort();
@@ -41,17 +45,16 @@ export default function AdminDashboardPage() {
         <main className="container py-4 py-md-5 text-start">
             <h1 className="h2 my-3">Admin dashboard</h1>
             <AdminNavigation />
-            {!current && <p role="status">Loading dashboard…</p>}
+            {!current && <Skeleton variant="table-row" count={4} label="Loading dashboard…" />}
             {status === 403 && (
-                <p className="alert alert-warning" role="alert">Administrator access is required.</p>
+                <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             )}
             {current?.error && status !== 403 && (
-                <>
-                    <p className="alert alert-danger" role="alert">Could not load dashboard metrics.</p>
-                    <button type="button" className="btn btn-outline-primary" onClick={() => setAttempt(attempt + 1)}>
-                        Try again
-                    </button>
-                </>
+                <ErrorState
+                    message="Could not load dashboard metrics."
+                    retryAt={current.retryAt}
+                    onRetry={() => setAttempt((value) => value + 1)}
+                />
             )}
             {current?.data && <DashboardMetrics data={current.data} />}
         </main>

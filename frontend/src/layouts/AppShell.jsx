@@ -11,6 +11,7 @@ import {
     LuX,
 } from 'react-icons/lu';
 import { useAuth } from '../hooks/useAuth';
+import Skeleton from '../components/ui/Skeleton';
 import { getMyMovieNightInvitations } from '../services/movieNights';
 
 const primaryLinks = [
@@ -275,7 +276,7 @@ export default function AppShell() {
             <div className="mp-shell__content" id="main-content" tabIndex={-1}>
                 <Suspense fallback={
                     <main className="mp-shell__wrap mp-shell__loading">
-                        <p role="status">Loading…</p>
+                        <Skeleton />
                     </main>
                 }>
                     <Outlet />

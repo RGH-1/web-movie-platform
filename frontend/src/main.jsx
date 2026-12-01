@@ -15,6 +15,7 @@ import './styles/base.css';
 import './styles/components/app-shell.css';
 import './styles/components/confirm-dialog.css';
 import './styles/components/toast.css';
+import './styles/components/feedback.css';
 import App from './App.jsx';
 
 

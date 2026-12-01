@@ -153,18 +153,21 @@ describe("movie details integration (AB#55)", () => {
         expect(requests).toHaveLength(2);
     });
 
-    it("respects Retry-After and does not automatically retry a throttled response", async () => {
+    it.each([429, 503])("respects Retry-After on %i without automatically retrying", async (status) => {
         vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
         respond = (config) =>
-            reply(config, 503, { message: "Busy" }, { "retry-after": "2" });
+            reply(config, status, { message: "Busy" }, {
+                "retry-after": status === 429 ? new Date(Date.now() + 2000).toUTCString() : "2",
+            });
         openDetails();
         await act(async () => {});
         expect(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Retry in 2 s" }),
         ).toBeDisabled();
         await act(async () => vi.advanceTimersByTimeAsync(1999));
         expect(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Retry in 1 s" }),
         ).toBeDisabled();
         await act(async () => vi.advanceTimersByTimeAsync(1));
         expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
