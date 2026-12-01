@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LuMessageSquare } from 'react-icons/lu';
+import { useLocation } from 'react-router-dom';
 import { ToastContext } from '../context/ToastContext';
 import { useAuth } from '../hooks/useAuth';
 import { deleteMovieReview } from '../services/reviews';
@@ -23,6 +24,7 @@ function MovieReviews({ movie, auth, onReload, children }) {
     const movieId = movie.local_movie_id ?? resolvedId;
     const writer = useReviewWriter(movieId, movie.tmdb_id);
     const toast = useContext(ToastContext);
+    const location = useLocation();
     const [viewerReview, setViewerReview] = useState(movie.viewer_review ?? null);
     const [pendingRating, setPendingRating] = useState(null);
     const [editing, setEditing] = useState(false);
@@ -49,6 +51,15 @@ function MovieReviews({ movie, auth, onReload, children }) {
     const canManage = !auth.loading && Boolean(auth.user) && auth.profileCompletion?.complete !== false && !unavailable
         && (Boolean(movieId) || Number.isInteger(movie.tmdb_id) && movie.tmdb_id >= 1 && movie.tmdb_id <= 2147483647);
     const ownReview = canManage ? viewerReview : null;
+    const rateGroup = useRef(null);
+
+    useEffect(() => {
+        const group = rateGroup.current;
+        if (location.hash !== '#rate' || !canManage || !group) return;
+        const radio = group.querySelector('input:checked') ?? group.querySelector('input');
+        radio?.focus({ preventScroll: true });
+        group.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }, [canManage, location.hash, location.key]);
 
     function applyReview(review, target, message) {
         if (editing) restoreEditorFocus.current = true;
@@ -164,7 +175,7 @@ function MovieReviews({ movie, auth, onReload, children }) {
 
     const rating = pendingRating ?? ownReview?.rating ?? null;
     const action = (
-        <div className="mp-title-rate" aria-busy={pendingRating != null}>
+        <div id="rate" ref={rateGroup} className="mp-title-rate" aria-busy={pendingRating != null}>
             <span aria-hidden="true">Rate</span>
             <StarRating label={'Rate ' + (movie.title || 'this film')} value={rating ?? 0} onChange={rate} size="sm"
                 disabled={!canManage || writer.blocked || editing || confirmingDelete}

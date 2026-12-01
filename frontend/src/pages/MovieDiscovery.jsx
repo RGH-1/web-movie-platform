@@ -6,6 +6,7 @@ import { browseSearchDestination, isPlainLinkClick } from '../components/movie/b
 import { DEFAULT_FILTERS, readDiscoverFilters } from '../components/movie/discoverFilters';
 import { readDiscoverDepth, useDiscoverMovies } from '../components/movie/useDiscoverMovies';
 import PosterCard from '../components/movie/PosterCard';
+import useBrowseWatchlist from '../components/movie/useBrowseWatchlist';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
 import InlineNotice from '../components/ui/InlineNotice';
@@ -73,7 +74,7 @@ function getErrorMessage(error, tab) {
         : 'Movie listings are temporarily unavailable. Try again.';
 }
 
-function DiscoverResults({ results, tab, query, gate, loadMore, onPosterOpen }) {
+function DiscoverResults({ results, tab, query, gate, loadMore, onPosterOpen, watchlist }) {
     if (tab === 'search' && gate?.isGuest) {
         return (
             <EmptyState heading="Sign in to see search results"
@@ -127,7 +128,8 @@ function DiscoverResults({ results, tab, query, gate, loadMore, onPosterOpen }) 
                 onLoadMore={hasMore && !error ? loadMore : undefined} loading={loading}>
                 {movies.map((movie) => (
                     <PosterCard key={movie.tmdb_id != null ? 'tmdb:' + movie.tmdb_id : 'local:' + movie.local_movie_id}
-                        movie={movie} headingAs={tab === 'search' ? 'h3' : 'h2'} onOpen={onPosterOpen} />
+                        movie={movie} headingAs={tab === 'search' ? 'h3' : 'h2'} onOpen={onPosterOpen}
+                        watchlist={gate ? watchlist.forMovie(movie) : null} />
                 ))}
             </PosterGrid>
         </>
@@ -151,6 +153,7 @@ function Discovery({ gate }) {
     const blockedSearch = tab === 'search' && (gate?.isGuest || queryError);
     const key = JSON.stringify([tab, tab === 'browse' ? filters : tab === 'search' ? query : null]);
     const results = useDiscoverMovies(key, depth, !invalidFilters && !blockedSearch);
+    const watchlist = useBrowseWatchlist(gate?.userId);
     const requestSignIn = gate?.requestSignIn;
     const guestSearch = tab === 'search' && gate?.isGuest && !queryError;
 
@@ -224,6 +227,8 @@ function Discovery({ gate }) {
             <SegmentedTabs tabs={tabs} active={tab} id={id} label="Browse movies" onChange={selectTab} />
             <section className="mp-discover__panel" role="tabpanel" id={`${id}-panel`}
                 aria-labelledby={`${id}-${tab}`} tabIndex={0}>
+                {watchlist.completion && <ProfileCompletionNotice completion={watchlist.completion} />}
+                {watchlist.error && !watchlist.completion && <InlineNotice tone="danger">{watchlist.error}</InlineNotice>}
                 {tab === 'browse' && <MovieFilters filters={filters} maximumYear={maximumYear}
                     errors={{ ...fieldErrors, ...errors }} onChange={changeFilters} locationKey={location.key} />}
                 {tab === 'search' && <h2>Results for “{query}”</h2>}
@@ -232,7 +237,7 @@ function Discovery({ gate }) {
                         <button type="button" className="btn btn-outline-secondary" onClick={() => changeFilters(DEFAULT_FILTERS)}>Clear filters</button>
                     }>Choose valid filters to see movie results.</InlineNotice>
                 ) : !queryError && (
-                    <DiscoverResults results={results} tab={tab} query={query} gate={gate} loadMore={loadMore} onPosterOpen={rememberScroll} />
+                    <DiscoverResults results={results} tab={tab} query={query} gate={gate} watchlist={watchlist} loadMore={loadMore} onPosterOpen={rememberScroll} />
                 )}
             </section>
         </main>
@@ -250,5 +255,5 @@ export default function MovieDiscovery() {
 
     if (gate?.loading) return <main className="mp-shell__wrap mp-discover"><Skeleton label="Loading Discover…" /></main>;
 
-    return <Discovery key={gate?.isGuest ? 'guest' : 'member'} gate={gate} />;
+    return <Discovery key={gate?.userId ?? (gate?.isGuest ? 'guest' : 'member')} gate={gate} />;
 }

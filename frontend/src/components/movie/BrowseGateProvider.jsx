@@ -6,7 +6,8 @@ import { getBrowseDestination, takeBrowseDestination } from './browseDestination
 import SignInGate from './SignInGate';
 
 export default function BrowseGateProvider({ children }) {
-    const { isAuthenticated, loading } = useAuth();
+    const { user, isAuthenticated, loading } = useAuth();
+    const userId = isAuthenticated ? user?.id : null;
     const { pathname, search } = useLocation();
     const navigate = useNavigate();
     const [request, setRequest] = useState(null);
@@ -40,8 +41,9 @@ export default function BrowseGateProvider({ children }) {
     const value = useMemo(() => ({
         loading,
         isGuest: !isAuthenticated,
+        userId,
         requestSignIn,
-    }), [isAuthenticated, loading, requestSignIn]);
+    }), [isAuthenticated, loading, requestSignIn, userId]);
 
     return (
         <BrowseGateContext.Provider value={value}>

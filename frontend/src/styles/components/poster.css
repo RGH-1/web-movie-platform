@@ -100,6 +100,30 @@
   gap: var(--mp-1);
 }
 
+.mp-poster__quick-action {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--mp-rule);
+  border-radius: var(--mp-r-md);
+  background: var(--mp-surface);
+  color: var(--mp-text);
+}
+
+.mp-poster__quick-action svg { width: 20px; height: 20px; stroke-width: 1.5; }
+
+.mp-poster__quick-action:is(:hover, :focus-visible) {
+  background: var(--mp-raised);
+  color: var(--mp-text);
+}
+
+.mp-poster__quick-action[aria-pressed="true"] {
+  background: var(--mp-butter);
+  color: var(--mp-on-butter);
+}
+
+.mp-poster__quick-action:disabled { cursor: wait; }
 @media (hover: hover) and (pointer: fine) {
   .mp-poster__actions {
     opacity: 0;

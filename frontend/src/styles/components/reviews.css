@@ -59,6 +59,7 @@
   display: inline-flex;
   align-items: center;
   min-width: max-content;
+  scroll-margin-block-start: calc(var(--mp-8) + var(--mp-4));
   padding-inline-start: var(--mp-3);
   border: 1px solid var(--mp-rule);
   border-radius: var(--mp-r-md);

@@ -223,12 +223,12 @@ it('returns a guest to Home and applies the selected watchlist action once after
     expect(screen.getAllByText('Welcome back, Rana G.!')).toHaveLength(1);
     expect(screen.getByText('Added to your watchlist.')).toBeVisible();
 });
-it('opens a guest poster after sign-in, saves a rating, and reuses its canonical ID for the watchlist', async () => {
+it('opens the rating from a guest poster after sign-in and reuses its canonical ID for the watchlist', async () => {
     getMovieDetails.mockResolvedValueOnce({ tmdb_id: 597, title: 'Titanic', local_movie_id: null });
     saveMovieReview.mockResolvedValueOnce({ id: '17', rating: 4, review_text: null });
     render(<Session path="/movies" />);
 
-    fireEvent.click(await screen.findByRole('link', { name: 'View details for Titanic' }));
+    fireEvent.click(await screen.findByRole('link', { name: 'Rate Titanic' }));
     const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
     fireEvent.click(within(gate).getByRole('link', { name: 'Sign in' }));
     await screen.findByRole('heading', { name: 'Welcome back' });
@@ -238,6 +238,7 @@ it('opens a guest poster after sign-in, saves a rating, and reuses its canonical
     fireEvent.click(login.getByRole('button', { name: 'Log in' }));
 
     const stars = within(await screen.findByRole('group', { name: 'Rate Titanic' }));
+    expect(stars.getByRole('radio', { name: '1 out of 5' })).toHaveFocus();
     fireEvent.click(stars.getByRole('radio', { name: '4 out of 5' }));
     const ticket = within(screen.getByRole('region', { name: 'Your ticket' }));
     expect(ticket.getByRole('img', { name: 'Your rating: 4 out of 5' })).toBeVisible();
@@ -272,4 +273,35 @@ it('rolls back a failed quick rating and preserves the existing review text in t
     expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save your review.');
     expect(stars.getByRole('radio', { name: '3 out of 5' })).toBeChecked();
     expect(ticket.getByRole('img', { name: 'Your rating: 3 out of 5' })).toBeVisible();
+});
+
+it('resumes a guest poster watchlist action once on the same Discover tab and depth', async () => {
+    getUpcomingMovies.mockImplementation(async (page) => ({
+        data: page === 1 ? [{ tmdb_id: 123, title: 'Upcoming release' }] : [{ tmdb_id: 597, title: 'Titanic' }],
+        meta: { page, total_pages: 2, total_results: 2 },
+    }));
+    render(<Session path="/movies?tab=upcoming&page=2" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Titanic to watchlist' }));
+    const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
+    expect(gate).toHaveAccessibleDescription('Sign in to add films to your watchlist.');
+    expect(updateMovieStatus).not.toHaveBeenCalled();
+    fireEvent.click(within(gate).getByRole('link', { name: 'Sign in' }));
+    await screen.findByRole('heading', { name: 'Welcome back' });
+    const login = within(screen.getByRole('main'));
+    fireEvent.change(login.getByLabelText(/email/i), { target: { value: 'rana@example.com' } });
+    fireEvent.change(login.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(login.getByRole('button', { name: 'Log in' }));
+
+    const remove = await screen.findByRole('button', { name: 'Remove Titanic from watchlist' });
+    expect(remove).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('tab', { name: 'Upcoming' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('link', { name: 'View details for Upcoming release' })).toBeVisible();
+    await waitFor(() => expect(remove).toBeEnabled());
+    expect(updateMovieStatus).toHaveBeenCalledExactlyOnceWith('42', { in_watchlist: true });
+
+    updateMovieStatus.mockResolvedValueOnce({ in_watchlist: false });
+    fireEvent.click(remove);
+    expect(await screen.findByText('Removed from your watchlist.')).toBeVisible();
+    expect(updateMovieStatus).toHaveBeenLastCalledWith('42', { in_watchlist: false });
+    expect(resolveMovieForReview).toHaveBeenCalledExactlyOnceWith(597);
 });

@@ -8,7 +8,7 @@ import PosterCard from '../components/movie/PosterCard';
 import { loadActivity, loadDetails, loadInvitations, loadNights, loadPopular, loadRecommendations, loadUpcoming,
     loadWatched, loadWatchlist } from '../components/movie/homeData';
 import useHomeRequest from '../components/movie/useHomeRequest';
-import useHomeWatchlist from '../components/movie/useHomeWatchlist';
+import useBrowseWatchlist from '../components/movie/useBrowseWatchlist';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
@@ -23,7 +23,7 @@ function HomeSourceError({ source, label }) {
         onRetry={source.retry} retryLabel={'Retry ' + label} />;
 }
 
-function MovieRow({ source, title, to, movies, size, recommendations }) {
+function MovieRow({ source, title, to, movies, size, recommendations, watchlist }) {
     const items = movies ?? source.data?.data?.slice(0, size);
     if (source.loading) {
         return (
@@ -57,6 +57,7 @@ function MovieRow({ source, title, to, movies, size, recommendations }) {
         <PosterRow title={title} seeAllTo={to}>
             {items.map((movie) => (
                 <PosterCard key={movie.tmdb_id ? 'tmdb-' + movie.tmdb_id : 'local-' + movie.local_movie_id} movie={movie}
+                    watchlist={watchlist.forMovie(movie)}
                     reason={recommendations ? movie.recommendation?.reasons?.[0]?.message : undefined} />
             ))}
         </PosterRow>
@@ -115,13 +116,14 @@ function Home({ userId, completion }) {
     const popularMovies = popular.data?.data ?? [];
     const featured = popularMovies.find((movie) => !watchlist.data?.has(movie.tmdb_id)) ?? popularMovies[0];
     const details = useHomeRequest(loadDetails, userId && !watchlist.loading ? featured?.tmdb_id : null);
-    const watchlistAction = useHomeWatchlist(userId, featured, watchlist.data);
+    const watchlistControls = useBrowseWatchlist(userId, watchlist.data);
+    const watchlistAction = watchlistControls.forMovie(featured);
     const member = Boolean(userId);
     const recommendationsTitle = recommendations.data?.data?.length && recommendations.data.meta?.personalization === 'general'
         ? 'General recommendations' : 'Picked for you';
     const loadingBillboard = popular.loading || (featured && (watchlist.loading || details.loading));
     const profileCompletion = [
-        watchlistAction.completion,
+        watchlistControls.completion,
         ...[recommendations, watchlist, details, invitations, nights, watched]
             .map(({ error }) => error && completionFromError(error)),
         completion,
@@ -131,7 +133,7 @@ function Home({ userId, completion }) {
         <main className="mp-home">
             {loadingBillboard ? <HomeBillboardLoading /> : featured ? (
                 <HomeBillboard key={featured.tmdb_id} movie={featured} details={details.data}
-                    watchlist={watchlistAction} onWatchlist={watchlistAction.toggle} />
+                    watchlist={watchlistAction} onWatchlist={watchlistAction?.toggle} />
             ) : (
                 <div className="mp-shell__wrap mp-home__intro">
                     <h1>Movie Platform</h1>
@@ -144,17 +146,17 @@ function Home({ userId, completion }) {
             <div className="mp-shell__wrap mp-home__layout">
                 <div className="mp-home__rows">
                     {member && <ProfileCompletionNotice completion={profileCompletion} />}
-                    {watchlistAction.error && !watchlistAction.completion && (
-                        <p className="mp-text-danger" role="alert">{watchlistAction.error}</p>
+                    {watchlistControls.error && !watchlistControls.completion && (
+                        <p className="mp-text-danger" role="alert">{watchlistControls.error}</p>
                     )}
                     {watchlist.error && !completionFromError(watchlist.error) && (
                         <HomeSourceError source={watchlist} label="your watchlist" />
                     )}
                     {!popular.error && <MovieRow source={popular} title="Popular this week" to="/movies?tab=popular"
-                        size={5} movies={popularMovies.filter((movie) => movie !== featured).slice(0, 5)} />}
+                        size={5} watchlist={watchlistControls} movies={popularMovies.filter((movie) => movie !== featured).slice(0, 5)} />}
                     {member && <MovieRow source={recommendations} title={recommendationsTitle} to="/recommendations"
-                        size={6} recommendations />}
-                    <MovieRow source={upcoming} title="Upcoming" to="/movies?tab=upcoming" size={6} />
+                        size={6} watchlist={watchlistControls} recommendations />}
+                    <MovieRow source={upcoming} title="Upcoming" to="/movies?tab=upcoming" watchlist={watchlistControls} size={6} />
                 </div>
                 <aside className="mp-home__rail" aria-label="Your tickets and activity">
                     <HomeTickets member={member} invitations={invitations} nights={nights} watched={watched} />

@@ -67,7 +67,7 @@ export default function HomeBillboard({ movie, details, watchlist, onWatchlist }
                         <p className="mp-home-billboard__synopsis">{details?.overview || movie.overview}</p>
                     )}
                     <div className="mp-home-billboard__actions">
-                        {to && <button type="button" className="btn btn-primary" onClick={onWatchlist}
+                        {to && watchlist && <button type="button" className="btn btn-primary" onClick={onWatchlist}
                             aria-pressed={watchlist.active} disabled={watchlist.saving}>
                             {watchlist.active ? <LuCheck aria-hidden="true" /> : <LuPlus aria-hidden="true" />}
                             {watchlist.active ? 'On watchlist' : 'Add to watchlist'}

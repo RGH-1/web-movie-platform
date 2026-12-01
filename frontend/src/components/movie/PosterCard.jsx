@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { LuBookmark, LuBookmarkCheck, LuStar } from 'react-icons/lu';
 import { useBrowseGate } from '../../context/BrowseGateContext';
 import { isPlainLinkClick } from './browseDestination';
 import { movieDetailPath } from './movieDetailPath';
@@ -33,7 +34,7 @@ function PosterArtwork({ src, title, year, priority }) {
     );
 }
 
-export default function PosterCard({ movie, headingAs: Heading = 'h3', size, actions, priority, onOpen, reason }) {
+export default function PosterCard({ movie, headingAs: Heading = 'h3', size, actions, priority, onOpen, reason, watchlist }) {
     const gate = useBrowseGate();
     const title = movie.title?.trim() || 'Untitled movie';
     const year = typeof movie.release_date === 'string' ? /^\d{4}/.exec(movie.release_date)?.[0] : null;
@@ -43,6 +44,25 @@ export default function PosterCard({ movie, headingAs: Heading = 'h3', size, act
         Number.isFinite(score) ? `TMDB ${scoreFormat.format(score)}` : null,
     ].filter(Boolean).join(' · ');
     const destination = movieDetailPath(movie);
+    const ratingDestination = { pathname: destination, hash: '#rate' };
+    const bookmarkLabel = watchlist?.active ? `Remove ${title} from watchlist` : `Add ${title} to watchlist`;
+    const quickActions = actions ?? (watchlist && (
+        <>
+            <button type="button" className="mp-poster__quick-action" aria-label={bookmarkLabel}
+                title={bookmarkLabel} aria-pressed={watchlist.active} disabled={watchlist.saving} onClick={watchlist.toggle}>
+                {watchlist.active ? <LuBookmarkCheck aria-hidden="true" /> : <LuBookmark aria-hidden="true" />}
+            </button>
+            <Link className="mp-poster__quick-action" to={ratingDestination} aria-label={'Rate ' + title} title={'Rate ' + title}
+                onClick={(event) => {
+                    onOpen?.(event);
+                    if (isPlainLinkClick(event) && gate?.requestSignIn(
+                        ratingDestination, 'Sign in to rate ' + title + '.', event.currentTarget,
+                    )) event.preventDefault();
+                }}>
+                <LuStar aria-hidden="true" />
+            </Link>
+        </>
+    ));
     const content = (
         <>
             <PosterArtwork key={movie.poster_url} src={movie.poster_url} title={title} year={year} priority={priority} />
@@ -73,7 +93,7 @@ export default function PosterCard({ movie, headingAs: Heading = 'h3', size, act
             ) : (
                 <div className="mp-poster__inactive">{content}</div>
             )}
-            {destination && actions && <div className="mp-poster__actions">{actions}</div>}
+            {destination && quickActions && <div className="mp-poster__actions">{quickActions}</div>}
             {reason && <p className="mp-poster__reason">{reason}</p>}
         </article>
     );
