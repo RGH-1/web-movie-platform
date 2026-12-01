@@ -86,7 +86,7 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
     expect(saved.is_public).toBe(true);
 
     await user.click(screen.getByRole('link', { name: 'Open movie' }));
-    await user.click(screen.getByRole('button', { name: 'Choose a list' }));
+    await user.click(screen.getByRole('button', { name: 'Add to list' }));
     await screen.findByRole('option', { name: 'Weekend (Public)' });
     await user.selectOptions(screen.getByLabelText('Choose one of your lists'), '7');
     await user.click(screen.getByRole('button', { name: 'Add movie' }));

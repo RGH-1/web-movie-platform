@@ -8,6 +8,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Limit jsdom contention so lazy routes and input events can finish within test timeouts.
+    maxWorkers: 2,
     include: ['tests/ui/**/*.test.jsx'],
     setupFiles: ['tests/ui/setup.js'],
     clearMocks: true,

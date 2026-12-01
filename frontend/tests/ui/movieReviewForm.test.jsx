@@ -8,7 +8,7 @@ import MovieDetailNavigation from '../../src/pages/MovieDetailNavigation.jsx';
 import api from '../../src/services/api.js';
 
 vi.mock("../../src/components/MovieStatusActions.jsx", () => ({
-    default: () => null,
+    default: ({ children }) => children?.({}) ?? null,
 }));
 
 const MOVIE_ID = '9007199254740993';

@@ -1,20 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LuCheck, LuPlay, LuPlus } from 'react-icons/lu';
+import { LuCheck, LuPlus } from 'react-icons/lu';
 import { useBrowseGate } from '../../context/BrowseGateContext';
 import { isPlainLinkClick } from './browseDestination';
 import { movieDetailPath } from './movieDetailPath';
-import TrailerDialog from './TrailerDialog';
+import TrailerAction from './TrailerAction';
 import Skeleton from '../ui/Skeleton';
 
 const scoreFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const yearFormat = new Intl.NumberFormat(undefined, { useGrouping: false });
 const runtimeFormat = new Intl.NumberFormat(undefined, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
-
-function youtubeTrailerKey(trailer) {
-    return trailer?.site === 'YouTube' && typeof trailer.key === 'string' &&
-        /^[A-Za-z0-9_-]{11}$/.test(trailer.key) ? trailer.key : null;
-}
 
 export function HomeBillboardLoading() {
     return (
@@ -45,7 +40,6 @@ function BillboardArtwork({ backdrop, poster }) {
 
 export default function HomeBillboard({ movie, details, watchlist, onWatchlist }) {
     const gate = useBrowseGate();
-    const [openTrailer, setOpenTrailer] = useState(false);
     const to = movieDetailPath(movie);
     const title = details?.title || movie.title;
     const year = /^(\d{4})/.exec(movie.release_date ?? '')?.[1];
@@ -57,7 +51,6 @@ export default function HomeBillboard({ movie, details, watchlist, onWatchlist }
         genres,
         Number.isFinite(movie.vote_average) && 'TMDB ' + scoreFormat.format(movie.vote_average),
     ].filter(Boolean);
-    const trailer = youtubeTrailerKey(details?.trailer);
 
     return (
         <section className="mp-home-billboard" aria-labelledby="featured-title">
@@ -84,14 +77,10 @@ export default function HomeBillboard({ movie, details, watchlist, onWatchlist }
                                 { pathname: to }, 'Sign in to see the full page for ' + title + '.', event.currentTarget,
                             )) event.preventDefault();
                         }}>See details</Link>}
-                        {trailer && <button type="button" className="btn mp-home-billboard__secondary" onClick={(event) => {
-                            event.currentTarget.focus();
-                            setOpenTrailer(true);
-                        }}><LuPlay aria-hidden="true" /> Watch trailer</button>}
+                        <TrailerAction trailer={details?.trailer} title={title} className="btn mp-home-billboard__secondary" />
                     </div>
                 </div>
             </div>
-            {openTrailer && <TrailerDialog title={title} videoKey={trailer} onClose={() => setOpenTrailer(false)} />}
         </section>
     );
 }

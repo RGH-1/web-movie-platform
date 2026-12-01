@@ -14,7 +14,7 @@ vi.mock("../../src/services/movies", () => ({
 }));
 
 vi.mock("../../src/components/MovieStatusActions.jsx", () => ({
-    default: () => null,
+    default: ({ children }) => children?.({}) ?? null,
 }));
 
 afterEach(() => {
