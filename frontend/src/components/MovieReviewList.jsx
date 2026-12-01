@@ -1,253 +1,123 @@
-import Skeleton from './ui/Skeleton';
+import { useEffect, useId, useRef, useState } from 'react';
+import { getMovieReviews } from '../services/reviews';
+import { getReviewSentiment } from '../utils/reviewSentiment';
+import ReviewItem from './movie/ReviewItem';
 import EmptyState from './ui/EmptyState';
-import { useEffect, useId, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getMovieReviews } from '../services/reviews.js';
-import { getReviewSentiment } from '../utils/reviewSentiment.js';
-import MoviePagination from './MoviePagination.jsx';
-import ReviewSentiment from './ReviewSentiment.jsx';
+import ErrorState from './ui/ErrorState';
+import Skeleton from './ui/Skeleton';
+import { retryAfterDeadline } from './ui/retryAfter';
 
-const POLL_INTERVAL_MS = 5000;
-const MAX_BACKGROUND_REFRESHES = 6;
+const pollInterval = 5000;
+const maxRefreshes = 6;
+const numberFormat = new Intl.NumberFormat();
+const averageFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const formatReviewDate = new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-});
-
-function ReviewCard({ review }) {
-    return (
-        <article className="border rounded p-3">
-            <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
-                {review.author ? (
-                    <Link to={`/users/${encodeURIComponent(review.author.id)}`}>
-                        {review.author.name}
-                    </Link>
-                ) : (
-                    <span>Former user</span>
-                )}
-
-                <strong aria-label={`User rating: ${review.rating} out of 5`}>
-                    {review.rating} / 5
-                </strong>
-            </div>
-
-            {review.created_at && (
-                <time
-                    dateTime={review.created_at}
-                    className="small text-body-secondary"
-                >
-                    {formatReviewDate.format(new Date(review.created_at))}
-                </time>
-            )}
-
-            {review.review_text ? (
-                <p
-                    className="mt-2 mb-0 text-break mp-preserve-lines"
-                >
-                    {review.review_text}
-                </p>
-            ) : (
-                <p className="mt-2 mb-0 text-body-secondary">Rating only</p>
-            )}
-
-            <ReviewSentiment review={review} />
-        </article>
-    );
+function toEntries(pages) {
+    return [...new Map(pages.flatMap(({ reviews }) => reviews.map((review) => [review.id, review]))).values()];
 }
 
-export default function MovieReviewList({ movieId, unavailable }) {
+export default function MovieReviewList({ movieId, unavailable, revision = 0, composer, children }) {
     const headingId = useId();
-    const [query, setQuery] = useState({ page: 1 });
+    const [query, setQuery] = useState(null);
     const [result, setResult] = useState(null);
+    const cache = useRef(null);
+    const depth = query?.movieId === movieId && query.revision === revision ? query.depth : 1;
 
     useEffect(() => {
         if (!movieId || unavailable) return;
 
         const controller = new AbortController();
+        const { signal } = controller;
+        const previous = cache.current;
+        const sameSet = previous?.movieId === movieId && previous.revision === revision;
+        let pages = sameSet ? previous.pages : [];
         let timer;
-        let backgroundRefreshes = 0;
+        let refreshes = 0;
 
-        async function load(background = false) {
-            if (controller.signal.aborted) return;
-
-            if (background) {
-                setResult((previous) => (
-                    previous?.movieId === movieId &&
-                        previous.query === query
-                        ? { ...previous, refreshing: true }
-                        : previous
-                ));
-            }
+        async function load(append = false, refresh = false) {
+            if (signal.aborted) return;
+            if (refresh) setResult({ movieId, revision, query, pages, refreshing: true });
 
             try {
-                const data = await getMovieReviews(
-                    movieId,
-                    query.page,
-                    { signal: controller.signal },
-                );
+                const requests = append && pages.length < depth
+                    ? [getMovieReviews(movieId, depth, { signal })]
+                    : Array.from({ length: depth }, (_, index) => getMovieReviews(movieId, index + 1, { signal }));
+                const response = await Promise.all(requests);
+                if (signal.aborted) return;
 
-                if (controller.signal.aborted) return;
+                pages = append && pages.length < depth ? [...pages, ...response] : response;
+                cache.current = { movieId, revision, pages };
+                setResult({ movieId, revision, query, pages });
 
-                setResult({ movieId, query, data });
-
-                const hasPending = data.reviews.some(
-                    (review) => getReviewSentiment(review).state === 'pending',
-                );
-
-                if (
-                    hasPending &&
-                    backgroundRefreshes < MAX_BACKGROUND_REFRESHES
-                ) {
+                if (refreshes < maxRefreshes && toEntries(pages).some((review) => getReviewSentiment(review).state === 'pending')) {
                     timer = window.setTimeout(() => {
-                        if (
-                            controller.signal.aborted ||
-                            document.visibilityState === 'hidden'
-                        ) {
-                            return;
-                        }
-
-                        backgroundRefreshes += 1;
-                        void load(true);
-                    }, POLL_INTERVAL_MS);
+                        if (document.visibilityState === 'hidden' || signal.aborted) return;
+                        refreshes += 1;
+                        void load(false, true);
+                    }, pollInterval);
                 }
             } catch (error) {
-                if (controller.signal.aborted) return;
-
-                setResult((previous) => {
-                    const canKeepPrevious =
-                        error.response?.status !== 404 &&
-                        previous?.movieId === movieId &&
-                        previous.query.page === query.page &&
-                        previous.data;
-
-                    return canKeepPrevious
-                        ? {
-                            movieId,
-                            query,
-                            data: previous.data,
-                            refreshError: true,
-                        }
-                        : { movieId, query, error: true };
-                });
+                if (signal.aborted) return;
+                const retained = error.response?.status === 404 ? [] : pages;
+                cache.current = { movieId, revision, pages: retained };
+                setResult({ movieId, revision, query, pages: retained, error, retryAt: retryAfterDeadline(error) });
             }
         }
 
-        void load();
-
+        queueMicrotask(() => { void load(sameSet && depth > pages.length); });
         return () => {
             controller.abort();
             window.clearTimeout(timer);
         };
-    }, [movieId, unavailable, query]);
+    }, [depth, movieId, query, revision, unavailable]);
 
-    const current =
-        result?.movieId === movieId &&
-            result.query.page === query.page
-            ? result
-            : null;
+    const current = !unavailable && result?.movieId === movieId && result.revision === revision ? result : null;
+    const pages = current?.pages ?? [];
+    const meta = pages.at(-1)?.meta;
+    const reviews = toEntries(pages);
+    const loading = Boolean(movieId && !unavailable && (!current || current.query !== query || current.refreshing));
+    const refresh = () => setQuery({ movieId, revision, depth });
+    const nextPage = () => setQuery({ movieId, revision, depth: pages.length + 1 });
+    const pending = reviews.some((review) => getReviewSentiment(review).state === 'pending');
 
-    const refreshing = Boolean(
-        current?.data &&
-        (current.query !== query || current.refreshing),
-    );
-
-    let content;
-
-    if (unavailable) {
-        content = <p className="mb-0">Reviews are unavailable for this movie.</p>;
-    } else if (!movieId) {
-        content = <p className="mb-0">No platform ratings yet.</p>;
-    } else if (!current) {
-        content = <Skeleton variant="review" label="Loading reviews…" />;
-    } else if (current.error) {
-        content = (
-            <>
-                <p role="alert">Could not load reviews.</p>
-                <button
-                    type="button"
-                    className="btn btn-outline-primary"
-                    onClick={() => setQuery({ page: query.page })}
-                >
-                    Retry reviews
-                </button>
-            </>
-        );
-    } else {
-        const { reviews, meta } = current.data;
-        const { rating_average: average, rating_count: count } = meta;
-        const hasPending = reviews.some(
-            (review) => getReviewSentiment(review).state === 'pending',
-        );
-
-        content = (
-            <>
-                <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                    <p className="mb-0">
-                        <strong>Platform rating:</strong>{' '}
-                        {average === null ? 'No ratings yet' : `${average} / 5`}
-                        {' '}({count} {count === 1 ? 'rating' : 'ratings'})
+    const content = (
+        <section className="mp-movie-reviews" aria-labelledby={headingId}>
+            <header className="mp-reviews-heading">
+                <h2 id={headingId}>Movie reviews</h2>
+                {meta && <span>Newest first</span>}
+            </header>
+            {composer}
+            {unavailable && <p>Reviews are unavailable for this movie.</p>}
+            {!movieId && !unavailable && <p>No platform ratings yet.</p>}
+            {loading && !pages.length && <Skeleton variant="review" label="Loading reviews…" />}
+            {current?.error && !loading && (
+                <ErrorState message={pages.length ? 'Could not refresh reviews. Showing the last loaded reviews.' : 'Could not load reviews.'}
+                    onRetry={refresh} retryAt={current.retryAt} retryLabel="Retry reviews" />
+            )}
+            {meta && <>
+                <div className="mp-reviews-summary">
+                    <p><strong>Platform rating:</strong>{' '}
+                        {meta.rating_average === null ? 'No ratings yet' : averageFormat.format(meta.rating_average) + ' / 5'}
+                        {' '}({numberFormat.format(meta.rating_count)} {meta.rating_count === 1 ? 'rating' : 'ratings'})
                     </p>
-
-                    <button
-                        type="button"
-                        className="btn btn-sm btn-outline-primary"
-                        disabled={refreshing}
-                        onClick={() => setQuery({ page: query.page })}
-                    >
+                    <button type="button" className="btn btn-outline-secondary" disabled={loading || Boolean(current?.error)} onClick={refresh}>
                         Refresh reviews
                     </button>
                 </div>
-
-                <p className="small text-body-secondary">
-                    Text sentiment is automated analysis of the written review,
-                    separate from the user&apos;s star rating.
-                </p>
-
-                {refreshing && <p role="status">Refreshing reviews.</p>}
-
-                {current.refreshError && (
-                    <p role="alert" className="mp-text-danger">
-                        Could not refresh reviews. Showing the last loaded reviews.
-                    </p>
-                )}
-
-                {hasPending && (
-                    <p className="small text-body-secondary">
-                        Pending labels are checked automatically for a limited
-                        time. You can also refresh reviews.
-                    </p>
-                )}
-
+                {pending && <p className="mp-reviews-note">Pending sentiment labels refresh automatically for a limited time.</p>}
+                <p className="mp-reviews-note">Text sentiment is automated analysis of the written review, separate from the user’s star rating.</p>
+                {loading && <p role="status">Refreshing reviews.</p>}
                 {reviews.length ? (
-                    <div className="d-grid gap-3">
-                        {reviews.map((review) => (
-                            <ReviewCard key={review.id} review={review} />
-                        ))}
-                    </div>
-                ) : (
-                    <EmptyState heading={count === 0 ? 'No reviews yet.' : 'No reviews on this page.'} />
+                    <div>{reviews.map((review) => <ReviewItem key={review.id} review={review} />)}</div>
+                ) : <EmptyState heading={meta.rating_count === 0 ? 'No reviews yet.' : 'No reviews on this page.'} />}
+                {pages.length < meta.last_page && (
+                    <button type="button" className="btn btn-outline-secondary" disabled={loading || Boolean(current?.error)} onClick={nextPage}>
+                        Load more reviews
+                    </button>
                 )}
-
-                {meta.last_page > 1 && (
-                    <MoviePagination
-                        label="Reviews pagination"
-                        page={meta.current_page}
-                        totalPages={meta.last_page}
-                        loading={refreshing}
-                        onPageChange={(page) => setQuery({ page })}
-                    />
-                )}
-            </>
-        );
-    }
-
-    return (
-        <section className="card mt-4" aria-labelledby={headingId}>
-            <div className="card-body p-3 p-md-4">
-                <h2 id={headingId} className="h4 mb-3">Movie reviews</h2>
-                {content}
-            </div>
+            </>}
         </section>
     );
+
+    return children ? children({ content, meta }) : content;
 }

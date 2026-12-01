@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -82,7 +82,8 @@ function openSection({
 }
 
 function selectRating(value) {
-    fireEvent.click(screen.getByRole("radio", { name: `${value} out of 5` }));
+    const form = within(screen.getByRole("form", { name: "Movie review" }));
+    fireEvent.click(form.getByRole("radio", { name: `${value} out of 5` }));
 }
 
 function changeText(value) {
@@ -127,6 +128,7 @@ it("uses the canonical ID from Movie Details and creates a rating without text",
         </MemoryRouter>,
     );
 
+    fireEvent.click(await screen.findByRole("button", { name: "Write a review" }));
     await screen.findByRole("form", { name: "Movie review" });
     selectRating("4");
     fireEvent.click(screen.getByRole("button", { name: "Submit review" }));
@@ -149,7 +151,7 @@ it("uses the canonical ID from Movie Details and creates a rating without text",
     const editButton = screen.getByRole("button", { name: "Edit review" });
     expect(editButton).toBeEnabled();
     fireEvent.click(editButton);
-    expect(screen.getByRole("radio", { name: "4 out of 5" })).toBeChecked();
+    expect(within(screen.getByRole("form", { name: "Movie review" })).getByRole("radio", { name: "4 out of 5" })).toBeChecked();
     expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
 });
 
@@ -162,7 +164,7 @@ it("prefills an existing review and patches its trimmed text", async () => {
     });
 
     expect(screen.getByRole("radio", { name: "5 out of 5" })).toBeChecked();
-    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(5);
+    expect(document.querySelectorAll(".mp-star-rating label[data-filled=true]")).toHaveLength(5);
     expect(screen.getByLabelText("Review (optional)")).toHaveValue("Original");
 
     changeText("  Updated review.  ");
@@ -285,14 +287,14 @@ it("fills the stars up to the selected rating", () => {
     openSection();
 
     selectRating("4");
-    expect(screen.getByRole("radio", { name: "4 out of 5" })).toBeChecked();
-    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(4);
-    expect(document.querySelectorAll(".review-rating-star:not(.is-filled)")).toHaveLength(1);
+    expect(within(screen.getByRole("form", { name: "Movie review" })).getByRole("radio", { name: "4 out of 5" })).toBeChecked();
+    expect(document.querySelectorAll(".mp-star-rating label[data-filled=true]")).toHaveLength(4);
+    expect(document.querySelectorAll(".mp-star-rating label[data-filled=false]")).toHaveLength(1);
 
     selectRating('2');
     expect(screen.getByRole('radio', { name: '2 out of 5' })).toBeChecked();
-    expect(document.querySelectorAll(".review-rating-star.is-filled")).toHaveLength(2);
-    expect(document.querySelectorAll(".review-rating-star:not(.is-filled)")).toHaveLength(3);
+    expect(document.querySelectorAll(".mp-star-rating label[data-filled=true]")).toHaveLength(2);
+    expect(document.querySelectorAll(".mp-star-rating label[data-filled=false]")).toHaveLength(3);
 });
 
 it('resolves only on valid submit and blocks repeated submits during import', async () => {

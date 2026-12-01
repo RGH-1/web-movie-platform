@@ -252,7 +252,7 @@
   .mp-title-hero h1 { grid-column: 2; align-self: end; margin: var(--mp-title-overlap) 0 0; font-size: clamp(2rem, 8vw, 3.25rem); }
   .mp-title-hero__facts,
   .mp-title-hero__score { grid-column: 2; margin-bottom: 0; }
-  .mp-title-hero__copy > :not(h1, .mp-title-hero__facts, .mp-title-hero__score) { grid-column: 1 / -1; }
+  .mp-title-hero__copy > :not(h1, .mp-title-hero__facts, .mp-title-hero__ratings) { grid-column: 1 / -1; }
   .mp-title-actions {
     flex-wrap: nowrap;
     overflow-x: auto;

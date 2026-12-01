@@ -3,10 +3,12 @@ import { ReleaseCalendarAction } from '../components/CalendarActions';
 import TrailerAction from '../components/movie/TrailerAction';
 import InlineNotice from '../components/ui/InlineNotice';
 import PosterRow from '../components/ui/PosterRow';
+import { RatingStars } from '../components/ui/StarRating';
 
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 const scores = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const durations = new Intl.NumberFormat(undefined, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+const counts = new Intl.NumberFormat();
 const years = new Intl.NumberFormat(undefined, { useGrouping: false });
 
 function TitleImage({ src, alt, placeholder, variant }) {
@@ -21,7 +23,7 @@ function TitleImage({ src, alt, placeholder, variant }) {
     );
 }
 
-function TitleHero({ movie, title, year, runtime, genres, unavailable, actions, notice }) {
+function TitleHero({ movie, title, year, runtime, genres, unavailable, actions, notice, reviewMeta }) {
     return (
         <>
             <TitleImage key={movie.backdrop_url} src={movie.backdrop_url} alt={title + ' backdrop'}
@@ -37,10 +39,19 @@ function TitleHero({ movie, title, year, runtime, genres, unavailable, actions, 
                         {runtime && <li>{runtime}</li>}
                         {!!genres.length && <li>{genres.map(({ name }) => name).join(', ')}</li>}
                     </ul>
-                    {Number.isFinite(movie.vote_average) && <p className="mp-title-hero__score">
-                        <span>TMDB</span> <strong>{scores.format(movie.vote_average)}</strong>
-                        <span className="visually-hidden">out of 10</span>
-                    </p>}
+                    <div className="mp-title-hero__ratings">
+                        {Number.isFinite(movie.vote_average) && <p className="mp-title-hero__score">
+                            <span>TMDB</span> <strong>{scores.format(movie.vote_average)}</strong>
+                            <span className="visually-hidden">out of 10</span>
+                        </p>}
+                        {Number.isFinite(reviewMeta?.rating_average) && (
+                            <p className="mp-title-hero__score">
+                                <RatingStars value={reviewMeta.rating_average} label="Platform average" />
+                                <strong>{scores.format(reviewMeta.rating_average)}</strong>
+                                <span>platform ({counts.format(reviewMeta.rating_count)})</span>
+                            </p>
+                        )}
+                    </div>
                     <div className="mp-title-actions" role="group" aria-label="Your actions">
                         {actions}
                         <TrailerAction key={movie.trailer?.key} title={title} trailer={movie.trailer}
@@ -105,7 +116,7 @@ function Details({ movie, runtime, genres }) {
     );
 }
 
-export default function MovieDetailsPage({ movie, actions, notice, ticket, children }) {
+export default function MovieDetailsPage({ movie, actions, notice, ticket, reviewMeta, children }) {
     const title = movie.title?.trim() || 'Untitled movie';
     const year = /^\d{4}/.exec(movie.release_date ?? '')?.[0];
     const runtime = movie.runtime_minutes > 0 ? durations.format(movie.runtime_minutes).replace(/ (?=\S+$)/, '\u00a0') : null;
@@ -121,7 +132,7 @@ export default function MovieDetailsPage({ movie, actions, notice, ticket, child
     return (
         <main className="mp-title">
             <TitleHero movie={movie} title={title} year={year} runtime={runtime} genres={genres}
-                unavailable={unavailable} actions={actions} notice={notice} />
+                unavailable={unavailable} actions={actions} notice={notice} reviewMeta={reviewMeta} />
             <div className="mp-shell__wrap mp-title__layout">
                 <div className="mp-title__body">
                     <section aria-labelledby="title-synopsis-heading">

@@ -10,7 +10,7 @@ import { retryAfterDeadline } from './ui/retryAfter';
 
 export default function MovieStatusActions({ movie, children }) {
     const auth = useAuth();
-    const identity = movie?.local_movie_id ?? movie?.tmdb_id ?? 'no-id';
+    const identity = movie?.tmdb_id ?? movie?.local_movie_id ?? 'no-id';
 
     return (
         <MovieStatusContent key={`${auth.user?.id ?? 'guest'}:${identity}`}

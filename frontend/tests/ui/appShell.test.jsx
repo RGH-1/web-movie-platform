@@ -8,8 +8,8 @@ import WelcomeToast from '../../src/components/ui/WelcomeToast';
 import { AuthContext } from '../../src/context/AuthContext';
 import { getMyMovieNightInvitations } from '../../src/services/movieNights';
 import { getMovieDetails, getPopularMovies, getUpcomingMovies, searchMovies } from '../../src/services/movies';
-import { getMyMovies, updateMovieStatus } from '../../src/services/movieStatus';
-import { prepareReviewWrite, resolveMovieForReview } from '../../src/services/reviews';
+import { getMovieStatus, getMyMovies, updateMovieStatus } from '../../src/services/movieStatus';
+import { getMovieReviews, prepareReviewWrite, resolveMovieForReview, saveMovieReview } from '../../src/services/reviews';
 
 vi.mock('../../src/services/movies', async (importOriginal) => ({
     ...await importOriginal(),
@@ -19,10 +19,11 @@ vi.mock('../../src/services/movies', async (importOriginal) => ({
     getMovieDetails: vi.fn(),
 }));
 vi.mock('../../src/services/movieStatus', async (importOriginal) => ({
-    ...await importOriginal(), getMyMovies: vi.fn(), updateMovieStatus: vi.fn(),
+    ...await importOriginal(), getMovieStatus: vi.fn(), getMyMovies: vi.fn(), updateMovieStatus: vi.fn(),
 }));
 vi.mock('../../src/services/reviews', async (importOriginal) => ({
-    ...await importOriginal(), prepareReviewWrite: vi.fn(), resolveMovieForReview: vi.fn(),
+    ...await importOriginal(), getMovieReviews: vi.fn(), prepareReviewWrite: vi.fn(),
+    resolveMovieForReview: vi.fn(), saveMovieReview: vi.fn(),
 }));
 vi.mock('../../src/services/movieNights', async (importOriginal) => ({
     ...await importOriginal(),
@@ -70,6 +71,11 @@ beforeEach(() => {
     getUpcomingMovies.mockResolvedValue({ data: [] });
     getMovieDetails.mockResolvedValue({ tmdb_id: 597, title: 'Titanic' });
     getMyMovies.mockResolvedValue({ data: [] });
+    getMovieStatus.mockResolvedValue({ movie_id: '42', in_watchlist: false, is_watched: false });
+    getMovieReviews.mockResolvedValue({
+        reviews: [],
+        meta: { current_page: 1, last_page: 1, rating_count: 0, rating_average: null },
+    });
     prepareReviewWrite.mockResolvedValue(undefined);
     resolveMovieForReview.mockResolvedValue('42');
     updateMovieStatus.mockResolvedValue({ in_watchlist: true });
@@ -216,4 +222,54 @@ it('returns a guest to Home and applies the selected watchlist action once after
     expect(await screen.findByRole('button', { name: 'On watchlist' })).toBeVisible();
     expect(screen.getAllByText('Welcome back, Rana G.!')).toHaveLength(1);
     expect(screen.getByText('Added to your watchlist.')).toBeVisible();
+});
+it('opens a guest poster after sign-in, saves a rating, and reuses its canonical ID for the watchlist', async () => {
+    getMovieDetails.mockResolvedValueOnce({ tmdb_id: 597, title: 'Titanic', local_movie_id: null });
+    saveMovieReview.mockResolvedValueOnce({ id: '17', rating: 4, review_text: null });
+    render(<Session path="/movies" />);
+
+    fireEvent.click(await screen.findByRole('link', { name: 'View details for Titanic' }));
+    const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
+    fireEvent.click(within(gate).getByRole('link', { name: 'Sign in' }));
+    await screen.findByRole('heading', { name: 'Welcome back' });
+    const login = within(screen.getByRole('main'));
+    fireEvent.change(login.getByLabelText(/email/i), { target: { value: 'rana@example.com' } });
+    fireEvent.change(login.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(login.getByRole('button', { name: 'Log in' }));
+
+    const stars = within(await screen.findByRole('group', { name: 'Rate Titanic' }));
+    fireEvent.click(stars.getByRole('radio', { name: '4 out of 5' }));
+    const ticket = within(screen.getByRole('region', { name: 'Your ticket' }));
+    expect(ticket.getByRole('img', { name: 'Your rating: 4 out of 5' })).toBeVisible();
+    expect(await screen.findByText('Rating saved.')).toBeVisible();
+    expect(saveMovieReview).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+        movieId: '42', reviewId: null, rating: 4, reviewText: null,
+    }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add to watchlist' }));
+    expect(await screen.findByText('Added to your watchlist.')).toBeVisible();
+    expect(updateMovieStatus).toHaveBeenCalledExactlyOnceWith('42', { in_watchlist: true });
+    expect(resolveMovieForReview).toHaveBeenCalledExactlyOnceWith(597, expect.any(AbortSignal));
+});
+
+it('rolls back a failed quick rating and preserves the existing review text in the write', async () => {
+    getMovieDetails.mockResolvedValueOnce({
+        tmdb_id: 597, title: 'Titanic', local_movie_id: '42',
+        viewer_review: { id: '17', rating: 3, review_text: 'My written review.' },
+    });
+    let fail;
+    saveMovieReview.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+    render(<Session signedIn path="/movies/597" />);
+
+    const stars = within(await screen.findByRole('group', { name: 'Rate Titanic' }));
+    fireEvent.click(stars.getByRole('radio', { name: '5 out of 5' }));
+    const ticket = within(screen.getByRole('region', { name: 'Your ticket' }));
+    expect(ticket.getByRole('img', { name: 'Your rating: 5 out of 5' })).toBeVisible();
+    await waitFor(() => expect(saveMovieReview).toHaveBeenCalledWith(expect.objectContaining({
+        reviewId: '17', rating: 5, reviewText: 'My written review.',
+    })));
+    fail(new Error('Unavailable'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save your review.');
+    expect(stars.getByRole('radio', { name: '3 out of 5' })).toBeChecked();
+    expect(ticket.getByRole('img', { name: 'Your rating: 3 out of 5' })).toBeVisible();
 });

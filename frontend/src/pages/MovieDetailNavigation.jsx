@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { LuStar } from 'react-icons/lu';
 import { getMovieDetails, getLocalMovieDetails } from '../services/movies';
 import { completionFromError } from '../utils/profileCompletion';
 import AddToList from '../components/AddToList';
@@ -32,29 +31,37 @@ function FilmNotFound() {
     );
 }
 
-function TitleContent({ movie, onReload }) {
+function TitleSurface({ movie, reviews }) {
     const [lastList, setLastList] = useState(null);
-    const hasReviews = Object.hasOwn(movie, 'local_movie_id');
-    const unavailable = movie.catalog_deactivated || movie.is_active === false;
+    const statusMovie = reviews?.movieId && !movie.local_movie_id
+        ? { ...movie, local_movie_id: reviews.movieId } : movie;
 
     return (
-        <MovieStatusActions movie={movie}>
+        <MovieStatusActions movie={statusMovie}>
             {({ controls, notice, status, tear }) => (
-                <MovieDetailsPage movie={movie} notice={notice}
-                    ticket={<TitleTicket movie={movie} status={status} tear={tear} added={lastList} />}
+                <MovieDetailsPage movie={movie} notice={<>{notice}{reviews?.ratingNotice}</>} reviewMeta={reviews?.meta}
+                    ticket={<TitleTicket movie={statusMovie} status={status} tear={tear} added={lastList} rating={reviews?.rating} />}
                     actions={
                         <>
                             {controls}
-                            {hasReviews && (unavailable ? (
-                                <button className="btn btn-outline-secondary" type="button" disabled><LuStar aria-hidden="true" /> Rate</button>
-                            ) : <a href="#title-reviews" className="btn btn-outline-secondary"><LuStar aria-hidden="true" /> Rate</a>)}
-                            <AddToList movie={movie} onAdded={setLastList} />
+                            {reviews?.action}
+                            <AddToList movie={statusMovie} onAdded={setLastList} />
                         </>
                     }>
-                    {hasReviews && <MovieReviewsPanel movie={movie} onReload={onReload} />}
+                    {reviews?.content}
                 </MovieDetailsPage>
             )}
         </MovieStatusActions>
+    );
+}
+
+function TitleContent({ movie, onReload }) {
+    if (!Object.hasOwn(movie, 'local_movie_id')) return <TitleSurface movie={movie} />;
+
+    return (
+        <MovieReviewsPanel movie={movie} onReload={onReload}>
+            {(reviews) => <TitleSurface movie={movie} reviews={reviews} />}
+        </MovieReviewsPanel>
     );
 }
 
