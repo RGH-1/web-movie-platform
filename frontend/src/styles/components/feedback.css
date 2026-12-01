@@ -71,10 +71,6 @@
   gap: var(--mp-4);
 }
 
-.mp-skeleton--poster {
-  gap: var(--mp-5);
-}
-
 .mp-skeleton__item {
   display: grid;
   gap: var(--mp-2);
@@ -128,13 +124,7 @@
   max-width: 220px;
 }
 
-@media (min-width: 576px) {
-  .mp-skeleton--poster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (min-width: 768px) {
-  .mp-skeleton--poster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
   .mp-skeleton--title-hero .mp-skeleton__item {
     grid-template-columns: minmax(112px, 220px) minmax(0, 1fr);
     grid-template-rows: repeat(3, auto) 1fr;
@@ -144,8 +134,4 @@
   .mp-skeleton--title-hero .mp-skeleton__shape--poster {
     grid-row: 1 / -1;
   }
-}
-
-@media (min-width: 992px) {
-  .mp-skeleton--poster { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

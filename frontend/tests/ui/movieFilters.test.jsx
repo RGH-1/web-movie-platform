@@ -9,7 +9,7 @@ vi.mock('../../src/services/movies', () => ({ discoverMovies: vi.fn(), getMovieG
 const defaults = { genre_id: '', year: '', min_rating: '', sort_by: 'popularity_desc' };
 const results = { data: [{ tmdb_id: 597, title: 'Titanic', release_date: '1997-12-19' }], meta: { page: 1, total_pages: 3, total_results: 45 } };
 const show = () => render(<MemoryRouter><MovieFilters /></MemoryRouter>);
-async function ready() { await screen.findByText('Titanic'); }
+async function ready() { await screen.findByRole('heading', { name: 'Titanic' }); }
 
 beforeEach(() => {
     vi.resetAllMocks();

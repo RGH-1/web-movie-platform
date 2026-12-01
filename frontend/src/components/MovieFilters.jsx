@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import InlineNotice from './ui/InlineNotice';
-import MovieCard from './MovieCard';
+import PosterCard from './movie/PosterCard';
+import PosterGrid from './ui/PosterGrid';
 import MoviePagination from './MoviePagination';
 import { discoverMovies, getMovieGenres } from '../services/movies';
 
@@ -144,7 +145,11 @@ export default function MovieFilters() {
                 <p className="text-body-secondary">{result.meta.total_results} movie(s) found</p>
                 {result.data.length === 0
                     ? <InlineNotice tone="info" role="status">No movies found on this page. Try other filters or a previous page.</InlineNotice>
-                    : <div className="row g-4">{result.data.map(movie => <div key={movie.tmdb_id} className="col-12 col-sm-6 col-md-4 col-lg-3"><MovieCard movie={movie} /></div>)}</div>}
+                    : (
+                        <PosterGrid label="Filtered movies">
+                            {result.data.map((movie) => <PosterCard key={movie.tmdb_id} movie={movie} />)}
+                        </PosterGrid>
+                    )}
                 {result.meta.total_pages > 1 && <MoviePagination
                     page={result.meta.page} totalPages={result.meta.total_pages}
                     onPageChange={(page) => applySelection(current => ({ ...current, page }))}

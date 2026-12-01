@@ -40,6 +40,36 @@ it('loads and paginates both categories using provider detail links', async () =
     expect(getUpcomingMovies).toHaveBeenLastCalledWith(2);
 });
 
+it('links the entire poster card and keeps its title and year when artwork fails', async () => {
+    const result = feed();
+    Object.assign(result.data[0], {
+        poster_url: 'https://example.com/titanic.jpg',
+        release_date: '1997-11-18',
+        vote_average: 7.9,
+        overview: 'Do not show synopsis copy on a poster card.',
+    });
+    getPopularMovies.mockResolvedValue(result);
+
+    open();
+    choose('Popular');
+
+    const grid = await screen.findByRole('list', { name: 'Popular movies' });
+    const link = within(grid).getByRole('link', { name: 'View details for Popular film' });
+    expect(link).toHaveAttribute('href', '/movies/597');
+    expect(within(link).getByRole('heading', { name: 'Popular film' })).toBeInTheDocument();
+    const poster = within(link).getByRole('img', { name: 'Popular film poster' });
+    expect(poster).toHaveAttribute('loading', 'lazy');
+    expect(link).toHaveTextContent('1997 · TMDB 7.9');
+    expect(link).not.toHaveTextContent(result.data[0].overview);
+
+    fireEvent.error(poster);
+    expect(poster).not.toBeInTheDocument();
+    const standIn = link.querySelector('.mp-poster__stand-in');
+    expect(standIn).toHaveTextContent('Popular film');
+    expect(standIn).toHaveTextContent('1997');
+    expect(within(link).getByRole('heading', { name: 'Popular film' })).toBeInTheDocument();
+});
+
 it('ignores an old category response and shows loading and empty states', async () => {
     let finish;
     getPopularMovies.mockReturnValue(new Promise((resolve) => { finish = resolve; }));

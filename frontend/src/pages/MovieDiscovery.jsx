@@ -2,7 +2,8 @@ import Skeleton from '../components/ui/Skeleton';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useLocation } from 'react-router-dom';
-import MovieCard from '../components/MovieCard';
+import PosterCard from '../components/movie/PosterCard';
+import PosterGrid from '../components/ui/PosterGrid';
 import MovieFeed from '../components/MovieFeed';
 import MoviePagination from '../components/MoviePagination';
 import MovieFilters from '../components/MovieFilters';
@@ -342,16 +343,9 @@ function MovieDiscovery() {
                                 : 'No movies on this page. Try a previous page.'}
                         </InlineNotice>
                     ) : (
-                        <div className="row g-4">
-                            {movies.map((movie) => (
-                                <div
-                                    key={movie.tmdb_id}
-                                    className="col-12 col-sm-6 col-md-4 col-lg-3"
-                                >
-                                    <MovieCard movie={movie} />
-                                </div>
-                            ))}
-                        </div>
+                        <PosterGrid label="Title search results">
+                            {movies.map((movie) => <PosterCard key={movie.tmdb_id} movie={movie} />)}
+                        </PosterGrid>
                     )}
 
                     {totalPages > 1 && (

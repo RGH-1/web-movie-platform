@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getPopularMovies, getUpcomingMovies } from '../services/movies';
-import MovieCard from './MovieCard';
+import PosterCard from './movie/PosterCard';
+import PosterGrid from './ui/PosterGrid';
 import MoviePagination from './MoviePagination';
 import EmptyState from './ui/EmptyState';
 import ErrorState from './ui/ErrorState';
@@ -57,13 +58,9 @@ function MovieFeed({ category }) {
                             description="Check another category or try a different page."
                         />
                     ) : (
-                        <div className="row g-4">
-                            {result.data.map((movie) => (
-                                <div key={movie.tmdb_id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                    <MovieCard movie={movie} />
-                                </div>
-                            ))}
-                        </div>
+                        <PosterGrid label={title + ' movies'}>
+                            {result.data.map((movie) => <PosterCard key={movie.tmdb_id} movie={movie} />)}
+                        </PosterGrid>
                     )}
                 </>
             )}

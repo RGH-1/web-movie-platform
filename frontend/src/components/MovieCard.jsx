@@ -1,19 +1,13 @@
 
 import { Link } from 'react-router-dom';
+import { movieDetailPath } from './movie/movieDetailPath';
 
 function MovieCard({ movie, children }) {
     const releaseYear = movie.release_date
         ? movie.release_date.slice(0, 4)
         : 'Unknown year';
 
-    const movieId = Number(movie.tmdb_id);
-    const hasValidId = Number.isSafeInteger(movieId) && movieId > 0;
-
-    const localId = movie.local_movie_id;
-    const hasLocalId = typeof localId === 'string' && /^[1-9][0-9]{0,18}$/.test(localId) &&
-        (localId.length < 19 || localId <= '9223372036854775807');
-    const detailUrl = movie.is_active === false ? null
-        : hasValidId ? `/movies/${movieId}` : hasLocalId ? `/movies/local/${localId}` : null;
+    const detailUrl = movieDetailPath(movie);
 
     return (
         <article className="card h-100 ">
