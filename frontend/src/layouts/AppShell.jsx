@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     LuCalendarDays,
@@ -39,7 +39,7 @@ function InvitationBadge({ count }) {
     );
 }
 
-function usePendingInvitations(userId, pathname) {
+function usePendingInvitations(userId, pathname, refresh) {
     const [result, setResult] = useState(null);
 
     useEffect(() => {
@@ -64,7 +64,7 @@ function usePendingInvitations(userId, pathname) {
 
         loadCount();
         return () => controller.abort();
-    }, [userId, pathname]);
+    }, [userId, pathname, refresh]);
 
     return result?.userId === userId ? result?.count ?? 0 : 0;
 }
@@ -183,6 +183,7 @@ function AccountMenu({ user, signOut }) {
         ['/profile', 'My profile'],
         ['/recommendations', 'Recommendations'],
         ['/cinemas/nearby', 'Nearby cinemas'],
+        ['/lists/public', 'Public movie lists'],
         ['/account/password', 'Password & security'],
     ];
     if (user?.can_access_admin === true) links.push(['/admin/dashboard', 'Admin']);
@@ -244,7 +245,9 @@ function ShellFooter() {
 export default function AppShell() {
     const { user, isAuthenticated, loading, signOut } = useAuth();
     const location = useLocation();
-    const count = usePendingInvitations(isAuthenticated ? user?.id : null, location.pathname);
+    const [inviteRevision, setInviteRevision] = useState(0);
+    const refreshInvitations = useCallback(() => setInviteRevision((value) => value + 1), []);
+    const count = usePendingInvitations(isAuthenticated ? user?.id : null, location.pathname, inviteRevision);
     const desktopLinks = isAuthenticated ? primaryLinks : primaryLinks.slice(0, 2);
     const tabs = isAuthenticated
         ? [...mobileLinks, { to: '/profile', label: 'You', icon: LuUser }]
@@ -286,7 +289,7 @@ export default function AppShell() {
                         <Skeleton />
                     </main>
                 }>
-                    <Outlet />
+                    <Outlet context={refreshInvitations} />
                 </Suspense>
             </div>
             <ShellFooter />

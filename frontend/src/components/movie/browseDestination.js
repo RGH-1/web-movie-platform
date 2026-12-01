@@ -2,7 +2,11 @@ const pendingKey = 'pendingBrowseDestination';
 const maxAge = 10 * 60 * 1000;
 
 export function getBrowseDestination(value) {
-    const { pathname, search = '', hash = '' } = value ?? {};
+    const { pathname, search = '', hash = '', watchlistTmdbId } = value ?? {};
+    if (pathname === '/' && !search && !hash && Number.isInteger(watchlistTmdbId) &&
+        watchlistTmdbId > 0 && watchlistTmdbId <= 2147483647) {
+        return { pathname, watchlistTmdbId };
+    }
     if (typeof pathname !== 'string' || !/^\/movies(?:\/(?:local\/)?[1-9][0-9]{0,18})?$/.test(pathname)) return null;
     if (typeof search !== 'string' || (search && !search.startsWith('?'))) return null;
     if (typeof hash !== 'string' || (hash && !hash.startsWith('#'))) return null;

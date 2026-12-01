@@ -1,5 +1,5 @@
 import { StrictMode, useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../../src/App';
@@ -7,20 +7,31 @@ import ToastProvider from '../../src/components/ui/ToastProvider';
 import WelcomeToast from '../../src/components/ui/WelcomeToast';
 import { AuthContext } from '../../src/context/AuthContext';
 import { getMyMovieNightInvitations } from '../../src/services/movieNights';
-import { getPopularMovies, searchMovies } from '../../src/services/movies';
+import { getMovieDetails, getPopularMovies, getUpcomingMovies, searchMovies } from '../../src/services/movies';
+import { getMyMovies, updateMovieStatus } from '../../src/services/movieStatus';
+import { prepareReviewWrite, resolveMovieForReview } from '../../src/services/reviews';
 
 vi.mock('../../src/services/movies', async (importOriginal) => ({
     ...await importOriginal(),
     searchMovies: vi.fn(),
     getPopularMovies: vi.fn(),
+    getUpcomingMovies: vi.fn(),
+    getMovieDetails: vi.fn(),
+}));
+vi.mock('../../src/services/movieStatus', async (importOriginal) => ({
+    ...await importOriginal(), getMyMovies: vi.fn(), updateMovieStatus: vi.fn(),
+}));
+vi.mock('../../src/services/reviews', async (importOriginal) => ({
+    ...await importOriginal(), prepareReviewWrite: vi.fn(), resolveMovieForReview: vi.fn(),
 }));
 vi.mock('../../src/services/movieNights', async (importOriginal) => ({
     ...await importOriginal(),
     getMyMovieNightInvitations: vi.fn(),
 }));
 
-vi.mock('../../src/components/ApiHealthCheck', () => ({ default: () => null }));
-vi.mock('../../src/components/TmdbIntegrationTest', () => ({ default: () => null }));
+
+vi.mock('../../src/components/ApiHealthCheck', () => ({ default: () => <p>Backend diagnostic fixture</p> }));
+vi.mock('../../src/components/TmdbIntegrationTest', () => ({ default: () => <p>TMDB diagnostic fixture</p> }));
 
 const demoUser = { id: '42', name: 'Rana G.', can_access_admin: true };
 
@@ -56,6 +67,12 @@ beforeEach(() => {
         data: [{ tmdb_id: 597, title: 'Titanic' }],
         meta: { page: 1, total_pages: 1, total_results: 1 },
     });
+    getUpcomingMovies.mockResolvedValue({ data: [] });
+    getMovieDetails.mockResolvedValue({ tmdb_id: 597, title: 'Titanic' });
+    getMyMovies.mockResolvedValue({ data: [] });
+    prepareReviewWrite.mockResolvedValue(undefined);
+    resolveMovieForReview.mockResolvedValue('42');
+    updateMovieStatus.mockResolvedValue({ in_watchlist: true });
     searchMovies.mockResolvedValue({
         data: [],
         meta: { page: 1, total_pages: 1, total_results: 0 },
@@ -113,6 +130,7 @@ it('counts pending invitations and closes the account menu with Escape', async (
 
     const trigger = screen.getByRole('button', { name: 'Account menu' });
     fireEvent.click(trigger);
+    expect(screen.getByRole('link', { name: 'Public movie lists' })).toHaveAttribute('href', '/lists/public');
     const admin = screen.getByRole('link', { name: 'Admin' });
     expect(admin).toHaveAttribute('href', '/admin/dashboard');
     admin.focus();
@@ -167,6 +185,35 @@ it('restores a pending social search exactly once after the existing callback la
     callback.unmount();
 
     render(<Session signedIn path="/" />);
-    expect(await screen.findByRole('heading', { name: 'Movie Platform' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Titanic', level: 1 })).toBeVisible();
     expect(searchMovies).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the backend and TMDB checks on the development diagnostics route', async () => {
+    const home = render(<Session path="/" />);
+    await screen.findByRole('heading', { name: 'Titanic', level: 1 });
+    expect(screen.queryByText('Backend diagnostic fixture')).not.toBeInTheDocument();
+    expect(screen.queryByText('TMDB diagnostic fixture')).not.toBeInTheDocument();
+    home.unmount();
+
+    render(<Session path="/dev/diagnostics" />);
+    expect(await screen.findByRole('heading', { name: 'Development diagnostics' })).toBeVisible();
+    expect(screen.getByText('Backend diagnostic fixture')).toBeVisible();
+    expect(screen.getByText('TMDB diagnostic fixture')).toBeVisible();
+});
+it('returns a guest to Home and applies the selected watchlist action once after login', async () => {
+    render(<Session path="/" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add to watchlist' }));
+    const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
+    fireEvent.click(within(gate).getByRole('link', { name: 'Sign in' }));
+    await screen.findByRole('heading', { name: 'Welcome back' });
+    const login = within(screen.getByRole('main'));
+    fireEvent.change(login.getByLabelText(/email/i), { target: { value: 'rana@example.com' } });
+    fireEvent.change(login.getByLabelText('Password'), { target: { value: 'correct-password' } });
+    fireEvent.click(login.getByRole('button', { name: 'Log in' }));
+
+    await waitFor(() => expect(updateMovieStatus).toHaveBeenCalledExactlyOnceWith('42', { in_watchlist: true }));
+    expect(await screen.findByRole('button', { name: 'On watchlist' })).toBeVisible();
+    expect(screen.getAllByText('Welcome back, Rana G.!')).toHaveLength(1);
+    expect(screen.getByText('Added to your watchlist.')).toBeVisible();
 });

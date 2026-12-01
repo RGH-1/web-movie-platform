@@ -103,6 +103,7 @@ function Register() {
             navigate(from ?? "/", {
                 replace: true,
                 state: {
+                    browseWatchlist: from?.watchlistTmdbId,
                     registrationSuccess: `Welcome, ${user.name}! Your account has been created.`,
                 },
             });

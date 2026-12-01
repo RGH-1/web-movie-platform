@@ -29,7 +29,12 @@ export default function BrowseGateProvider({ children }) {
         // The existing provider callback returns successful browse sign-ins to Home.
         if (loading || pathname !== '/') return;
         const destination = takeBrowseDestination();
-        if (isAuthenticated && destination) navigate(destination, { replace: true });
+        if (isAuthenticated && destination) {
+            navigate(destination, {
+                replace: true,
+                state: destination.watchlistTmdbId ? { browseWatchlist: destination.watchlistTmdbId } : undefined,
+            });
+        }
     }, [isAuthenticated, loading, navigate, pathname, search]);
 
     const value = useMemo(() => ({

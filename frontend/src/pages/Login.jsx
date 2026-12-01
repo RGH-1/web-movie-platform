@@ -150,6 +150,7 @@ function Login() {
             navigate(destination, {
                 replace: true,
                 state: {
+                    browseWatchlist: getBrowseDestination(from)?.watchlistTmdbId,
                     loginSuccess: `Welcome back, ${user.name}!`,
                 },
             });
