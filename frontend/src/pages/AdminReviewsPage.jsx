@@ -1,3 +1,5 @@
+import ReviewSentiment from '../components/ReviewSentiment';
+import { RatingStars } from '../components/ui/StarRating';
 import { useEffect, useRef, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -91,7 +93,7 @@ export default function AdminReviewsPage() {
     if (status === 401) return <Navigate to="/login" replace state={{ from: location }} />;
 
     return (
-        <main className="container py-4 py-md-5 text-start">
+        <main className="container py-4 py-md-5 text-start mp-admin">
             <h1 className="h2 mt-3">Review moderation</h1>
             <AdminNavigation />
             {status !== 403 && (
@@ -132,8 +134,8 @@ export default function AdminReviewsPage() {
                         const confirming = selected?.id === review.id;
                         const title = movie?.title ?? 'Movie unavailable';
                         return (
-                            <article key={review.id} className="card">
-                                <div className="card-body">
+                            <article key={review.id} className="mp-admin-panel">
+                                <div className="mp-admin-panel__body">
                                     <header className="d-flex flex-wrap justify-content-between align-items-start gap-2">
                                         <div>
                                             <h2 className="h5 text-break mb-1">
@@ -146,11 +148,12 @@ export default function AdminReviewsPage() {
                                         </div>
                                         <span className={`mp-pill ${hidden ? 'mp-pill--secondary' : 'mp-pill--success'}`}>{hidden ? 'Hidden' : 'Visible'}</span>
                                     </header>
+                                    <div className="d-flex gap-2 align-items-center mb-2">
+                                        <RatingStars value={review.rating} />
+                                        {review.review_text?.trim() && <ReviewSentiment review={review} />}
+                                    </div>
                                     {review.review_text?.trim() ? (
-                                        <details className="mb-2">
-                                            <summary>Read review</summary>
-                                            <p className="text-break mt-2 mb-0 mp-preserve-lines">{review.review_text}</p>
-                                        </details>
+                                        <ReviewExcerpt text={review.review_text} />
                                     ) : <p className="small text-body-secondary mb-2">Rating only</p>}
                                     {moderation.moderated_at && (
                                         <div className="small text-body-secondary mb-2">
@@ -198,5 +201,18 @@ export default function AdminReviewsPage() {
                     onPageChange={(page) => { setNotice(''); setRequest({ ...request, page }); }} />
             )}
         </main>
+    );
+}
+
+function ReviewExcerpt({ text }) {
+    const [expanded, setExpanded] = useState(false);
+    return (
+        <div className="mp-admin-review mb-2">
+            <p className={expanded ? 'text-break mp-preserve-lines mb-1' : 'mp-admin-review__excerpt mb-1'}>{text}</p>
+            <button type="button" className="btn btn-link p-0" aria-expanded={expanded}
+                onClick={() => setExpanded((value) => !value)}>
+                {expanded ? 'Show less' : 'Read review'}
+            </button>
+        </div>
     );
 }

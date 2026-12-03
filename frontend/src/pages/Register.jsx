@@ -1,3 +1,5 @@
+import { validateNewPassword } from '../utils/passwordForm';
+import AuthPosters from '../components/AuthPosters';
 import { useState } from "react";
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -139,11 +141,11 @@ function Register() {
     }
 
     return (
-        <main className="container py-4 py-md-5">
-            <div className="row justify-content-center">
-                <div className="col-12 col-sm-10 col-md-8 col-lg-6">
-                    <div className="card">
-                        <div className="card-body p-4 p-md-5">
+        <main className="container py-4 py-md-5 mp-auth">
+            <div className="mp-auth__layout">
+                <div className="mp-auth__form">
+                    <div className="mp-auth__panel">
+                        <div className="mp-auth__panel-body">
                             <h1 className="fs-2 mb-2">Create your account</h1>
 
                             <p className="text-body-secondary mb-4">
@@ -229,6 +231,10 @@ function Register() {
                                         At least 12 characters, maximum 72 UTF-8
                                         bytes.
                                     </div>
+                                    {form.password && !errors.password && <ul className="form-text mb-0" aria-label="Password requirements">
+                                        <li>{validateNewPassword(form.password, form.password).password?.[0] ?? 'Password meets the strength and length requirements.'}</li>
+                                        <li>{validateNewPassword(form.password, form.password_confirmation).password_confirmation?.[0] ?? 'Passwords match.'}</li>
+                                    </ul>}
                                     {errors.password && (
                                         <div className="invalid-feedback d-block">
                                             {errors.password}
@@ -288,6 +294,7 @@ function Register() {
                         </div>
                     </div>
                 </div>
+                <AuthPosters />
             </div>
         </main>
     );

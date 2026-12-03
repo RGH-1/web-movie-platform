@@ -55,6 +55,18 @@ afterEach(() => {
 });
 
 describe("Login flow (AB#29)", () => {
+    it("toggles password visibility without clearing the input", () => {
+        renderLogin();
+        fillValidLogin();
+        const password = screen.getByLabelText("Password", { exact: true });
+        expect(password).toHaveAttribute("type", "password");
+        fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+        expect(password).toHaveAttribute("type", "text");
+        expect(password).toHaveValue("TestPassword123!");
+        fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+        expect(password).toHaveAttribute("type", "password");
+    });
+
     // TEST 1: Successful login
     it("redirects to the homepage after successful login", async () => {
         signIn.mockResolvedValue({

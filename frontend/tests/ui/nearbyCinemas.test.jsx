@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from '../../src/App';
@@ -61,7 +61,18 @@ it('waits for a location click and supports city search after permission denial'
         params: { lat: 33.8938, lng: 35.5018, radius: 10000 },
         signal: expect.any(AbortSignal),
     });
-    expect(CinemaMap.mock.lastCall[0]).toEqual({ ...coordinates, cinemas: [cinema] });
+    expect(CinemaMap.mock.lastCall[0]).toMatchObject({ ...coordinates, cinemas: [cinema] });
+
+    const cinemaButton = screen.getByRole('button', { name: cinema.name });
+    fireEvent.click(cinemaButton);
+    expect(CinemaMap.mock.lastCall[0].selectedId).toBe(cinema.id);
+    expect(cinemaButton).toHaveAttribute('aria-pressed', 'true');
+    act(() => CinemaMap.mock.lastCall[0].onSelect(null));
+    expect(cinemaButton).toHaveAttribute('aria-pressed', 'false');
+    act(() => CinemaMap.mock.lastCall[0].onSelect(cinema.id));
+    expect(cinemaButton).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Map' }));
+    expect(CinemaMap.mock.lastCall[0].visible).toBe(true);
 
     const directions = screen.getByRole('link', { name: /Directions to Test Cinema/ });
     expect(new URL(directions.href).searchParams.get('destination')).toBe('33.89,35.5');
