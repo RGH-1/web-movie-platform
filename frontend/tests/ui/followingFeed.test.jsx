@@ -40,22 +40,23 @@ it('renders the API feed in order and loads the next page', async () => {
   expect(screen.getByRole('heading', { name: 'Public list' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Written review' })).toBeInTheDocument();
   expect(screen.getAllByRole('link', { name: 'Morgan' })[0]).toHaveAttribute('href', '/users/7');
-  expect(rows[0]).toHaveTextContent('Morgan published Weekend picks');
-  expect(rows[1]).toHaveTextContent('Morgan reviewed Moonlight (5/5)');
+  expect(rows[0]).toHaveTextContent('Morgan published the list Weekend picks');
+  expect(rows[1]).toHaveTextContent('Morgan reviewed Moonlight');
+  expect(screen.getByRole('img', { name: 'User rating: 5 out of 5' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Weekend picks' })).toHaveAttribute('href', '/lists/list-1');
   expect(screen.getByRole('link', { name: 'Moonlight' })).toHaveAttribute('href', '/movies/local/movie-1');
 
-  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Load more' }));
   await screen.findByText('Arrival');
   expect(screen.getByRole('heading', { name: 'Rating' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Arrival' })).toHaveAttribute('href', '/movies/local/movie-2');
-  expect(screen.getByRole('listitem')).toHaveTextContent('Morgan rated Arrival (4/5)');
-  expect(screen.queryByText('Weekend picks')).toBeNull();
+  expect(screen.getAllByRole('listitem')[2]).toHaveTextContent('Morgan rated Arrival');
+  expect(screen.getByText('Weekend picks')).toBeInTheDocument();
   expect(api.get.mock.calls).toEqual([
     ['/v1/feed', { params: { page: 1 }, signal: expect.any(AbortSignal) }],
     ['/v1/feed', { params: { page: 2 }, signal: expect.any(AbortSignal) }],
   ]);
-  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
 });
 
 it('shows loading and a retryable error before an empty result', async () => {
@@ -68,7 +69,7 @@ it('shows loading and a retryable error before an empty result', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Loading activity');
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the following feed.');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-  expect(await screen.findByText('No activity on this page.')).toBeInTheDocument();
+  expect(await screen.findByText('Follow people to see what they watch.')).toBeInTheDocument();
 });
 
 it('redirects anonymous users before requesting any feed activity', async () => {

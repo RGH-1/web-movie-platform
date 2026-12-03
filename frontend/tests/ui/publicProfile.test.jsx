@@ -26,6 +26,7 @@ it('allows guests to read public content and prompts login without exposing priv
   expect(screen.getByRole('link', { name: '2 followers' })).toHaveAttribute('href', '/users/8/followers');
   expect(screen.getByRole('link', { name: '3 following' })).toHaveAttribute('href', '/users/8/following');
   expect(screen.getByRole('link', { name: 'View movie' })).toHaveAttribute('href', '/movies/local/42');
+  fireEvent.click(screen.getByRole('tab', { name: 'Lists' }));
   expect(screen.getByRole('link', { name: 'Favorites' })).toHaveAttribute('href', '/lists/4');
   expect(screen.queryByText('private@example.com')).not.toBeInTheDocument();
 });
