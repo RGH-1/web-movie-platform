@@ -102,7 +102,7 @@ function ListDetails({ listId }) {
     const owner = result && String(result.data.author.id) === String(user?.id);
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link className="d-inline-block mb-3" to="/my-lists">Back to My Lists</Link>
+            <Link className="btn btn-outline-secondary mb-3" to="/my-lists">Back to My Lists</Link>
             {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">This list is private or no longer exists.</InlineNotice> : <>
                 {loading && <Skeleton label="Loading list..." count={3} />}
                 {error && <InlineNotice tone="danger" className="mt-3" role="alert">{error}</InlineNotice>}

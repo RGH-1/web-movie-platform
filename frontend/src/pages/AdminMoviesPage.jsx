@@ -18,7 +18,7 @@ export default function AdminMoviesPage() {
         return (
             <main className="container py-4 text-start">
                 <Link to="/">Back to home</Link>
-                <h1 className="h2 mt-3">Movie management</h1>
+                <h1 className="h2 mb-3">Movie management</h1>
                 <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             </main>
         );
@@ -101,7 +101,7 @@ function AdminMovieCatalog() {
     const response = current?.response;
     const accessDenied = [401, 403].includes(current?.error?.response?.status);
     return (
-        <main className="container py-4 py-md-5 text-start mp-admin">
+        <main className="container pt-3 pb-4 pb-md-5 text-start mp-admin">
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
                 <h1 className="h2 mb-0">Movie management</h1>
                 {response && !editor && <button type="button" className="btn btn-primary" disabled={!!selected}

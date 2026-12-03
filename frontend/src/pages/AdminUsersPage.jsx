@@ -83,8 +83,8 @@ export default function AdminUsersPage() {
     const response = current?.response;
 
     return (
-        <main className="container py-4 py-md-5 text-start mp-admin">
-            <h1 className="h2 mt-3">User management</h1>
+        <main className="container pt-3 pb-4 pb-md-5 text-start mp-admin">
+            <h1 className="h2 mb-3">User management</h1>
             <AdminNavigation />
             {status !== 403 && (
                 <form className="mb-4" onSubmit={submitSearch}>
