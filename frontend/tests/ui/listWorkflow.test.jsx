@@ -96,13 +96,13 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
     await user.click(screen.getByRole('link', { name: 'View list' }));
     await screen.findByRole('heading', { name: 'Weekend' });
     expect(screen.getByText('Shared favorites')).toBeInTheDocument();
-    expect(screen.getByText(/1 movie\(s\)/)).toBeInTheDocument();
+    expect(screen.getByText(/1 movie/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View details for Interstellar' })).toHaveAttribute('href', '/movies/157336');
     await user.click(screen.getByRole('button', { name: 'Remove Interstellar from list' }));
     await screen.findByText('This list has no movies yet.');
     await user.click(screen.getByRole('link', { name: 'Back to My Lists' }));
     card = await screen.findByRole('article', { name: 'Weekend' });
-    expect(card).toHaveTextContent('0 movie(s)');
+    expect(card).toHaveTextContent('0 movies');
     await user.click(within(card).getByRole('button', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(saved).not.toBeNull();

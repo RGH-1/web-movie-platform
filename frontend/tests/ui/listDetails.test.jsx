@@ -36,7 +36,7 @@ beforeEach(() => {
 it('renders shareable list metadata and provider links, with owner removal', async () => {
     open();
     await screen.findByRole('heading', { name: 'Weekend' });
-    expect(screen.getByText('By Lynn')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lynn' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View details for Interstellar' })).toHaveAttribute('href', '/movies/157336');
     expect(screen.getByRole('button', { name: 'Remove Interstellar from list' })).toBeEnabled();
     expect(getList).toHaveBeenCalledWith(id, 1, expect.any(Object));
@@ -75,7 +75,7 @@ it('uses local-only movie links and lets owners remove inactive entries without 
 it.each([404, 401])('handles list access error %s without showing metadata', async (status) => {
     getList.mockRejectedValue({ response: { status } });
     open();
-    if (status === 404) await screen.findByText('List not found or unavailable to your account.');
+    if (status === 404) await screen.findByText('This list is private or no longer exists.');
     else await screen.findByRole('heading', { name: 'Login destination' });
     expect(screen.queryByText('My favorites')).not.toBeInTheDocument();
 });

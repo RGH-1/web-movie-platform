@@ -48,19 +48,18 @@ function respondWithPages({ relationship = 'followers', users = pageOne } = {}) 
 it('shows follower cards with profile links and paginates', async () => {
   respondWithPages();
   open();
-  expect(await screen.findByRole('heading', { name: 'Followers' })).toBeInTheDocument();
-  expect(screen.getByText('Public author')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'People following Public author' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ada' })).toHaveAttribute('href', '/users/10');
   expect(screen.getByRole('link', { name: 'Back to public profile' })).toHaveAttribute('href', '/users/8');
-  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
   expect(await screen.findByRole('link', { name: 'Lin' })).toHaveAttribute('href', '/users/12');
-  expect(screen.queryByRole('link', { name: 'Ada' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ada' })).toBeInTheDocument();
 });
 
 it('uses the following endpoint and permits guests to browse without follow controls', async () => {
   respondWithPages({ relationship: 'following' });
   open({ relationship: 'following' });
-  expect(await screen.findByRole('heading', { name: 'Following' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'People Public author follows' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ada' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /follow/i })).not.toBeInTheDocument();
   expect(api.defaults.adapter).toHaveBeenCalledWith(expect.objectContaining({ url: '/v1/users/8/following' }));

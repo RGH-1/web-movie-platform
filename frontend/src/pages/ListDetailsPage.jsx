@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { getList, removeMovieFromList } from '../services/lists';
+import { addMovieToList, getList, removeMovieFromList } from '../services/lists';
 import { useAuth } from '../hooks/useAuth';
 import { completionFromError } from '../utils/profileCompletion';
-import MovieCard from '../components/MovieCard';
+import PosterCard from '../components/movie/PosterCard';
+import PosterGrid from '../components/ui/PosterGrid';
+import Skeleton from '../components/ui/Skeleton';
+import { ToastContext } from '../context/ToastContext';
 import MoviePagination from '../components/MoviePagination';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 
@@ -16,6 +19,7 @@ export default function ListDetailsPage() {
 function ListDetails({ listId }) {
     const { user, profileCompletion } = useAuth();
     const location = useLocation();
+    const toast = useContext(ToastContext);
     const valid = /^[1-9][0-9]{0,18}$/.test(listId) && (listId.length < 19 || listId <= '9223372036854775807');
     const [page, setPage] = useState(1);
     const [attempt, setAttempt] = useState(0);
@@ -58,7 +62,8 @@ function ListDetails({ listId }) {
         setAttempt((value) => value + 1);
     }
 
-    async function remove(movieId) {
+    async function remove(movie) {
+        const movieId = movie.local_movie_id;
         if (busy) return;
         const controller = new AbortController();
         mutation.current = controller;
@@ -67,7 +72,14 @@ function ListDetails({ listId }) {
         setSuccess('');
         try {
             await removeMovieFromList(listId, movieId, { signal: controller.signal });
-            if (!controller.signal.aborted) { setSuccess('Movie removed from list.'); reload(); }
+            if (!controller.signal.aborted) {
+                if (toast) toast({ message: 'Movie removed from list.', undo: movie.is_active === false ? undefined : async () => {
+                    await addMovieToList(listId, { local_movie_id: movieId });
+                    setAttempt((value) => value + 1);
+                } });
+                else setSuccess('Movie removed from list.');
+                reload();
+            }
         } catch (err) {
             if (controller.signal.aborted) return;
             if (err.response?.status === 401) setUnauthenticated(true);
@@ -77,32 +89,59 @@ function ListDetails({ listId }) {
         } finally { if (!controller.signal.aborted) setBusy(null); }
     }
 
+    async function copyLink() {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            setSuccess('List link copied.');
+        } catch {
+            setError('Could not copy the list link.');
+        }
+    }
+
     if (unauthenticated) return <Navigate to="/login" replace state={{ from: location }} />;
     const owner = result && String(result.data.author.id) === String(user?.id);
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link to="/my-lists">Back to My Lists</Link>
-            {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">List not found or unavailable to your account.</InlineNotice> : <>
-                {loading && <p className="mt-3" role="status">Loading list...</p>}
+            <Link className="d-inline-block mb-3" to="/my-lists">Back to My Lists</Link>
+            {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">This list is private or no longer exists.</InlineNotice> : <>
+                {loading && <Skeleton label="Loading list..." count={3} />}
                 {error && <InlineNotice tone="danger" className="mt-3" role="alert">{error}</InlineNotice>}
                 {success && <InlineNotice tone="success" className="mt-3" role="status">{success}</InlineNotice>}
-                {!loading && <button type="button" className="btn btn-outline-secondary my-3" disabled={busy !== null} onClick={() => reload()}>Refresh list</button>}
+                {!loading && !result && error && <button type="button" className="btn btn-outline-secondary my-3" disabled={busy !== null} onClick={() => reload()}>Refresh list</button>}
                 {result && <>
-                    <h1 className="h2 text-break">{result.data.name}</h1>
-                    <p>By {result.data.author.name}</p>
-                    <p><span className="mp-pill mp-pill--secondary">{result.data.is_public ? 'Public' : 'Private'}</span> - {result.data.movie_count} movie(s)</p>
+                    <header className="mp-list-detail-header mb-4">
+                      <div className="mp-list-detail-header__body">
+                    <h1 className="mp-list-detail-header__title text-break">{result.data.name}</h1>
+                    <p>By <Link to={'/users/' + encodeURIComponent(result.data.author.id)}>{result.data.author.name}</Link></p>
+                    <p><span className="mp-pill mp-pill--secondary">{result.data.is_public ? 'Public' : 'Private'}</span> {result.data.movie_count} {result.data.movie_count === 1 ? "movie" : "movies"}</p>
                     <p className="text-break mp-preserve-lines">{result.data.description || 'No description.'}</p>
                     {owner && <ProfileCompletionNotice completion={completion ?? profileCompletion} />}
-                    {owner && <p><Link to="/my-lists">Manage your lists</Link></p>}
+                    {owner && <div className="d-flex gap-2 mb-3">
+                        <Link className="btn btn-outline-secondary" to={'/my-lists?edit=' + encodeURIComponent(listId)}>Edit</Link>
+                        <button type="button" className="btn btn-outline-secondary" onClick={copyLink}>Share</button>
+                    </div>}
+                    {result.data.updated_at && <p className="text-body-secondary">Updated {new Date(result.data.updated_at).toLocaleDateString()}</p>}
+                      </div>
+                    {page === 1 && result.data.movies.some((movie) => movie.poster_url) && (
+                        <div className="mp-list-collage" aria-hidden="true">
+                            {result.data.movies.slice(0, 4).filter((movie) => movie.poster_url).map((movie) => (
+                                <img src={movie.poster_url} alt="" width="72" height="108" key={movie.local_movie_id} />
+                            ))}
+                        </div>
+                    )}
+                    </header>
                     {result.data.movies.length === 0 && <p role="status">This list has no movies yet.</p>}
-                    <div className="row g-4">
-                        {result.data.movies.map((movie) => <div className="col-12 col-sm-6 col-md-4 col-lg-3 d-flex flex-column" key={movie.local_movie_id}>
-                            <div className="flex-grow-1"><MovieCard movie={movie} /></div>
+                    {result.data.movies.length > 0 && <section className="mp-list-detail-films" aria-labelledby="list-films-heading">
+                    <h2 id="list-films-heading" className="h4 mb-3">Films</h2>
+                    <PosterGrid label="List films">
+                        {result.data.movies.map((movie) => <div className="mp-list-film" data-inactive={movie.is_active === false || undefined} key={movie.local_movie_id}>
+                            <PosterCard movie={movie} />
                             {movie.is_active === false && <p className="text-body-secondary mt-2">This movie is no longer available.</p>}
-                            {owner && <button type="button" className="btn btn-outline-danger mt-2 w-100" disabled={busy !== null || (completion ?? profileCompletion)?.complete === false}
-                                onClick={() => remove(movie.local_movie_id)}>{busy === movie.local_movie_id ? 'Removing...' : `Remove ${movie.title} from list`}</button>}
+                            {owner && <button type="button" className="btn btn-sm btn-outline-secondary mp-list-film__remove" aria-label={"Remove " + movie.title + " from list"} disabled={busy !== null || (completion ?? profileCompletion)?.complete === false}
+                                onClick={() => remove(movie)}>{busy === movie.local_movie_id ? 'Removing...' : 'Remove'}</button>}
                         </div>)}
-                    </div>
+                    </PosterGrid>
+                    </section>}
                     {result.meta.last_page > 1 && <MoviePagination page={page} totalPages={result.meta.last_page} loading={busy !== null} onPageChange={reload} label="List movies pagination" />}
                 </>}
             </>}

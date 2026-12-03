@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import SettingsNav from "../components/SettingsNav";
+import Skeleton from "../components/ui/Skeleton";
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -123,10 +125,12 @@ function PasswordForm({ mode }) {
     const showForm = changing ? profile?.has_local_password === true : resetting ? reset.valid : !success;
     return (
         <main className="container py-4 py-md-5 text-start">
-            <div className="row justify-content-center"><div className="col-12 col-md-8 col-lg-6">
+            <div className={changing ? "mp-settings" : "row justify-content-center"}>
+              {changing && <SettingsNav section="password" />}
+              <div className={changing ? "mp-settings__content" : "col-12 col-md-8 col-lg-6"}>
                 <h1 className="h2">{title}</h1>
                 <p>This manages your movie-platform password. Your Google, Facebook, or GitHub password stays with that provider.</p>
-                {loading && <p role="status">Loading password settings...</p>}
+                {loading && <Skeleton label="Loading password settings..." />}
                 {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
                 {changing && !loading && !profile && <button className="btn btn-outline-primary" onClick={() => { setLoading(true); setError(''); setAttempt(value => value + 1); }}>Try again</button>}
                 {changing && profile?.has_local_password === false && <InlineNotice tone="info" role={null}>
@@ -139,7 +143,7 @@ function PasswordForm({ mode }) {
                 {success && <InlineNotice tone="success" role="status">{settingUp
                     ? 'If an account exists for this email, a password setup link has been sent.'
                     : 'If an account exists for this email, a password reset link has been sent.'}</InlineNotice>}
-                {showForm && <form onSubmit={submit} noValidate className="card"><div className="card-body">
+                {showForm && <form onSubmit={submit} noValidate className={changing ? "mp-settings__panel" : "card"}><div className={changing ? undefined : "card-body"}>
                     <fieldset disabled={busy || retryAt !== null}>
                         {!changing && field('email', 'Email', 'email', 'email')}
                         {changing && field('current_password', 'Current app password', 'password', 'current-password')}
@@ -147,6 +151,10 @@ function PasswordForm({ mode }) {
                             <p className="small text-body-secondary">Use at least 12 characters, uppercase and lowercase letters, a number, and a symbol; at most 72 UTF-8 bytes. Spaces are preserved.</p>
                             {field('password', 'New app password', 'password', 'new-password')}
                             {field('password_confirmation', 'Confirm new app password', 'password', 'new-password')}
+                            {form.password && !errors.password && !errors.password_confirmation && <ul className="small" aria-label="Password requirements">
+                                <li>{validateNewPassword(form.password, form.password).password?.[0] ?? 'Password meets the strength and length requirements.'}</li>
+                                <li>{validateNewPassword(form.password, form.password_confirmation).password_confirmation?.[0] ?? 'Passwords match.'}</li>
+                            </ul>}
                             <p>After saving, your movie-platform sessions will be signed out. Social login remains available.</p>
                         </>}
                         <button type="submit" className="btn btn-primary">{busy ? 'Submitting...' : changing ? 'Change password' : resetting ? 'Save app password' : settingUp ? 'Send setup link' : 'Send reset link'}</button>

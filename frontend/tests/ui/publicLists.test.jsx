@@ -78,6 +78,7 @@ it('explains guest access on profiles and returns the viewer to the selected lis
     });
     open('/users/8', false);
 
+    fireEvent.click(await screen.findByRole('tab', { name: 'Lists' }));
     const listLink = await screen.findByRole('link', { name: list.name });
     expect(listLink).toHaveAccessibleDescription('Sign in to open a movie list.');
     fireEvent.click(listLink);
