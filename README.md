@@ -1,180 +1,90 @@
 # Movie Discovery & Social Platform
 
-A Web Programming 2 team project: a movie discovery and social platform built with React, Laravel, and MySQL.
+A university Web Programming 2 project for discovering movies, maintaining a personal movie library, sharing reviews and activity, and running collaborative Movie Nights.
 
-## Project goals
+## Implemented architecture
 
-- Discover movies and view movie details.
-- Manage ratings, reviews, watchlists, and custom lists.
-- Follow users and view social activity.
-- Plan movie nights with invitations and voting.
-- Support real-time discussion rooms.
-- Provide recommendations and review sentiment analysis.
-- Demonstrate Laravel MVC, API integration, Agile planning, and (if confirmed by the instructor) independently running microservices.
+The application is a React 19 single-page application built with Vite. It calls one Laravel 12 JSON API and uses cookie-based Laravel Sanctum authentication. Laravel owns controllers, Form Requests, policies, Eloquent models, services, a database-backed queue and Reverb broadcasting; MySQL stores application data. `services/` contains documentation/placeholders, not deployed microservices.
 
-## Architecture (planned)
+- **Frontend:** React, React Router, Axios, Bootstrap, Laravel Echo/Pusher client and Leaflet.
+- **Backend:** PHP 8.2+, Laravel 12, Sanctum, Socialite and Reverb.
+- **Persistence/runtime:** MySQL, database sessions, cache and queue; private local video storage.
+- **Optional providers:** TMDB, Google/GitHub/Facebook OAuth, Azure AI Language, Geoapify and Open-Meteo.
 
-- `frontend/`: React single-page application, created with Vite.
-- `backend/`: Laravel REST API and core business logic.
-- `services/recommendations/`: proposed independent recommendation HTTP service.
-- `services/sentiment/`: proposed independent review-sentiment HTTP service.
-- `docs/`: architecture, ERD, API contracts, decisions, and meeting notes.
+## Features
 
-The folders under `services/` are placeholders only. Do not implement separate services until the team confirms the required microservice definition with the instructor. Laravel classes that call third-party APIs are useful service classes, but they are not independent microservices.
+Movie discovery, search and TMDB detail resolution; local/admin movie catalogue; ratings and reviews with optional asynchronous sentiment analysis; watchlist/watched status; profiles, follows, activity feed and privacy controls; public/private movie lists; recommendations, weather and nearby cinemas; administrator dashboard, users, catalogue and review moderation; and Movie Nights with invitations, RSVP, candidates, voting, finalization, protected MP4 streaming, spoiler-tagged chat and Reverb updates. Watch Room playback is deliberately **not synchronized** between browsers.
 
-## Planned technology stack
-
-- Frontend: React + Vite + JavaScript + React Router + Axios
-- Styling: Bootstrap (chosen for a beginner-friendly starting point; avoid mixing styling frameworks)
-- Backend: Laravel REST API
-- Database: MySQL
-- Authentication: Laravel Sanctum; Laravel Socialite if Google login is required
-- Real-time: Laravel Reverb + Laravel Echo, if required and time permits
-- Testing: Laravel feature tests, frontend tests if time permits, and Postman for API exploration
-- Planning: Azure Boards
-- Code hosting: GitHub
-- Azure Boards is linked to GitHub for work-item traceability.
-
-## Repository structure
+## Repository layout
 
 ```text
-web-movie-platform/
-├── frontend/                 # React application (Vite)
-├── backend/                  # Laravel API
-├── services/
-│   ├── recommendations/      # Future independent HTTP service
-│   └── sentiment/            # Future independent HTTP service
-├── docs/
-│   ├── architecture/
-│   ├── api/
-│   ├── decisions/
-│   └── meetings/
-├── .github/
-│   └── pull_request_template.md
-├── .gitignore
-└── README.md
+frontend/  React application and its tests
+backend/   Laravel API, migrations, seeders and PHPUnit tests
+docs/      setup, architecture, ERD, API contracts, demo and verification guides
+services/  provider/service notes; not independent running services
 ```
 
-Generated framework files belong inside `frontend/` and `backend/`; do not recreate their internal framework structure manually. A `.gitkeep` file is used only to make an otherwise empty directory visible in Git.
+## Requirements
 
-## Prerequisites
+Git, Node.js/npm, PHP 8.2+, Composer and MySQL. Reverb and queue processing run through Laravel and need no separately installed server for the local defaults.
 
-Install the following on each developer's machine:
+## Quick start (Windows PowerShell)
 
-- Git
-- Node.js LTS and npm
-- PHP version required by the chosen Laravel release
-- Composer
-- MySQL
-- A code editor (for example, Visual Studio Code)
-- Postman or an equivalent API client
-
-Check installation:
-
-```bash
-git --version
-node --version
-npm --version
-php --version
-composer --version
+```powershell
+git clone https://github.com/RGH-1/web-movie-platform.git
+cd web-movie-platform
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env.local
+Set-Location backend; composer install
+php artisan key:generate
+# Set MySQL credentials in .env, then:
+php artisan migrate
+Set-Location ../frontend; npm install
 ```
 
-## First-time setup
+Use four PowerShell windows after configuration:
 
-1. Clone the repository:
+```powershell
+# backend
+php artisan serve --host=localhost --port=8000
+# frontend
+npm run dev
+# backend
+php artisan reverb:start
+# backend
+php artisan queue:work database --queue=sentiment,default
+```
 
-   ```bash
-   git clone https://github.com/RGH-1/web-movie-platform.git
-   cd web-movie-platform
-   ```
+The full, source-verified procedure—including environment variables, provider setup, demo data and troubleshooting—is in [the development setup guide](docs/development-setup.md).
 
-2. Create the React app in `frontend/` using Vite:
+## Tests
 
-   ```bash
-   npm create vite@latest frontend -- --template react
-   cd frontend
-   npm install
-   npm install react-router-dom axios bootstrap
-   ```
+```powershell
+Set-Location backend; php artisan test
+Set-Location ../frontend; npm test
+```
 
-   Vite is the development server and build tool used to run and package the React app. It is not an alternative to React.
+Run linting with `Set-Location frontend; npm run lint`. Tests require their configured test environment/database; do not point a test command at valuable development data.
 
-3. Create the Laravel project in `backend/` from the repository root:
+## Documentation
 
-   ```bash
-   composer create-project laravel/laravel backend
-   ```
+- [System architecture](docs/architecture/system-architecture.md)
+- [Database ERD](docs/architecture/database-erd.md)
+- [API reference](docs/api/README.md)
+- [Development setup](docs/development-setup.md)
+- [Demo-data preparation](docs/demo/demo-data.md) and [live demo guide](docs/demo/live-demo.md)
+- [AB#159 finalization checklist](docs/finalization-checklist.md)
 
-4. Follow the team setup notes in `docs/` before configuring `.env`. Never commit `.env`, API keys, passwords, OAuth secrets, or other credentials.
+Never commit `.env`, credentials, private MP4s, `vendor/` or `node_modules/`.
 
-5. Database setup and API integration instructions will be added after the team agrees on the ERD and API contract.
+## Team workflow and Azure Boards
 
-Do not run the frontend or backend creation commands if a teammate has already initialized that directory. Coordinate first to avoid overwriting work.
+Use `dev` as the integration branch; do not push directly to `main` or `dev`. Create focused branches such as `feature/<work-item-id>-description`, `fix/<work-item-id>-description`, `docs/<work-item-id>-description`, or `test/<work-item-id>-description`.
 
-## Branching workflow
-
-Use `dev` as the stable branch. Do not push directly to `main` or `dev`.
-
-Branch naming:
-
-- `feature/<work-item-id>-short-description`
-- `fix/<work-item-id>-short-description`
-- `docs/<work-item-id>-short-description`
-- `test/<work-item-id>-short-description`
-
-Example:
-
-```bash
+```powershell
 git switch dev
 git pull origin dev
-git switch -c feature/123-tmdb-search
+git switch -c docs/159-documentation
 ```
 
-Make small, focused commits. Use imperative commit messages:
-
-```bash
-git add frontend/
-git commit -m "feature: add initial movie search page"
-git push -u origin feature/123-tmdb-search
-```
-
-
-Resolve conflicts carefully, run relevant tests, then push the branch. Open a GitHub Pull Request into `dev`, link the Azure Boards work item, and request at least one teammate's review (Optional). Merge only after approval and checks pass. Delete the feature branch after merging.
-
-Avoid force-pushing shared branches. Never commit secrets, `.env` files, `node_modules/`, `vendor/`, build outputs, or local database dumps.
-
-## Azure Boards integration
-
-Azure Boards is used for Epics, Features, User Stories, Tasks, Bugs, sprint planning, and progress tracking. GitHub hosts the code.
-
-1. Create an Azure DevOps organization and project.
-2. In Azure DevOps, open **Project settings → GitHub connections**.
-3. Connect the GitHub account/organization and select this repository. A repository admin may need to authorize the Azure Boards GitHub app.
-4. Create work items and record their IDs.
-5. Include `AB#<ID>` in a commit message or pull request description to link the code activity to the work item. Example: `AB#123 Add movie search page`.
-6. Confirm the GitHub commit/PR appears in the work item's Development section.
-
-Example PR title:
-
-`AB#123 Add TMDB movie search page`
-
-Use the same Azure Boards work item for the branch, commits, and PR whenever possible. Do not close a work item merely because a branch exists; move it to Done only after the acceptance criteria are met and the change is merged.
-
-## Pull request checklist
-
-- [ ] Linked Azure Boards work item (`AB#<ID>`)
-- [ ] Scope is focused and matches the work item
-- [ ] No secrets or `.env` files included
-- [ ] Relevant tests/manual checks completed
-- [ ] UI screenshots added when useful
-- [ ] At least one teammate approved
-- [ ] Conflicts resolved and branch updated
-- [ ] Documentation updated if behavior or setup changed
-
-## Team definition of Done
-
-A work item is Done when its acceptance criteria are met, the change is integrated, relevant tests/manual checks pass, a teammate has reviewed it, and the work item is updated in Azure Boards.
-
-## Project status
-
-This repository is an initial scaffold. The architecture, ERD, API contracts, implementation, and service boundaries must be agreed by the team and validated against the course rubric before feature development.
+Use small imperative commits, open a pull request to `dev`, include `AB#<ID>` in the commit/PR (for example `AB#159 Complete project documentation`), and link the Azure Boards work item. Before merging, keep secrets and generated folders out of Git, run relevant checks, resolve conflicts, and obtain any required review. A work item is done only when its acceptance criteria are met and the work is integrated—not merely because a branch exists.
