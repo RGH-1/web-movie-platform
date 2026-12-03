@@ -1,0 +1,29 @@
+.mp-night-panel { background: var(--mp-surface); border: 1px solid var(--mp-rule); border-radius: var(--mp-r-lg); padding: var(--mp-4); }
+.mp-night-invitation { max-width: 42rem; margin-inline: auto; }
+.mp-night-thumbnail { width: 3rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--mp-r-sm); }
+.mp-night-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--mp-2) var(--mp-3); }
+.mp-night-meta dd { margin: 0; }
+.mp-vote-progress { display: block; width: 100%; height: .65rem; accent-color: var(--mp-rose); }
+.mp-room-shell { color: var(--mp-text); background: var(--mp-ground); min-height: 100dvh; }
+.mp-watch-room { padding: var(--mp-4); }
+.mp-room-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mp-3); padding-bottom: var(--mp-4); }
+.mp-room-bar h1 { flex: 1 1 14rem; }
+.mp-room-layout { display: grid; gap: var(--mp-4); align-items: start; }
+.mp-room-player { min-width: 0; }
+.mp-room-player video { display: block; background: var(--mp-ground); }
+.mp-room-clip { position: relative; }
+.mp-room-clip form { position: absolute; inset-inline-end: 0; top: calc(100% + var(--mp-2)); z-index: 2; width: min(22rem, calc(100vw - 2rem)); }
+.mp-room-connection { display: inline-flex; align-items: center; gap: var(--mp-2); color: var(--mp-text-2); }
+.mp-room-connection::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--mp-text-2); }
+.mp-room-connection[data-connection="live"]::before { background: var(--mp-sea); }
+.mp-room-timeline { position: relative; height: 2.75rem; margin-inline: .5rem; }
+.mp-room-timeline::before { content: ""; position: absolute; inset: 50% 0 auto; border-block-start: 1px solid var(--mp-rule); }
+.mp-room-marker { position: absolute; top: 0; height: 100%; width: 1.375rem; transform: translateX(-50%); border: 0; background: transparent; color: var(--mp-rose); }
+.mp-room-marker::before { content: ""; display: block; width: .375rem; height: 1rem; border-radius: var(--mp-r-sm); margin: auto; background: currentColor; }
+.mp-room-marker:focus-visible, .mp-room-marker:hover { color: var(--mp-butter); }
+.mp-room-chat__messages { max-height: 50dvh; overflow-y: auto; }
+.mp-room-chat__message { padding: var(--mp-2); }
+.mp-room-chat__message:has(strong):not(:first-child) { border-top: 1px solid var(--mp-rule); }
+@media (min-width: 992px) {
+    .mp-room-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}

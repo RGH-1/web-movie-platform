@@ -25,6 +25,8 @@ export default function WatchRoomPage() {
     const [time, setTime] = useState(0);
     const [duration, setDuration] = useState(0);
     const [error, setError] = useState(null);
+    const [messages, setMessages] = useState([]);
+    const [connection, setConnection] = useState("connecting");
     const [busy, setBusy] = useState(false);
 
     const load = useCallback(() => {
@@ -119,12 +121,21 @@ export default function WatchRoomPage() {
     const src = selected
         ? new URL(selected.video.stream_url, api.defaults.baseURL).href
         : null;
+    const clipDuration = duration || selected?.video.duration_seconds || 0;
+    const markers = clipDuration > 0 ? messages.filter(({ video_timestamp_seconds: seconds }) =>
+        Number.isFinite(seconds) && seconds >= 0 && seconds <= clipDuration) : [];
+    const connectionLabel = { connecting: "Connecting…", live: "Live", unavailable: "Offline" }[connection];
     return (
-        <main className="container py-4 py-md-5 text-start">
+        <main className="container-fluid mp-watch-room text-start">
+          <header className="mp-room-bar">
             <Link to={`/movie-nights/${nightId}`}>Back to movie night</Link>
-            <h1 className="h2 my-3">Watch Room: {night.title}</h1>
+            <h1 className="h4 mb-0">Watch Room: {night.title}</h1>
+            <span className="mp-room-connection" data-connection={connection} role="status"
+                title={connection === "live" ? "Live chat connected." : undefined}>{connectionLabel}</span>
             {night.viewer_role === "organizer" && assets && (
-                <form onSubmit={assign} className="card mb-3">
+                <details className="mp-room-clip">
+                    <summary className="btn btn-outline-secondary">Choose clip</summary>
+                    <form onSubmit={assign} className="mp-night-panel">
                     <div className="card-body">
                         <label htmlFor="video-asset" className="form-label">
                             Demo video asset
@@ -159,15 +170,19 @@ export default function WatchRoomPage() {
                             </p>
                         )}
                     </div>
-                </form>
+                    </form>
+                </details>
             )}
+          </header>
+          <div className="mp-room-layout">
+          <div className="mp-room-player">
             {!selected && (
                 <p role="status">
                     No video clip has been selected for this movie night yet.
                 </p>
             )}
             {selected && (
-                <section className="card">
+                <section className="mp-night-panel">
                     <div className="card-body">
                         <h2 className="h5">{selected.video.title}</h2>
                         <video
@@ -189,6 +204,16 @@ export default function WatchRoomPage() {
                         >
                             Your browser does not support HTML5 video.
                         </video>
+                        <div className="mp-room-timeline" role="group" aria-label="Chat timestamps">
+                            {markers.map((message) => {
+                                const seconds = message.video_timestamp_seconds;
+                                const sender = message.sender_name || 'Unknown sender';
+                                const label = sender + ' at ' + clock(seconds);
+                                return <button key={message.id} type="button" title={label} aria-label={'Seek to ' + label}
+                                    className="mp-room-marker" style={{ left: (100 * seconds / clipDuration) + '%' }}
+                                    onClick={() => { if (video.current) video.current.currentTime = seconds; }} />;
+                            })}
+                        </div>
                         <p
                             className="small text-body-secondary mt-2 mb-0"
                             aria-live="polite"
@@ -199,6 +224,7 @@ export default function WatchRoomPage() {
                     </div>
                 </section>
             )}
+          </div>
             {String(night.id) === nightId && (
                 <MovieNightMessages
                     key={nightId}
@@ -206,8 +232,11 @@ export default function WatchRoomPage() {
                     canSend={["scheduled", "finalized"].includes(night.status)}
                     playbackTime={selected ? time : null}
                     getPlaybackTime={getPlaybackTime}
+                    onMessages={setMessages}
+                    onConnection={setConnection}
                 />
             )}
+          </div>
         </main>
     );
 }

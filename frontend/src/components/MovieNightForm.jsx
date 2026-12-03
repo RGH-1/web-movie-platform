@@ -11,7 +11,7 @@ const fields = [
     { name: 'meeting_url', label: 'Meeting link (optional)', type: 'url', maxLength: 2048 },
 ];
 
-export default function MovieNightForm({ night, onSaved, onCancel }) {
+export default function MovieNightForm({ night, onSaved, onCancel, inSheet = false }) {
     const prefix = useId();
     const mutation = useRef(null);
     const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -94,9 +94,9 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
     }
 
     return (
-        <section className="card mb-4" aria-labelledby={`${prefix}-title`}>
-            <div className="card-body">
-                <h2 className="h4" id={`${prefix}-title`}>{night ? 'Edit movie night' : 'Plan a movie night'}</h2>
+        <section className={inSheet ? undefined : "mp-night-panel mb-4"} aria-labelledby={`${prefix}-title`}>
+            <div className={inSheet ? undefined : "card-body"}>
+                <h2 className={inSheet ? "visually-hidden" : "h4"} id={`${prefix}-title`}>{night ? 'Edit movie night' : 'Plan a movie night'}</h2>
                 <p className="small text-body-secondary">Enter the date and time in your device time zone ({deviceTimezone}).</p>
                 {error && <MovieNightError error={error} message={night
                     ? 'Could not save the movie night. Please try again.'

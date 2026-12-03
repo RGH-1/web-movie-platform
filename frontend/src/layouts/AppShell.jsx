@@ -253,6 +253,16 @@ export default function AppShell() {
         ? [...mobileLinks, { to: '/profile', label: 'You', icon: LuUser }]
         : mobileLinks.slice(0, 2);
 
+    if (/^[/]movie-nights[/][^/]+[/]watch-room[/]?$/.test(location.pathname)) {
+        return (
+            <div className="mp-room-shell" data-bs-theme="dark" id="main-content">
+                <Suspense fallback={<Skeleton label="Loading watch room…" />}>
+                    <Outlet context={refreshInvitations} />
+                </Suspense>
+            </div>
+        );
+    }
+
     return (
         <div className="mp-shell">
             <a className="mp-shell__skip" href="#main-content">Skip to content</a>

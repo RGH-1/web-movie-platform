@@ -23,7 +23,7 @@ function mergeMessages(current, incoming) {
     return [...byId.values()].sort((a, b) => compareIds(a.id, b.id));
 }
 
-export default function MovieNightMessages({ nightId, canSend, playbackTime, getPlaybackTime }) {
+export default function MovieNightMessages({ nightId, canSend, playbackTime, getPlaybackTime, onMessages, onConnection }) {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [text, setText] = useState('');
@@ -98,6 +98,9 @@ export default function MovieNightMessages({ nightId, canSend, playbackTime, get
         };
     }, [nightId]);
 
+    useEffect(() => { onMessages?.(messages); }, [messages, onMessages]);
+    useEffect(() => { onConnection?.(connection); }, [connection, onConnection]);
+
     async function submit(event) {
         event.preventDefault();
         const { signal, refresh } = room.current;
@@ -128,30 +131,31 @@ export default function MovieNightMessages({ nightId, canSend, playbackTime, get
     }
 
     return (
-        <section className="card mt-3" aria-labelledby="room-messages-heading">
-            <div className="card-body">
+        <section className="mp-night-panel mp-room-chat" aria-labelledby="room-messages-heading">
+            <div className="mp-room-chat__body">
                 <h2 id="room-messages-heading" className="h5">Room messages</h2>
                 <p className="small text-body-secondary">
                     Spoiler hiding only affects what you see in chat. Your browser still receives the full message.
                 </p>
                 {loading && <p role="status">Loading messages…</p>}
-                <p className="small text-body-secondary" role="status">{connectionLabels[connection]}</p>
+                {!onConnection && <p className="small text-body-secondary" role="status">{connectionLabels[connection]}</p>}
                 {readError && <p role="alert">{readError}</p>}
                 {(connection === 'unavailable' || readError) && (
                     <button type="button" className="btn btn-outline-secondary btn-sm mb-2"
                         onClick={() => void room.current.refresh()}>Reload messages</button>
                 )}
                 {!loading && !readError && messages.length === 0 && <p>No messages yet.</p>}
-                <ol className="list-group mb-3" aria-live="polite">
-                    {messages.map((message) => {
+                <ol className="mp-room-chat__messages list-unstyled mb-3" aria-live="polite">
+                    {messages.map((message, index) => {
                         const aheadOfPlayback = Number.isFinite(message.video_timestamp_seconds)
                             && message.video_timestamp_seconds > (playbackTime ?? 0);
                         const hidden = !revealedMessages.has(message.id) && (message.is_spoiler || aheadOfPlayback);
 
                         return (
-                            <li key={message.id} className="list-group-item text-break">
+                            <li key={message.id} className="mp-room-chat__message text-break">
                                 <div className="d-flex flex-wrap justify-content-between gap-2 mb-1">
-                                    <strong>{message.sender_name || 'Unknown sender'}</strong>
+                                    {(index === 0 || (messages[index - 1].sender_id ?? messages[index - 1].sender_name) !==
+                                    (message.sender_id ?? message.sender_name)) && <strong>{message.sender_name || 'Unknown sender'}</strong>}
                                     <time className="small text-body-secondary" dateTime={message.created_at}>
                                         {messageTime.format(new Date(message.created_at))}
                                     </time>
@@ -178,8 +182,14 @@ export default function MovieNightMessages({ nightId, canSend, playbackTime, get
                         <label htmlFor="room-message" className="form-label">Message</label>
                         <textarea id="room-message" className="form-control mb-2"
                             value={text} onChange={(event) => setText(event.target.value)}
-                            maxLength={1000} disabled={sending} required />
-                        <div className="form-check mb-2">
+                            maxLength={1000} disabled={sending} required aria-describedby="room-message-count"
+                            onKeyDown={(event) => {
+                                if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+                                event.preventDefault();
+                                if (text.trim() && !sending) event.currentTarget.form.requestSubmit();
+                            }} />
+                        <p id="room-message-count" className="small text-body-secondary text-end">{text.length} / 1000</p>
+                        <div className="form-check form-switch mb-2">
                             <input id="room-message-spoiler" type="checkbox" className="form-check-input"
                                 checked={isSpoiler} onChange={(event) => setIsSpoiler(event.target.checked)} disabled={sending} />
                             <label htmlFor="room-message-spoiler" className="form-check-label">Mark as spoiler</label>
