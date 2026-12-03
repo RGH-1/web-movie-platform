@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { getProfile } from '../services/profile';
 import ProfileEditForm from '../components/ProfileEditForm';
 import { useAuth } from '../hooks/useAuth';
-import { GENRES } from '../utils/profileForm';
+import SettingsNav from '../components/SettingsNav';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 
 
@@ -14,17 +14,7 @@ export default function ProfilePage() {
   const location = useLocation();
   const { setUser, profileCompletion } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [editRequested, setEditRequested] = useState(false);
-  const editing = editRequested || searchParams.get('edit') === '1';
-
-  function setEditing(value) {
-    setEditRequested(value);
-    if (!value && searchParams.has('edit')) {
-      const next = new URLSearchParams(searchParams);
-      next.delete('edit');
-      setSearchParams(next, { replace: true });
-    }
-  }
+  const section = searchParams.get('section') === 'privacy' ? 'privacy' : 'profile';
   const [success, setSuccess] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ status: 'loading', profile: null });
@@ -59,7 +49,11 @@ export default function ProfilePage() {
   function saved(profile) {
     setState({ status: 'ready', profile });
     setUser((current) => current ? { ...current, name: profile.name, email: profile.email } : current);
-    setEditing(false);
+    if (searchParams.has('edit')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('edit');
+      setSearchParams(next, { replace: true });
+    }
     setSuccess('Your profile was saved.');
   }
 
@@ -70,8 +64,9 @@ export default function ProfilePage() {
 
   return (
     <main className="container py-4 py-md-5 text-start" aria-labelledby="profile-heading">
-      <div className="row justify-content-center">
-        <div className="col-12 col-lg-9">
+      <div className="mp-settings">
+        <SettingsNav section={section} />
+        <div className="mp-settings__content">
           <Link to="/" className="d-inline-block mb-3">Back to home</Link>
           <h1 id="profile-heading" className="h2 mb-2">My profile</h1>
           <p className="text-body-secondary mb-4">
@@ -101,73 +96,23 @@ export default function ProfilePage() {
           {state.status === 'ready' && (
             <ProfileCompletionNotice
               completion={profileCompletion}
-              showAction={!editing}
-              onEdit={editing ? undefined : () => { setSuccess(''); setEditing(true); }}
+              showAction={false}
             />
           )}
 
-          <p><Link to="/account/password">Password settings</Link></p>
 
           {success && <InlineNotice tone="success" role="status">{success}</InlineNotice>}
 
-          {state.status === 'ready' && editing && (
-            <div className="card ">
-              <div className="card-body p-3 p-md-4">
-                <ProfileEditForm
-                  profile={state.profile}
-                  onSaved={saved}
-                  onCancel={() => setEditing(false)}
-                  onUnauthenticated={() => setState({ status: 'unauthenticated', profile: null })}
-                />
-              </div>
+          {state.status === 'ready' && (
+            <div className="mp-settings__panel">
+              <ProfileEditForm
+                profile={state.profile}
+                section={section}
+                focusName={searchParams.get('edit') === '1'}
+                onSaved={saved}
+                onUnauthenticated={() => setState({ status: 'unauthenticated', profile: null })}
+              />
             </div>
-          )}
-
-          {state.status === 'ready' && !editing && (
-            <article className="card ">
-              <div className="card-body p-3 p-md-4">
-                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                  <h2 className="h5 mb-0">Account details</h2>
-                  <button type="button" className="btn btn-outline-primary"
-                    onClick={() => { setSuccess(''); setEditing(true); }}>
-                    Edit profile
-                  </button>
-                </div>
-                <dl className="row mb-0">
-                  <dt className="col-12 col-sm-4 mb-1">Name</dt>
-                  <dd className="col-12 col-sm-8 mb-4 text-break">
-                    {state.profile.name.trim() || 'Not provided'}
-                  </dd>
-
-                  <dt className="col-12 col-sm-4 mb-1">Email</dt>
-                  <dd className="col-12 col-sm-8 mb-4 text-break">
-                    {state.profile.email || 'Not provided'}
-                  </dd>
-
-                  <dt className="col-12 col-sm-4 mb-1">Bio</dt>
-                  <dd className="col-12 col-sm-8 mb-4 text-break mp-preserve-lines">
-                    {state.profile.bio || 'No bio added yet.'}
-                  </dd>
-
-                  <dt className="col-12 col-sm-4 mb-1">Favorite genres</dt>
-                  <dd className="col-12 col-sm-8 mb-0">
-                    {state.profile.favorite_genres.length === 0 ? (
-                      'No favorite genres selected yet.'
-                    ) : (
-                      <ul className="list-unstyled d-flex flex-wrap gap-2 mb-0">
-                        {state.profile.favorite_genres.map((genre, index) => (
-                          <li key={genre + index}>
-                            <span className="mp-pill mp-pill--secondary">
-                              {GENRES[genre] ?? genre}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </dd>
-                </dl>
-              </div>
-            </article>
           )}
         </div>
       </div>

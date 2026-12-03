@@ -1,8 +1,12 @@
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import InlineNotice from '../components/ui/InlineNotice';
-import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
-import { createList, deleteList, getMyLists, updateList } from '../services/lists';
+import ListCover, { ListsNav } from '../components/ListCover';
+import Sheet from '../components/ui/Sheet';
+import Skeleton from '../components/ui/Skeleton';
+import { ToastContext } from '../context/ToastContext';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { createList, deleteList, getList, getMyLists, updateList } from '../services/lists';
 import MoviePagination from '../components/MoviePagination';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 import { useAuth } from '../hooks/useAuth';
@@ -10,7 +14,9 @@ import { completionFromError } from '../utils/profileCompletion';
 
 export default function MyListsPage() {
     const location = useLocation();
-    const { profileCompletion } = useAuth();
+    const toast = useContext(ToastContext);
+    const [params, setParams] = useSearchParams();
+    const { profileCompletion, user } = useAuth();
     const [completion, setCompletion] = useState(null);
     const [page, setPage] = useState(1);
     const [attempt, setAttempt] = useState(0);
@@ -47,6 +53,32 @@ export default function MyListsPage() {
         });
         return () => controller.abort();
     }, [page, attempt]);
+
+    const userId = user?.id;
+    const editId = params.get('edit');
+    useEffect(() => {
+        if (!editId || writeBlocked) return;
+        const controller = new AbortController();
+        getList(editId, 1, { signal: controller.signal }).then(({ data: list }) => {
+            if (controller.signal.aborted) return;
+            if (String(list.author?.id) !== String(userId)) {
+                setError('Only the list owner can edit this list.');
+                return;
+            }
+            setEditing(list.id);
+            setForm({ name: list.name, description: list.description ?? '', is_public: list.is_public });
+            setErrors({});
+        }).catch(() => {
+            if (!controller.signal.aborted) setError('This list could not be opened for editing.');
+        }).finally(() => {
+            if (!controller.signal.aborted) setParams((current) => {
+                const next = new URLSearchParams(current);
+                next.delete('edit');
+                return next;
+            }, { replace: true });
+        });
+        return () => controller.abort();
+    }, [editId, setParams, userId, writeBlocked]);
 
     function reload(nextPage = page) {
         setLoading(true);
@@ -95,7 +127,8 @@ export default function MyListsPage() {
             if (controller.signal.aborted) return;
             setEditing(null);
             setDeleting(null);
-            setSuccess(message);
+            if (toast) toast({ message });
+            else setSuccess(message);
             reload(nextPage);
         } catch (err) {
             if (controller.signal.aborted) return;
@@ -119,19 +152,19 @@ export default function MyListsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start" aria-labelledby="lists-heading">
-            <Link to="/" className="d-inline-block mb-3">Back to home</Link>
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
                 <h1 id="lists-heading" className="h2 mb-0">My Lists</h1>
                 <button type="button" className="btn btn-primary" disabled={busy || loading || writeBlocked}
-                    onClick={() => openForm()}>Create list</button>
+                    onClick={() => openForm()} aria-label="Create list">New list</button>
             </div>
+            <ListsNav />
             <ProfileCompletionNotice completion={completion ?? profileCompletion} />
             {success && <InlineNotice tone="success" role="status">{success}</InlineNotice>}
-            {error && deleting === null && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
+            {error && editing === null && deleting === null && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
             {editing !== null && (
-                <section className="card mb-4" aria-labelledby="list-form-heading">
-                    <div className="card-body">
-                        <h2 id="list-form-heading" className="h5">{editing === 'new' ? 'Create a list' : 'Edit list'}</h2>
+                <Sheet title={editing === 'new' ? 'Create a list' : 'Edit list'}
+                    busy={busy} onClose={() => setEditing(null)}>
+                        {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
                         <form onSubmit={save}>
                             <fieldset disabled={busy || writeBlocked}>
                                 <div className="mb-3">
@@ -146,9 +179,10 @@ export default function MyListsPage() {
                                     <textarea id="list-description" className="form-control" rows={3} value={form.description}
                                         aria-invalid={!!errors.description} aria-describedby={errors.description ? 'list-description-errors' : undefined}
                                         onChange={(event) => setForm({ ...form, description: event.target.value })} />
+                                    <p className="small text-body-secondary">{Array.from(form.description).length} / 5000</p>
                                     {errors.description && <div id="list-description-errors" className="mp-text-danger" role="alert">{errors.description.join(' ')}</div>}
                                 </div>
-                                <div className="form-check mb-3">
+                                <div className="form-check form-switch mb-3">
                                     <input id="list-public" type="checkbox" className="form-check-input" checked={form.is_public}
                                         onChange={(event) => setForm({ ...form, is_public: event.target.checked })} />
                                     <label htmlFor="list-public" className="form-check-label">Public - other signed-in users can view this list</label>
@@ -158,24 +192,18 @@ export default function MyListsPage() {
                                 <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
                             </fieldset>
                         </form>
-                    </div>
-                </section>
+                </Sheet>
             )}
-            {loading && <p role="status">Loading your lists...</p>}
-            {!loading && <button type="button" className="btn btn-outline-secondary mb-3" disabled={busy}
-                onClick={() => { setError(''); reload(); }}>Refresh lists</button>}
+            {loading && <Skeleton label="Loading your lists..." count={3} />}
+            {!loading && !result && error && <button type="button" className="btn btn-outline-secondary mb-3"
+                onClick={() => { setError(''); reload(); }}>Try again</button>}
             {!loading && result && (
                 <>
                     {result.data.length === 0 && <InlineNotice tone="info" role="status">You have no lists yet. Create your first list.</InlineNotice>}
                     <div className="row g-3">
                         {result.data.map((list) => (
                             <div key={list.id} className="col-12 col-md-6 col-lg-4">
-                                <article className="card h-100" aria-label={list.name}>
-                                    <div className="card-body d-flex flex-column">
-                                        <h2 className="h5 text-break"><Link to={`/lists/${list.id}`}>{list.name}</Link></h2>
-                                        <p className="text-break mp-preserve-lines">{list.description || 'No description.'}</p>
-                                        <p><span className={`mp-pill ${list.is_public ? 'mp-pill--success' : 'mp-pill--secondary'}`}>{list.is_public ? 'Public' : 'Private'}</span></p>
-                                        <p>{list.movie_count} movie(s)</p>
+                                <ListCover list={list}>
                                         <div className="mt-auto d-flex gap-2">
                                             <button type="button" className="btn btn-outline-primary" disabled={busy || writeBlocked || editing !== null || deleting !== null}
                                                 onClick={() => openForm(list)}>Edit</button>
@@ -185,7 +213,7 @@ export default function MyListsPage() {
                                         {deleting === list.id && (
                                             <ConfirmDialog
                                                 title={`Delete ${list.name}?`}
-                                                description="Deleting this list removes its entries."
+                                                description="The films stay in the catalog."
                                                 confirmLabel="Confirm delete"
                                                 busy={busy}
                                                 busyLabel="Deleting…"
@@ -196,8 +224,7 @@ export default function MyListsPage() {
                                                 {error && <p className="mp-text-danger" role="alert">{error}</p>}
                                             </ConfirmDialog>
                                         )}
-                                    </div>
-                                </article>
+                                </ListCover>
                             </div>
                         ))}
                     </div>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import ListCover, { ListsNav } from '../components/ListCover';
+import Skeleton from '../components/ui/Skeleton';
 import InlineNotice from '../components/ui/InlineNotice';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import { getPublicLists } from '../services/lists';
 
@@ -35,10 +37,10 @@ export default function PublicListsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link className="d-inline-block mb-3" to="/">Back to home</Link>
             <h1 className="h2 mb-4">Public movie lists</h1>
 
-            {!current && <p role="status">Loading public lists…</p>}
+            <ListsNav />
+            {!current && <Skeleton label="Loading public lists…" count={3} />}
             {current?.error && (
                 <InlineNotice tone="danger" role="alert">
                     <p>Could not load public lists. Please try again.</p>
@@ -54,22 +56,7 @@ export default function PublicListsPage() {
                     <div className="row g-3">
                         {response.data.map((list) => (
                             <div className="col-12 col-sm-6 col-lg-4" key={list.id}>
-                                <article className="card h-100">
-                                    <div className="card-body d-flex flex-column">
-                                        <h2 className="h5 text-break">
-                                            <Link to={`/lists/${encodeURIComponent(list.id)}`}>{list.name}</Link>
-                                        </h2>
-                                        <p className="small text-break">
-                                            By <Link to={`/users/${encodeURIComponent(list.author.id)}`}>{list.author.name}</Link>
-                                        </p>
-                                        <p className="text-break mp-preserve-lines">
-                                            {list.description || 'No description.'}
-                                        </p>
-                                        <p className="small text-body-secondary mt-auto mb-0">
-                                            {list.movie_count} {list.movie_count === 1 ? 'movie' : 'movies'}
-                                        </p>
-                                    </div>
-                                </article>
+                                <ListCover list={list} showAuthor />
                             </div>
                         ))}
                     </div>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useBeforeUnload } from 'react-router-dom';
+import ConfirmDialog from './ui/ConfirmDialog';
 import InlineNotice from './ui/InlineNotice';
 import { updateProfile } from '../services/profile';
 import {
@@ -24,7 +26,7 @@ function FieldErrors({ field, errors }) {
   );
 }
 
-export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthenticated }) {
+export default function ProfileEditForm({ profile, section, focusName, onSaved, onUnauthenticated }) {
   const [form, setForm] = useState(() => profileToForm(profile));
   const [sharing, setSharing] = useState(() => readActivitySharing(profile));
   const [errors, setErrors] = useState({});
@@ -32,9 +34,47 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
   const [saving, setSaving] = useState(false);
   const pending = useRef(null);
   const errorSummary = useRef(null);
+  const nameInput = useRef(null);
+  const navigate = useNavigate();
+  const [destination, setDestination] = useState(null);
+  const dirty = JSON.stringify(form) !== JSON.stringify(profileToForm(profile))
+    || Object.keys(changedActivitySharing(sharing, profile)).length > 0;
   const changingEmail = emailIsChanging(form, profile);
 
   useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    if (focusName && section === 'profile') nameInput.current?.focus();
+  }, [focusName, section]);
+
+  useBeforeUnload((event) => {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  useEffect(() => {
+    if (!dirty) return;
+    function confirmNavigation(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.('a[href]');
+      if (!link || link.target || link.hasAttribute('download')) return;
+      const next = new URL(link.href);
+      if (next.origin !== window.location.origin || next.pathname === window.location.pathname) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setDestination(next.pathname + next.search + next.hash);
+    }
+    document.addEventListener('click', confirmNavigation, true);
+    return () => document.removeEventListener('click', confirmNavigation, true);
+  }, [dirty]);
+
+  function discard() {
+    setForm(profileToForm(profile));
+    setSharing(readActivitySharing(profile));
+    setErrors({});
+    setMessage('');
+  }
 
   function change(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -93,7 +133,11 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
       const saved = await updateProfile(fields, {
         signal: controller.signal,
       });
-      if (!controller.signal.aborted) onSaved(saved);
+      if (!controller.signal.aborted) {
+        setForm(profileToForm(saved));
+        setSharing(readActivitySharing(saved));
+        onSaved(saved);
+      }
     } catch (error) {
       if (controller.signal.aborted) return;
       const status = error.response?.status;
@@ -128,9 +172,10 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
       </div>
 
       <fieldset disabled={saving}>
+        <div hidden={section === "privacy"}>
         <div className="mb-3">
           <label htmlFor="profile-name" className="form-label">Name</label>
-          <input {...inputProps('name')} type="text" autoComplete="name" required />
+          <input ref={nameInput} {...inputProps('name')} type="text" autoComplete="name" required />
           <FieldErrors field="name" errors={errors} />
         </div>
 
@@ -155,7 +200,7 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
         <div className="mb-3">
           <label htmlFor="profile-bio" className="form-label">Bio (optional)</label>
           <textarea {...inputProps('bio')} rows={4} />
-          <p className="form-text">Up to 500 characters. Leave blank to clear your bio.</p>
+          <p className="form-text">{Array.from(form.bio).length} / 500</p>
           <FieldErrors field="bio" errors={errors} />
         </div>
 
@@ -171,13 +216,13 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
             Clear all selections to remove your preferences.
           </p>
 
-          <div className="row g-2">
+          <p className="small">{form.favorite_genres.length} of 5</p>
+          <div className="d-flex flex-wrap gap-2">
             {GENRE_OPTIONS.map(({ id, label }) => (
-              <div key={id} className="col-12 col-sm-6">
-                <div className="form-check">
+              <div key={id} className="mp-genre-chip">
                   <input
                     type="checkbox"
-                    className="form-check-input"
+                    className="visually-hidden"
                     id={'genre-' + id}
                     checked={form.favorite_genres.includes(id)}
                     disabled={
@@ -194,7 +239,6 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
                   <label className="form-check-label" htmlFor={'genre-' + id}>
                     {label}
                   </label>
-                </div>
               </div>
             ))}
           </div>
@@ -202,7 +246,8 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
           <FieldErrors field="favorite_genres" errors={errors} />
         </fieldset>
 
-        <fieldset className="mb-4" aria-describedby="activity-sharing-help">
+        </div>
+        <fieldset className="mb-4" hidden={section === "profile"} aria-describedby="activity-sharing-help">
           <legend className="fs-6">Public activity privacy</legend>
 
           <p id="activity-sharing-help" className="form-text mt-0">
@@ -211,7 +256,7 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
             Your movie-page reviews remain public, and lists marked public remain accessible.
           </p>
 
-          <div className="form-check mb-2">
+          <div className="form-check form-switch mb-2">
             <input
               id="profile-share_activity"
               type="checkbox"
@@ -241,7 +286,7 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
             <legend className="visually-hidden">Activity categories</legend>
 
             {ACTIVITY_SHARING_CHOICES.map(({ field, label }) => (
-              <div key={field} className="form-check mb-2">
+              <div key={field} className="form-check form-switch mb-2">
                 <input
                   id={'profile-' + field}
                   type="checkbox"
@@ -261,15 +306,19 @@ export default function ProfileEditForm({ profile, onSaved, onCancel, onUnauthen
         </fieldset>
 
         <FieldErrors field="profile" errors={errors} />
-        <div className="d-flex flex-wrap gap-2">
+        {dirty && <div className="mp-settings__save d-flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary">
             {saving ? 'Saving…' : 'Save changes'}
           </button>
-          <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-            Cancel
+          <button type="button" className="btn btn-outline-secondary" onClick={discard}>
+            Discard changes
           </button>
-        </div>
+        </div>}
       </fieldset>
+      {destination && <ConfirmDialog title="Discard unsaved changes?"
+        confirmLabel="Discard changes"
+        onCancel={() => setDestination(null)}
+        onConfirm={() => navigate(destination)} />}
       {saving && <p role="status" className="mt-3">Saving your profile…</p>}
     </form>
   );

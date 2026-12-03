@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getPublicProfile, setUserFollow } from '../services/profile.js';
 import { useAuth } from '../hooks/useAuth.js';
-import ReviewSentiment from '../components/ReviewSentiment.jsx';
+import ListCover from '../components/ListCover';
+import PersonAvatar from '../components/PersonAvatar';
+import ReviewItem from '../components/movie/ReviewItem';
+import SegmentedTabs from '../components/ui/SegmentedTabs';
+import Skeleton from '../components/ui/Skeleton';
 
 export default function PublicProfilePage() {
     const { userId } = useParams();
@@ -17,6 +21,7 @@ function PublicProfile({ userId }) {
 }
 
 function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
+    const [tab, setTab] = useState("reviews");
     const [attempt, setAttempt] = useState(0);
     const [result, setResult] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -78,18 +83,28 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
             {current?.profile ? (
                 <>
                     <header className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-                        <div>
+                        <div className="mp-profile-hero d-flex gap-3">
+                          <PersonAvatar person={profile} />
+                          <div>
                             <h1 className="h2 text-break">{profile.name}</h1>
-                            <p className="mb-0" aria-live="polite">
+                            {profile.bio && <p className="mp-profile-bio text-break mp-preserve-lines">{profile.bio}</p>}
+                            <p className="d-flex flex-wrap gap-2 mb-0" aria-live="polite">
                                 <Link to={`/users/${encodeURIComponent(userId)}/followers`}>
                                     {profile.followers_count} followers
                                 </Link>
-                                {' · '}
                                 <Link to={`/users/${encodeURIComponent(userId)}/following`}>
                                     {profile.following_count} following
                                 </Link>
+                                <button type="button" className="btn btn-link p-0" onClick={() => setTab('reviews')}>
+                                    {profile.statistics?.reviews_count ?? profile.reviews.length} reviews
+                                </button>
+                                <button type="button" className="btn btn-link p-0" onClick={() => setTab('lists')}>
+                                    {profile.statistics?.public_lists_count ?? profile.public_lists.length} lists
+                                </button>
                             </p>
+                          </div>
                         </div>
+                        {ownProfile && <Link className="btn btn-outline-secondary" to="/profile?edit=1">Edit profile</Link>}
                         {!ownProfile && !authLoading && (authenticated ? (
                             <button type="button" className="btn btn-primary" disabled={saving || refreshing}
                                 aria-pressed={profile.is_following} onClick={toggleFollow}>
@@ -108,8 +123,12 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                             Could not refresh public reviews. Showing the last loaded profile.
                         </p>
                     )}
-                    <div className="row g-4">
-                        <section className="col-12 col-lg-7" aria-labelledby="public-reviews-heading">
+                    <div className="mb-4">
+                        <SegmentedTabs id="profile-activity" label="Public activity" active={tab} onChange={setTab}
+                            tabs={[{ value: 'reviews', label: 'Reviews' }, { value: 'lists', label: 'Lists' }]} />
+                    </div>
+                    <div role="tabpanel" id="profile-activity-panel" aria-labelledby={'profile-activity-' + tab}>
+                        {tab === 'reviews' ? <section aria-labelledby="public-reviews-heading">
                             <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
                                 <h2 id="public-reviews-heading" className="h4">
                                     Public reviews ({profile.statistics?.reviews_count ?? profile.reviews.length})
@@ -130,40 +149,31 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                                 separate from user star ratings.
                             </p>
                             {profile.reviews.length ? <div className="d-grid gap-3">
-                                {profile.reviews.map((review) => <article key={review.id} className="border rounded p-3">
-                                    <div className="d-flex flex-wrap justify-content-between gap-2">
-                                        <Link to={`/movies/local/${encodeURIComponent(review.movie_id)}`}>View movie</Link>
-                                        <strong>{review.rating} / 5</strong>
-                                    </div>
-                                    <p className="text-break mt-2 mb-0 mp-preserve-lines">{review.review_text || 'Rating only'}</p>
-                                    <ReviewSentiment review={review} />
-                                </article>)}
+                                {profile.reviews.map((review) => <div key={review.id} className="mp-profile-review">
+                                    <ReviewItem review={{ ...review, author: profile }} />
+                                    <Link to={`/movies/local/${encodeURIComponent(review.movie_id)}`}>View movie</Link>
+                                </div>)}
                             </div> : <p>No public reviews yet.</p>}
-                        </section>
-                        <section className="col-12 col-lg-5" aria-labelledby="public-lists-heading">
+                        </section> : <section aria-labelledby="public-lists-heading">
                             <h2 id="public-lists-heading" className="h4">Public lists ({profile.statistics?.public_lists_count ?? profile.public_lists.length})</h2>
                             {!authenticated && !authLoading && profile.public_lists.length > 0 && (
                                 <p id="public-list-sign-in" className="small text-body-secondary">
                                     Sign in to open a movie list.
                                 </p>
                             )}
-                            {profile.public_lists.length ? <div className="d-grid gap-3">
-                                {profile.public_lists.map((list) => <article key={list.id} className="border rounded p-3">
-                                    <Link className="text-break" to={`/lists/${encodeURIComponent(list.id)}`}
-                                        aria-describedby={!authenticated && !authLoading ? 'public-list-sign-in' : undefined}>
-                                        {list.name}
-                                    </Link>
-                                    {list.description && <p className="text-break mt-2">{list.description}</p>}
-                                    <p className="small mb-0">{list.movies_count} movies</p>
-                                </article>)}
+                            {profile.public_lists.length ? <div className="mp-profile-list-grid">
+                                {profile.public_lists.map((list) => (
+                                    <ListCover compact key={list.id} list={{ ...list, movie_count: list.movies_count, is_public: true }}
+                                        linkDescription={!authenticated && !authLoading ? 'public-list-sign-in' : undefined} />
+                                ))}
                             </div> : <p>No public lists yet.</p>}
-                        </section>
+                        </section>}
                     </div>
                 </>
             ) : (
                 <>
                     <h1 className="h2">Public profile</h1>
-                    {!current && <p role="status">Loading profile…</p>}
+                    {!current && <Skeleton label="Loading profile…" />}
                     {current?.missing && <p role="alert">Profile not found.</p>}
                     {current && !current.missing && (
                         <>
