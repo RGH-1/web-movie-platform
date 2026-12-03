@@ -83,7 +83,7 @@ export default function AdminUsersPage() {
     const response = current?.response;
 
     return (
-        <main className="container py-4 py-md-5 text-start">
+        <main className="container py-4 py-md-5 text-start mp-admin">
             <h1 className="h2 mt-3">User management</h1>
             <AdminNavigation />
             {status !== 403 && (
@@ -120,25 +120,17 @@ export default function AdminUsersPage() {
                 </ConfirmDialog>
             )}
             {selected?.status === 'disabled' && (
-                <InlineNotice tone="warning" as="section" className="text-break" role={null} aria-labelledby="admin-user-confirmation">
-                    <h2 className="h5" id="admin-user-confirmation">
-                        Enable {selected.name}?
-                    </h2>
+                <ConfirmDialog title={'Enable ' + selected.name + '?'}
+                    description="This user will be able to sign in again."
+                    confirmLabel="Confirm enable"
+                    busy={busy} onConfirm={confirmChange} onCancel={() => setSelected(null)}>
                     {selected.email && <p>{selected.email}</p>}
-                    <p>This user will be able to sign in again.</p>
                     {changeError && <p role="alert" className="mp-text-danger">{changeError}</p>}
-                    <div className="d-flex flex-wrap gap-2">
-                        <button type="button" className="btn btn-primary"
-                            onClick={confirmChange} disabled={busy}>
-                            {busy ? 'Saving…' : 'Confirm enable'}
-                        </button>
-                        <button type="button" className="btn btn-outline-dark" disabled={busy} onClick={() => setSelected(null)}>Cancel</button>
-                    </div>
-                </InlineNotice>
+                </ConfirmDialog>
             )}
             {response?.data.length === 0 && <p role="status">No users found.</p>}
             {response?.data.length > 0 && (
-                <div className="table-responsive">
+                <div className="table-responsive mp-admin-panel" tabIndex={0} role="region" aria-label="User accounts table">
                     <table className="table align-middle">
                         <caption className="visually-hidden">User accounts</caption>
                         <thead>
@@ -156,7 +148,7 @@ export default function AdminUsersPage() {
                                     </th>
                                     <td>{user.is_admin ? 'Administrator' : 'Member'}</td>
                                     <td>
-                                        {user.status === 'enabled' ? 'Enabled' : 'Disabled'}
+                                        <span className={'mp-pill ' + (user.status === 'enabled' ? 'mp-pill--success' : 'mp-pill--secondary')}>{user.status === 'enabled' ? 'Enabled' : 'Disabled'}</span>
                                         {user.disabled_at && <small className="d-block text-body-secondary">
                                             {new Date(user.disabled_at).toLocaleDateString()}
                                         </small>}

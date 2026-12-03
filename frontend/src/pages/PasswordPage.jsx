@@ -1,3 +1,4 @@
+import AuthPosters from '../components/AuthPosters';
 import { useEffect, useRef, useState } from 'react';
 import SettingsNav from "../components/SettingsNav";
 import Skeleton from "../components/ui/Skeleton";
@@ -125,9 +126,9 @@ function PasswordForm({ mode }) {
     const showForm = changing ? profile?.has_local_password === true : resetting ? reset.valid : !success;
     return (
         <main className="container py-4 py-md-5 text-start">
-            <div className={changing ? "mp-settings" : "row justify-content-center"}>
+            <div className={changing ? "mp-settings" : "mp-auth__layout"}>
               {changing && <SettingsNav section="password" />}
-              <div className={changing ? "mp-settings__content" : "col-12 col-md-8 col-lg-6"}>
+              <div className={changing ? "mp-settings__content" : "mp-auth__form"}>
                 <h1 className="h2">{title}</h1>
                 <p>This manages your movie-platform password. Your Google, Facebook, or GitHub password stays with that provider.</p>
                 {loading && <Skeleton label="Loading password settings..." />}
@@ -163,7 +164,7 @@ function PasswordForm({ mode }) {
                 {retryAt && <p role="status">Please wait. The form will become available automatically.</p>}
                 {changing && profile?.has_local_password && <p className="mt-3"><Link to="/forgot-password">Forgot your app password?</Link></p>}
                 <p className="mt-3"><Link to={changing ? '/profile' : '/login'}>{changing ? 'Back to profile' : 'Back to login'}</Link></p>
-            </div></div>
+            </div>{!changing && <AuthPosters />}</div>
         </main>
     );
 }

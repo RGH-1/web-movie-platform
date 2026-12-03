@@ -25,6 +25,8 @@ import './styles/components/title.css';
 import './styles/components/reviews.css';
 import './styles/components/personal.css';
 import './styles/components/together.css';
+import './styles/components/utility.css';
+import AppErrorBoundary from './components/AppErrorBoundary';
 import App from './App.jsx';
 
 
@@ -34,7 +36,7 @@ createRoot(document.getElementById('root')).render(
             <AuthProvider>
                 <ToastProvider>
                     <WelcomeToast />
-                    <App />
+                    <AppErrorBoundary><App /></AppErrorBoundary>
                 </ToastProvider>
             </AuthProvider>
         </BrowserRouter>

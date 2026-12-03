@@ -1,5 +1,6 @@
+import NotFoundPage from './pages/NotFoundPage';
 import { lazy } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
@@ -103,12 +104,7 @@ function App() {
 
                 <Route
                     path="*"
-                    element={
-                        <main className="container py-5">
-                            <h1 className="fs-2">Page not found</h1>
-                            <Link to="/">Go home</Link>
-                        </main>
-                    }
+                    element={<NotFoundPage />}
                 />
             </Route>
         </Routes>

@@ -42,7 +42,7 @@ export default function AdminDashboardPage() {
     }
 
     return (
-        <main className="container py-4 py-md-5 text-start">
+        <main className="container py-4 py-md-5 text-start mp-admin">
             <h1 className="h2 my-3">Admin dashboard</h1>
             <AdminNavigation />
             {!current && <Skeleton variant="table-row" count={4} label="Loading dashboard…" />}
@@ -70,9 +70,9 @@ function DashboardMetrics({ data }) {
                     ['Total reviews', data.kpis.total_reviews],
                 ].map(([label, value]) => (
                     <div className="col" key={label}>
-                        <dl className="card card-body h-100 mb-0">
+                        <dl className="mp-admin-kpi h-100 mb-0">
                             <dt className="text-body-secondary">{label}</dt>
-                            <dd className="fs-2 fw-semibold mb-0">{count.format(value)}</dd>
+                            <dd className="mp-admin-kpi__number mb-0">{count.format(value)}</dd>
                         </dl>
                     </div>
                 ))}
@@ -98,7 +98,11 @@ function DashboardMetrics({ data }) {
                     columns={['Genre', 'Engagements']}
                     rows={data.popular_genres.map((genre) => ({
                         key: genre.genre_id ?? genre.genre_name,
-                        cells: [genre.genre_name, count.format(genre.engagement_count)],
+                        cells: [genre.genre_name, <div key="engagements">
+                            {count.format(genre.engagement_count)}
+                            <progress className="mp-admin-genre-bar" aria-hidden="true"
+                                value={genre.engagement_count} max={Math.max(1, ...data.popular_genres.map((row) => row.engagement_count))} />
+                        </div>],
                     }))}
                     empty="No genre engagement has been recorded."
                 />
@@ -125,8 +129,8 @@ function DashboardMetrics({ data }) {
 function DashboardTable({ title, id, width, columns, rows, empty }) {
     return (
         <section className={`col-12 ${width}`} aria-labelledby={id}>
-            <div className="card h-100">
-                <div className="card-body">
+            <div className="mp-admin-panel h-100">
+                <div className="mp-admin-panel__body">
                     <h2 className="h5 mb-3" id={id}>{title}</h2>
                     {rows.length === 0 ? (
                         <p className="text-body-secondary mb-0">{empty}</p>

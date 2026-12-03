@@ -1,3 +1,4 @@
+import AuthPosters from '../components/AuthPosters';
 import { useState } from "react";
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -62,6 +63,7 @@ function Login() {
     const listReturnTo = /^\/lists\/(?:public|[1-9][0-9]{0,18})$/.test(from?.pathname)
         ? `${from.pathname}${from.search ?? ""}`
         : undefined;
+    const [showPassword, setShowPassword] = useState(false);
     const [form, setForm] = useState({
         email: "",
         password: "",
@@ -196,11 +198,11 @@ function Login() {
     }
 
     return (
-        <main className="container py-4 py-md-5">
-            <div className="row justify-content-center">
-                <div className="col-12 col-sm-10 col-md-8 col-lg-6">
-                    <div className="card">
-                        <div className="card-body p-4 p-md-5">
+        <main className="container py-4 py-md-5 mp-auth">
+            <div className="mp-auth__layout">
+                <div className="mp-auth__form">
+                    <div className="mp-auth__panel">
+                        <div className="mp-auth__panel-body">
                             <h1 className="fs-2 mb-2">Welcome back</h1>
 
                             <p className="text-body-secondary mb-4">
@@ -208,7 +210,6 @@ function Login() {
                             </p>
 
                             {location.state?.passwordSuccess && <InlineNotice tone="success" role="status">{location.state.passwordSuccess}</InlineNotice>}
-                            <p><Link to="/forgot-password">Forgot password?</Link></p>
 
                             {displayedError && (
                                 <InlineNotice
@@ -247,17 +248,15 @@ function Login() {
                                 </div>
 
                                 <div className="mb-4 text-start">
-                                    <label
-                                        htmlFor="login-password"
-                                        className="form-label"
-                                    >
-                                        Password
-                                    </label>
-
+                                    <div className="d-flex flex-wrap justify-content-between gap-2">
+                                        <label htmlFor="login-password" className="form-label">Password</label>
+                                        <Link to="/forgot-password">Forgot password?</Link>
+                                    </div>
+                                    <div className="input-group">
                                     <input
                                         id="login-password"
                                         name="password"
-                                        type="password"
+                                        type={showPassword ? "text" : "password"}
                                         autoComplete="current-password"
                                         className={`form-control ${errors.password ? "is-invalid" : ""}`}
                                         value={form.password}
@@ -265,8 +264,14 @@ function Login() {
                                         disabled={loading}
                                     />
 
+                                        <button type="button" className="btn btn-outline-secondary"
+                                            aria-controls="login-password" aria-pressed={showPassword}
+                                            onClick={() => setShowPassword((shown) => !shown)}>
+                                            {showPassword ? 'Hide' : 'Show'} password
+                                        </button>
+                                    </div>
                                     {errors.password && (
-                                        <div className="invalid-feedback">
+                                        <div className="invalid-feedback d-block">
                                             {errors.password}
                                         </div>
                                     )}
@@ -300,6 +305,7 @@ function Login() {
                         </div>
                     </div>
                 </div>
+                <AuthPosters />
             </div>
         </main>
     );

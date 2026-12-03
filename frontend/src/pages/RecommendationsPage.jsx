@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import MovieCard from '../components/MovieCard';
+import PosterCard from '../components/movie/PosterCard';
+import PosterGrid from '../components/ui/PosterGrid';
+import EmptyState from '../components/ui/EmptyState';
+import Skeleton from '../components/ui/Skeleton';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 import { getRecommendations, resolveRecommendationCity } from '../services/recommendations';
 import { completionFromError } from '../utils/profileCompletion';
@@ -89,13 +92,15 @@ export default function RecommendationsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link to="/">Back to home</Link>
-            <h1 className="h2 mt-3">Recommendations</h1>
+            <h1 className="h2">{response?.meta.personalization === 'personalized' ? 'Picked for you' : 'Popular picks'}</h1>
+            {response && <p className="text-body-secondary">{response.meta.personalization === 'personalized'
+                ? 'Based on your ratings, watched history and favorite genres.' : 'Popular films to explore while we learn what you like.'}</p>}
 
             {completion ? <ProfileCompletionNotice completion={completion} /> : (
                 <>
-                    <fieldset className="border rounded p-3 mb-4" disabled={locating}>
-                        <legend className="h5 float-none w-auto px-1">Location for weather</legend>
+                    <details className="mp-location mb-3">
+                      <summary className="btn btn-outline-secondary">Location for weather</summary>
+                      <fieldset className="mp-location__panel" disabled={locating}>
                         <div className="d-flex flex-wrap gap-2 mb-3">
                             <button type="button" className="btn btn-outline-primary" onClick={useDeviceLocation}>
                                 Use my location
@@ -115,10 +120,11 @@ export default function RecommendationsPage() {
                                 <button type="submit" className="btn btn-outline-primary">Use city</button>
                             </div>
                         </form>
-                    </fieldset>
+                      </fieldset>
+                    </details>
                     {locating && <p role="status">Waiting for device location…</p>}
                     {locationError && <p className="text-body-secondary" role="status">{locationError}</p>}
-                    {!current && <p role="status">Loading recommendations…</p>}
+                    {!current && <Skeleton variant="poster" count={6} label="Loading recommendations…" />}
                     {current?.error && (
                         <InlineNotice tone="danger" role="alert">
                             <p>{current.error.response?.status === 429
@@ -138,7 +144,7 @@ export default function RecommendationsPage() {
                                         disabled={locating} onClick={retry}>Retry city lookup</button>
                                 </InlineNotice>
                             ) : weather.status === 'available' ? (
-                                <p className="text-break">
+                                <p className="mp-weather-chip text-break">
                                     <strong>Weather for {place}</strong>{' · '}
                                     <span className="text-capitalize">{weather.condition}</span>{' · '}
                                     {weather.temperature_c} °C <span className="small">(<a href="https://open-meteo.com/">Open-Meteo</a>)</span>
@@ -149,12 +155,12 @@ export default function RecommendationsPage() {
                                     : 'Showing recommendations without location.'}</p>
                             )}
 
-                            <h2 className="h4">{response.meta.personalization === 'personalized'
-                                ? 'Picked for you' : 'General recommendations'}</h2>
                             {response.data.length > 0 && response.meta.warnings.some((warning) => warning !== 'WEATHER_UNAVAILABLE') && (
-                                <p className="text-body-secondary">Some recommendation sources are temporarily unavailable.</p>
+                                <InlineNotice tone="warning">Some recommendation sources are temporarily unavailable.</InlineNotice>
                             )}
-                            {response.data.length === 0 ? (
+                            {response.data.length === 0 ? response.meta.empty_reason !== 'sources_unavailable' ? (
+                                <EmptyState heading="No eligible movies to recommend yet." description="Rate a few films or pick favorite genres so we can suggest more." action={<Link to="/profile?edit=1">Edit profile</Link>} />
+                            ) : (
                                 <InlineNotice tone="info" role="status">
                                     <p className="mb-0">{response.meta.empty_reason === 'sources_unavailable'
                                         ? 'Recommendation sources are temporarily unavailable.' : 'No eligible movies to recommend yet.'}</p>
@@ -164,24 +170,18 @@ export default function RecommendationsPage() {
                                     )}
                                 </InlineNotice>
                             ) : (
-                                <div className="row g-4">
-                                    {response.data.map((movie) => (
-                                        <div className="col-12 col-sm-6 col-lg-4" key={movie.local_movie_id ?? `tmdb-${movie.tmdb_id}`}>
-                                            <MovieCard movie={movie}>
-                                                {movie.recommendation.reasons.length > 0 && (
-                                                    <div className="small">
-                                                        <h3 className="h6">Why this movie</h3>
-                                                        <ul className="ps-3 mb-2">
-                                                            {movie.recommendation.reasons.map(({ code, message }) => (
-                                                                <li key={code}>{message}</li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                )}
-                                            </MovieCard>
-                                        </div>
-                                    ))}
-                                </div>
+                                <PosterGrid label="Recommended films">
+                                    {response.data.map((movie) => {
+                                        const [first, ...rest] = movie.recommendation.reasons;
+                                        return <div key={movie.local_movie_id ?? 'tmdb-' + movie.tmdb_id}>
+                                            <PosterCard movie={movie} reason={first?.message} />
+                                            {rest.length > 0 && <details className="mp-rec-reasons">
+                                                <summary>+{rest.length} more</summary>
+                                                <ul>{rest.map(({ code, message }) => <li key={code}>{message}</li>)}</ul>
+                                            </details>}
+                                        </div>;
+                                    })}
+                                </PosterGrid>
                             )}
                         </>
                     )}
