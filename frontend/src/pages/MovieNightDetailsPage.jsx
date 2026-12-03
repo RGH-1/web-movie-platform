@@ -2,6 +2,9 @@ import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import InlineNotice from '../components/ui/InlineNotice';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import Stub from '../components/ui/Stub';
+import Sheet from '../components/ui/Sheet';
+import MovieNightWinnerPoster from '../components/MovieNightWinnerPoster';
 import MovieNightError from '../components/MovieNightError';
 import MovieNightForm from '../components/MovieNightForm';
 import { cancelMovieNight, getInvitations, getMovieNight } from '../services/movieNights';
@@ -26,7 +29,6 @@ function MovieNightDetails({ nightId }) {
     const [mode, setMode] = useState(null);
     const [cancelling, setCancelling] = useState(false);
     const [exporting, setExporting] = useState(false);
-    const [tool, setTool] = useState(null);
     const [notice, setNotice] = useState(state?.movieNightCreated ? 'Movie night created.' : '');
     const mutation = useRef(null);
 
@@ -130,12 +132,12 @@ function MovieNightDetails({ nightId }) {
                 onAccepted={() => { setInvitation(null); setReadError(null); setAttempt((value) => value + 1); }} />}
             {night && (
                 <>
-                    {mode === 'edit' && <MovieNightForm night={night} onCancel={() => setMode(null)}
+                    {mode === 'edit' && <Sheet title="Edit movie night" onClose={() => setMode(null)}><MovieNightForm inSheet night={night} onCancel={() => setMode(null)}
                         onSaved={(updated) => {
                             setNight(updated);
                             setMode(null);
                             setNotice('Movie night saved.');
-                        }} />}
+                        }} /></Sheet>}
                     {mode === 'cancel' && (
                         <ConfirmDialog
                             title="Cancel this movie night?"
@@ -151,33 +153,30 @@ function MovieNightDetails({ nightId }) {
                         </ConfirmDialog>
                     )}
 
-                    <div className="row g-4">
-                        <section className="col-12 col-lg-8" aria-labelledby="night-overview">
-                            <h2 id="night-overview" className="h4">Event details</h2>
+                    {night.status === 'cancelled' && <InlineNotice tone="warning" role="status">This movie night is cancelled.</InlineNotice>}
+                    <div className="mb-4">
+                        <Stub tone={night.status === 'cancelled' ? 'neutral' : 'rose'} date={night.starts_at}
+                            timeZone={night.timezone} entityId={night.id} title="Event details">
                             {night.description && <p className="text-break mp-preserve-lines">{night.description}</p>}
-                            <dl className="row mb-0">
-                                <dt className="col-sm-4">Organizer</dt>
-                                <dd className="col-sm-8 text-break"><Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link></dd>
-                                <dt className="col-sm-4">Status</dt>
-                                <dd className="col-sm-8">{movieNightStatus[night.status]}</dd>
-                                <dt className="col-sm-4">Scheduled time</dt>
-                                <dd className="col-sm-8"><time dateTime={night.starts_at}>{formatMovieNightStart(night)} ({night.timezone})</time></dd>
-                                <dt className="col-sm-4">Participants</dt>
-                                <dd className="col-sm-8">{night.summaries.participants.count} confirmed, excluding the organizer</dd>
-                                {night.location && <><dt className="col-sm-4">Location</dt><dd className="col-sm-8 text-break">{night.location}</dd></>}
-                                {meeting && <><dt className="col-sm-4">Meeting link</dt><dd className="col-sm-8">
+                            <dl className="mp-night-meta mb-0">
+                                <dt>Organizer</dt>
+                                <dd className="text-break"><Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link></dd>
+                                <dt>Status</dt>
+                                <dd>{movieNightStatus[night.status]}</dd>
+                                <dt>Scheduled time</dt>
+                                <dd><time dateTime={night.starts_at}>{formatMovieNightStart(night)} ({night.timezone})</time></dd>
+                                <dt>Participants</dt>
+                                <dd>{night.summaries.participants.count} confirmed, excluding the organizer</dd>
+                                {night.location && <><dt>Location</dt><dd className="text-break">{night.location}</dd></>}
+                                {meeting && <><dt>Meeting link</dt><dd>
                                     <a href={meeting} target="_blank" rel="noreferrer">Open meeting link</a>
                                 </dd></>}
-                                {winner && <><dt className="col-sm-4">Winning movie</dt><dd className="col-sm-8 text-break">
-                                    {winner.is_active ? <Link to={`/movies/local/${winner.local_movie_id}`}>{winner.title}</Link> : winner.title}
-                                </dd></>}
                             </dl>
-                        </section>
-                        <aside className="col-12 col-lg-4" aria-labelledby="night-tools">
-                            <h2 id="night-tools" className="h4">Movie night tools</h2>
-
+                        </Stub>
+                    </div>
+                    <div className="d-flex flex-wrap align-items-start gap-3 mb-4">
                             <section
-                                className="card mb-3"
+                                className="mp-night-panel"
                                 aria-labelledby="night-calendar-title"
                             >
                                 <div className="card-body">
@@ -203,11 +202,24 @@ function MovieNightDetails({ nightId }) {
                                     </p>
                                 </div>
                             </section>
-                            <div className="d-flex flex-wrap gap-2 mb-3"><button type="button" className="btn btn-outline-primary" onClick={() => setTool(tool === 'invitations' ? null : 'invitations')}>Invitations</button><button type="button" className="btn btn-outline-primary" onClick={() => setTool(tool === 'shortlist' ? null : 'shortlist')}>Shortlist and voting</button></div>
-                            {tool === 'invitations' && <MovieNightInvitations nightId={night.id} organizer={{ ...night.organizer, viewer_role: night.viewer_role }}
-                                status={night.status} onAccepted={() => setAttempt((value) => value + 1)} />}
-                            {tool === 'shortlist' && <MovieNightShortlist night={night} onFinalized={() => setAttempt((value) => value + 1)} />}
-                            <div className="list-group"><div className="list-group-item d-flex flex-wrap justify-content-between gap-2">Watch room <Link className="btn btn-sm btn-outline-primary" to={`/movie-nights/${night.id}/watch-room`}>Open watch room</Link></div></div>
+                        <Link className="btn btn-outline-secondary" to={'/movie-nights/' + night.id + '/watch-room'}>Open watch room</Link>
+                    </div>
+                    <div className="row g-4">
+                        <section className="col-12 col-lg-8" aria-label="Vote board">
+                            {winner && <div className="mp-night-panel d-flex gap-3 align-items-center mb-3">
+                                <MovieNightWinnerPoster key={winner.local_movie_id} movie={winner} />
+                                <div><h2 className="h5">Winning movie</h2>
+                                    {winner.is_active ? <Link to={'/movies/local/' + winner.local_movie_id}>{winner.title}</Link> : winner.title}
+                                </div>
+                            </div>}
+                            {night.status !== 'draft' && <MovieNightShortlist night={night} onFinalized={() => setAttempt((value) => value + 1)} />}
+                        </section>
+
+                        <aside className="col-12 col-lg-4" aria-labelledby="night-tools">
+                            <h2 id="night-tools" className="h4">Movie night tools</h2>
+
+                            <MovieNightInvitations nightId={night.id} organizer={{ ...night.organizer, viewer_role: night.viewer_role }}
+                                status={night.status} onAccepted={() => setAttempt((value) => value + 1)} />
                         </aside>
                     </div>
                 </>

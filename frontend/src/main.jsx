@@ -24,6 +24,7 @@ import './styles/components/home.css';
 import './styles/components/title.css';
 import './styles/components/reviews.css';
 import './styles/components/personal.css';
+import './styles/components/together.css';
 import App from './App.jsx';
 
 

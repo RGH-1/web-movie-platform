@@ -92,7 +92,18 @@ beforeEach(() => {
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
 
-    api.defaults.adapter = vi.fn((config) => respond(config));
+    api.defaults.adapter = vi.fn((config) => {
+        if (config.url.endsWith('/invitations')) return Promise.resolve(response(config, {
+            data: { pending: [], accepted: [], declined: [] },
+        }));
+        if (config.url.endsWith('/candidates')) return Promise.resolve(response(config, {
+            data: { candidates: [], total_votes: 0, voting_open: false },
+        }));
+        if (/[/](followers|following)$/.test(config.url)) return Promise.resolve(response(config, {
+            data: [], meta: { current_page: 1, last_page: 1 },
+        }));
+        return respond(config);
+    });
 });
 
 afterEach(() => {
@@ -126,10 +137,10 @@ it('exports current participant details through the existing service', async () 
 
     await screen.findByText(/Calendar file prepared/);
 
-    expect(api.defaults.adapter).toHaveBeenCalledTimes(2);
-    expect(api.defaults.adapter.mock.calls[1][0])
+    expect(api.defaults.adapter.mock.calls.filter(([request]) => request.url === apiPath)).toHaveLength(2);
+    expect(api.defaults.adapter.mock.calls.filter(([request]) => request.url === apiPath)[1][0])
         .toMatchObject({ method: 'get', url: apiPath });
-    expect(api.defaults.adapter.mock.calls[1][0].signal)
+    expect(api.defaults.adapter.mock.calls.filter(([request]) => request.url === apiPath)[1][0].signal)
         .toBeInstanceOf(AbortSignal);
 
     expect(downloadCalendar).toHaveBeenCalledWith(
@@ -218,7 +229,7 @@ it('disables calendar export while editing or confirming cancellation', async ()
         name: 'Keep movie night',
     }));
     expect(calendar).toBeEnabled();
-    expect(api.defaults.adapter).toHaveBeenCalledTimes(1);
+    expect(api.defaults.adapter.mock.calls.filter(([request]) => request.url === apiPath)).toHaveLength(1);
 });
 
 it('removes stale details when participant access is revoked', async () => {
