@@ -172,7 +172,7 @@ export default function HomePage() {
 
     useEffect(() => {
         const previousTitle = document.title;
-        document.title = 'Home · Movie Platform';
+        document.title = 'Home · BingeIt.';
         return () => { document.title = previousTitle; };
     }, []);
 

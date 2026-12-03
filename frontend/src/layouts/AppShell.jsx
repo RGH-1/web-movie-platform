@@ -268,7 +268,7 @@ export default function AppShell() {
             <a className="mp-shell__skip" href="#main-content">Skip to content</a>
             <header className="mp-shell__header">
                 <div className="mp-shell__wrap mp-shell__bar">
-                    <Link className="mp-shell__wordmark" to="/">Movie Platform</Link>
+                    <Link className="mp-shell__wordmark" to="/">Binge<span>It.</span></Link>
                     <nav className="mp-shell__nav" aria-label="Main">
                         {desktopLinks.map(({ to, label, end }) => (
                             <NavLink
