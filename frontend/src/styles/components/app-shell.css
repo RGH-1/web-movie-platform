@@ -50,9 +50,13 @@
 
 .mp-shell__wordmark {
   justify-self: start;
-  font: 700 1.25rem / 1 var(--mp-narrow);
+  font: 700 1.5rem / 1 var(--mp-narrow);
   white-space: nowrap;
   color: var(--mp-on-shell);
+}
+
+.mp-shell__wordmark span {
+  color: var(--mp-butter);
 }
 
 .mp-shell__wordmark:hover {

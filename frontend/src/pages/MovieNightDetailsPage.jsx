@@ -86,7 +86,7 @@ function MovieNightDetails({ nightId }) {
     const winner = night?.winning_movie;
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link to="/movie-nights">Back to My Movie Nights</Link>
+            <Link className="btn btn-outline-secondary" to="/movie-nights">Back to My Movie Nights</Link>
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
                 <h1 className="h2 text-break mb-0">{night?.title ?? 'Movie night details'}</h1>
                 {night && !mode && (
@@ -174,15 +174,16 @@ function MovieNightDetails({ nightId }) {
                             </dl>
                         </Stub>
                     </div>
-                    <div className="d-flex flex-wrap align-items-start gap-3 mb-4">
+                    <div className="row g-4">
+                        <div className="col-12 col-lg-8">
                             <section
-                                className="mp-night-panel"
+                                className="mp-night-panel mb-3"
                                 aria-labelledby="night-calendar-title"
                             >
                                 <div className="card-body">
-                                    <h3 id="night-calendar-title" className="h5">
+                                    <h2 id="night-calendar-title" className="h5">
                                         Calendar export
-                                    </h3>
+                                    </h2>
 
                                     <MovieNightCalendarAction
                                         night={night}
@@ -202,10 +203,6 @@ function MovieNightDetails({ nightId }) {
                                     </p>
                                 </div>
                             </section>
-                        <Link className="btn btn-outline-secondary" to={'/movie-nights/' + night.id + '/watch-room'}>Open watch room</Link>
-                    </div>
-                    <div className="row g-4">
-                        <section className="col-12 col-lg-8" aria-label="Vote board">
                             {winner && <div className="mp-night-panel d-flex gap-3 align-items-center mb-3">
                                 <MovieNightWinnerPoster key={winner.local_movie_id} movie={winner} />
                                 <div><h2 className="h5">Winning movie</h2>
@@ -213,9 +210,10 @@ function MovieNightDetails({ nightId }) {
                                 </div>
                             </div>}
                             {night.status !== 'draft' && <MovieNightShortlist night={night} onFinalized={() => setAttempt((value) => value + 1)} />}
-                        </section>
+                        </div>
 
                         <aside className="col-12 col-lg-4" aria-labelledby="night-tools">
+                            <Link className="btn btn-outline-secondary mb-3" to={'/movie-nights/' + night.id + '/watch-room'}>Open watch room</Link>
                             <h2 id="night-tools" className="h4">Movie night tools</h2>
 
                             <MovieNightInvitations nightId={night.id} organizer={{ ...night.organizer, viewer_role: night.viewer_role }}

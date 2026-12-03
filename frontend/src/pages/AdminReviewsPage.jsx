@@ -93,8 +93,8 @@ export default function AdminReviewsPage() {
     if (status === 401) return <Navigate to="/login" replace state={{ from: location }} />;
 
     return (
-        <main className="container py-4 py-md-5 text-start mp-admin">
-            <h1 className="h2 mt-3">Review moderation</h1>
+        <main className="container pt-3 pb-4 pb-md-5 text-start mp-admin">
+            <h1 className="h2 mb-3">Review moderation</h1>
             <AdminNavigation />
             {status !== 403 && (
                 <div className="d-flex flex-wrap align-items-end gap-3 mb-4">

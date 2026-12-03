@@ -249,7 +249,7 @@ export default function MovieDiscovery() {
 
     useEffect(() => {
         const previousTitle = document.title;
-        document.title = 'Discover · Movie Platform';
+        document.title = 'Discover · BingeIt.';
         return () => { document.title = previousTitle; };
     }, []);
 

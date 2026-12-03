@@ -125,7 +125,7 @@ export default function MovieDetailsPage({ movie, actions, notice, ticket, revie
 
     useEffect(() => {
         const previous = document.title;
-        document.title = (year ? title + ' (' + years.format(year) + ')' : title) + ' · Movie Platform';
+        document.title = (year ? title + ' (' + years.format(year) + ')' : title) + ' · BingeIt.';
         return () => { document.title = previous; };
     }, [title, year]);
 

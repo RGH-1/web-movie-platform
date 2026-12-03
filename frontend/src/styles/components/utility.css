@@ -15,7 +15,7 @@
 .mp-admin-panel { border: 1px solid var(--mp-rule); background: var(--mp-surface); border-radius: var(--mp-r-md); }
 .mp-admin-panel__body { padding: var(--mp-3); }
 .mp-admin-kpi { padding-block: var(--mp-3); border-block: 1px solid var(--mp-rule); }
-.mp-admin-kpi__number { font: 700 clamp(2.5rem, 6vw, 4rem)/1.1 var(--mp-narrow); font-variant-numeric: tabular-nums; }
+.mp-admin-kpi__number { font: 700 2rem/1 var(--mp-narrow); font-variant-numeric: tabular-nums; }
 .mp-admin-genre-bar { display: block; width: 100%; height: .5rem; accent-color: var(--mp-sea); }
 .mp-admin-review__excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--mp-text-2); overflow-wrap: anywhere; }
 .mp-auth__layout { display: grid; align-items: center; gap: var(--mp-5); }

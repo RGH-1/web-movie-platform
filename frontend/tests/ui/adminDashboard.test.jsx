@@ -63,15 +63,15 @@ it('requests the dashboard and displays backend values and ordering', async () =
     expect(within(watched).getByRole('row', { name: 'Arrival 12' })).toBeInTheDocument();
     expect(within(screen.getByRole('table', { name: 'Highest rated movies' }))
         .getByRole('row', { name: 'Dune 4.75 3' })).toBeInTheDocument();
-    expect(within(screen.getByRole('table', { name: 'Popular genres' }))
-        .getByRole('row', { name: 'Science Fiction 15' })).toBeInTheDocument();
-    const activity = screen.getByRole('table', { name: 'Recent activity' });
-    expect(within(activity).getByRole('row', { name: /Morgan Marked as watched Dune/ })
+    expect(within(screen.getByRole('region', { name: 'Popular genres' }))
+        .getByText('Science Fiction').closest('li')).toHaveTextContent('15');
+    const activity = screen.getByRole('region', { name: 'Recent activity' });
+    expect(within(activity).getByText('Morgan').closest('li')
         .querySelector('time')).toHaveAttribute('datetime', occurredAt);
     expect(screen.getByRole('link', { name: 'Users' })).toHaveAttribute('href', '/admin/users');
 });
 
-it('retries a failed request and shows the empty state for every table', async () => {
+it('retries a failed request and shows the empty state for every section', async () => {
     api.defaults.adapter = vi.fn()
         .mockRejectedValueOnce(new Error('Offline'))
         .mockImplementationOnce(async (config) => response(config, emptyDashboard));
