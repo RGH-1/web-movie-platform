@@ -7,7 +7,7 @@ describe('movie details layout (AB#54)', () => {
     it('renders the movie facts, details, cast and trailer action', () => {
         render(<MovieDetailsPage movie={movieDetailsResponse.data} />);
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Interstellar');
-        expect(document.title).toBe('Interstellar (2014) · Movie Platform');
+        expect(document.title).toBe('Interstellar (2014) · BingeIt.');
         const details = within(screen.getByRole('region', { name: 'Details' }));
         const release = details.getByText(new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
             .format(new Date('2014-11-05')));

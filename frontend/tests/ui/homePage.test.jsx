@@ -73,7 +73,7 @@ afterEach(() => { sessionStorage.clear(); vi.resetAllMocks(); });
 it('shows guests a poster-led film and public rows without requesting personal data', async () => {
     show();
     expect(await screen.findByRole('heading', { level: 1, name: featured.title })).toBeVisible();
-    expect(document.title).toBe('Home · Movie Platform');
+    expect(document.title).toBe('Home · BingeIt.');
     expect(document.querySelector('.mp-home-billboard__poster')).toHaveAttribute('src', featured.poster_url);
     const popularRow = within(screen.getByRole('region', { name: 'Popular this week' }));
     expect(popularRow.getByRole('link', { name: 'View details for Second title' })).toBeVisible();
