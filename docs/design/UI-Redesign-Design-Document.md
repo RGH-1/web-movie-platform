@@ -1,4 +1,4 @@
-# Movie Platform: UI Redesign Design Document
+# BingeIt.: UI Redesign Design Document
 
 | | |
 |---|---|
@@ -367,7 +367,7 @@ Mobile (< md)
 - **Scroll restoration:** returning from a title page to a grid restores the scroll position.
 - **Optimistic actions:** watchlist, watched, follow, vote and RSVP update instantly and roll back with an error toast if the request fails.
 - **Rate limits:** a `429`/`503` with `Retry-After` shows a countdown on the retry button. Never a dead "try later".
-- **Document titles:** `"<Page> · Movie Platform"`; title pages use `"<Title> (<Year>) · Movie Platform"`.
+- **Document titles:** `"<Page> · BingeIt."`; title pages use `"<Title> (<Year>) · BingeIt."`.
 
 ---
 
@@ -696,7 +696,7 @@ Member, desktop (see design-samples/home.html)
 | # | Item | Owner | Notes |
 |---|---|---|---|
 | R1 | **Deadline.** `Design.md` lists the final deadline as 27 November 2026, which is tomorrow. If that still holds, do P0 + P1 + the shell parts of P3 only and present the rest as the roadmap. | Team | Confirm the real date |
-| R2 | **Product name.** The app has no name (`<title>frontend</title>`). The wordmark, page titles and auth screens need one. | Team | Decide before P0 ends; this doc uses "Movie Platform" |
+| R2 | **Product name.** The app has no name (`<title>frontend</title>`). The wordmark, page titles and auth screens need one. | Team | **Resolved:** the product is **BingeIt.** (wordmark "Binge" + Butter "It."), applied in PR #132 |
 | R3 | Copy changes break UI tests | Each page owner | Update tests in the same PR (3.5) |
 | R4 | Guest browse needs `/movies` outside `ProtectedRoute`; any component on that page that assumes a user must handle `user === null` | Dev A | `MovieStatusActions` and `AddToList` already do |
 | R5 | TMDB attribution and logo usage must follow TMDB's terms | Dev D | Footer |
