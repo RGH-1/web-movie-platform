@@ -1,7 +1,5 @@
 
 .mp-location { width: fit-content; }
-.mp-location summary { list-style: none; }
-.mp-location summary::-webkit-details-marker { display: none; }
 .mp-location__panel { margin-top: var(--mp-2); padding: var(--mp-3); border: 1px solid var(--mp-rule); border-radius: var(--mp-r-md); background: var(--mp-surface); }
 .mp-weather-chip { width: fit-content; padding: var(--mp-2) var(--mp-3); background: var(--mp-surface); border: 1px solid var(--mp-rule); border-radius: var(--mp-r-md); }
 .mp-rec-reasons { font-size: .875rem; }

@@ -66,7 +66,7 @@ it('distinguishes a request failure from an empty result and can retry', async (
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load public lists');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No public movie lists yet.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'No public lists yet' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 

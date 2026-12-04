@@ -16,7 +16,6 @@ export default function TitleTicket({ movie, status, tear, added, rating = movie
                 {watchlist && <p>On your watchlist</p>}
                 {rating != null && <p>Your rating <RatingStars value={rating} label="Your rating" /></p>}
                 {added && <p>Added to <Link to={'/lists/' + added.id}>{added.name}</Link></p>}
-                <p><Link to="/my-lists">My Lists</Link></p>
             </Stub>
         </section>
     );

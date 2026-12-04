@@ -58,7 +58,7 @@ export default function HomeBillboard({ movie, details, watchlist, onWatchlist }
                 backdrop={details?.backdrop_url} poster={movie.poster_url} />
             <div className="mp-shell__wrap mp-home-billboard__content">
                 <div className="mp-home-billboard__copy">
-                    <h1 id="featured-title">{title}</h1>
+                    <h1 id="featured-title" data-length={title.length > 24 ? 'long' : undefined}>{title}</h1>
                     <p className="mp-home-billboard__facts">
                         <span className="mp-home-billboard__badge">Most popular this week</span>
                         {facts.map((fact) => <span key={fact}>{fact}</span>)}

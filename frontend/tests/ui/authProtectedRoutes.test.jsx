@@ -62,7 +62,7 @@ describe("Protected routes (AB#29)", () => {
         render(<TestRoutes />);
 
         expect(
-            screen.getByText("Checking authentication..."),
+            screen.getByText("Checking authentication…"),
         ).toBeInTheDocument();
 
         expect(

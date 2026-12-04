@@ -87,42 +87,7 @@ function MovieNightDetails({ nightId }) {
     return (
         <main className="container py-4 py-md-5 text-start">
             <Link className="btn btn-outline-secondary" to="/movie-nights">Back to My Movie Nights</Link>
-            <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
-                <h1 className="h2 text-break mb-0">{night?.title ?? 'Movie night details'}</h1>
-                {night && !mode && (
-                    <div className="d-flex flex-wrap gap-2">
-                        {night.permissions.update && (
-                            <button
-                                type="button"
-                                className="btn btn-outline-primary"
-                                disabled={exporting}
-                                onClick={() => {
-                                    if (exporting) return;
-                                    setNotice('');
-                                    setMode('edit');
-                                }}
-                            >
-                                Edit movie night
-                            </button>
-                        )}
-
-                        {night.permissions.cancel && (
-                            <button
-                                type="button"
-                                className="btn btn-outline-danger"
-                                disabled={exporting}
-                                onClick={() => {
-                                    if (exporting) return;
-                                    setNotice('');
-                                    setMode('cancel');
-                                }}
-                            >
-                                Cancel movie night
-                            </button>
-                        )}
-                    </div>
-                )}
-            </header>
+            {!night && <h1 className="h2 text-break my-3">Movie night details</h1>}
 
             {!night && !invitation && !readError && <p role="status">Loading movie night…</p>}
             {readError && <MovieNightError error={readError} message="Could not load this movie night."
@@ -154,13 +119,46 @@ function MovieNightDetails({ nightId }) {
                     )}
 
                     {night.status === 'cancelled' && <InlineNotice tone="warning" role="status">This movie night is cancelled.</InlineNotice>}
-                    <div className="mb-4">
+                    <div className="my-3 mb-4">
                         <Stub tone={night.status === 'cancelled' ? 'neutral' : 'rose'} date={night.starts_at}
-                            timeZone={night.timezone} entityId={night.id} title="Event details">
+                            timeZone={night.timezone} entityId={night.id} title={night.title} headingAs="h1"
+                            actions={<>
+                                {!mode && night.permissions.update && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm mp-stub__button"
+                                        disabled={exporting}
+                                        onClick={() => {
+                                            if (exporting) return;
+                                            setNotice('');
+                                            setMode('edit');
+                                        }}
+                                    >
+                                        Edit movie night
+                                    </button>
+                                )}
+                                <Link className="btn btn-sm mp-stub__button" to={'/movie-nights/' + night.id + '/watch-room'}>Open watch room</Link>
+                                {!mode && night.permissions.cancel && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm mp-stub__button mp-stub__button--danger"
+                                        disabled={exporting}
+                                        onClick={() => {
+                                            if (exporting) return;
+                                            setNotice('');
+                                            setMode('cancel');
+                                        }}
+                                    >
+                                        Cancel movie night
+                                    </button>
+                                )}
+                            </>}>
                             {night.description && <p className="text-break mp-preserve-lines">{night.description}</p>}
                             <dl className="mp-night-meta mb-0">
-                                <dt>Organizer</dt>
-                                <dd className="text-break"><Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link></dd>
+                                <dt>Host</dt>
+                                <dd className="text-break">{night.viewer_role === 'organizer'
+                                    ? "You're hosting"
+                                    : <Link to={`/users/${night.organizer.id}`}>{night.organizer.name}</Link>}</dd>
                                 <dt>Status</dt>
                                 <dd>{movieNightStatus[night.status]}</dd>
                                 <dt>Scheduled time</dt>
@@ -176,8 +174,15 @@ function MovieNightDetails({ nightId }) {
                     </div>
                     <div className="row g-4">
                         <div className="col-12 col-lg-8">
+                            {winner && <div className="mp-night-panel d-flex gap-3 align-items-center mb-3">
+                                <MovieNightWinnerPoster key={winner.local_movie_id} movie={winner} />
+                                <div><h2 className="h5">Winning movie</h2>
+                                    {winner.is_active ? <Link to={'/movies/local/' + winner.local_movie_id}>{winner.title}</Link> : winner.title}
+                                </div>
+                            </div>}
+                            {night.status !== 'draft' && <MovieNightShortlist night={night} onFinalized={() => setAttempt((value) => value + 1)} />}
                             <section
-                                className="mp-night-panel mb-3"
+                                className="mp-night-panel mt-3"
                                 aria-labelledby="night-calendar-title"
                             >
                                 <div className="card-body">
@@ -203,19 +208,9 @@ function MovieNightDetails({ nightId }) {
                                     </p>
                                 </div>
                             </section>
-                            {winner && <div className="mp-night-panel d-flex gap-3 align-items-center mb-3">
-                                <MovieNightWinnerPoster key={winner.local_movie_id} movie={winner} />
-                                <div><h2 className="h5">Winning movie</h2>
-                                    {winner.is_active ? <Link to={'/movies/local/' + winner.local_movie_id}>{winner.title}</Link> : winner.title}
-                                </div>
-                            </div>}
-                            {night.status !== 'draft' && <MovieNightShortlist night={night} onFinalized={() => setAttempt((value) => value + 1)} />}
                         </div>
 
-                        <aside className="col-12 col-lg-4" aria-labelledby="night-tools">
-                            <Link className="btn btn-outline-secondary mb-3" to={'/movie-nights/' + night.id + '/watch-room'}>Open watch room</Link>
-                            <h2 id="night-tools" className="h4">Movie night tools</h2>
-
+                        <aside className="col-12 col-lg-4" aria-label="Guests">
                             <MovieNightInvitations nightId={night.id} organizer={{ ...night.organizer, viewer_role: night.viewer_role }}
                                 status={night.status} onAccepted={() => setAttempt((value) => value + 1)} />
                         </aside>

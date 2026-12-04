@@ -28,7 +28,7 @@ function ApiHealthCheck() {
             <h2>Backend API Status</h2>
 
             {status === 'checking' && (
-                <p>Checking API connection...</p>
+                <p>Checking API connection…</p>
             )}
 
             {status === 'connected' && (

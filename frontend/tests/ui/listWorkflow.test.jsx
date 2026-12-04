@@ -72,7 +72,7 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
             <Route path="/movies/157336" element={<AddToList movie={{ ...movie, local_movie_id: null }} />} />
         </Route></Routes>
     </MemoryRouter>);
-    await screen.findByText('You have no lists yet. Create your first list.');
+    await screen.findByRole('heading', { name: 'You have no lists yet' });
     await user.click(screen.getByRole('button', { name: 'Create list' }));
     await user.type(screen.getByLabelText('List name'), 'Weekend');
     await user.click(screen.getByRole('button', { name: 'Save list' }));
@@ -108,7 +108,7 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
     expect(saved).not.toBeNull();
     await user.click(within(card).getByRole('button', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
-    await screen.findByText('You have no lists yet. Create your first list.');
+    await screen.findByRole('heading', { name: 'You have no lists yet' });
     expect(saved).toBeNull();
     expect(requests.filter(request => request.url.endsWith('/movies') && request.method === 'post')).toHaveLength(2);
     expect(requests.some(request => request.url.includes('/157336/resolve'))).toBe(true);

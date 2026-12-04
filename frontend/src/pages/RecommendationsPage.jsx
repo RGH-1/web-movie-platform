@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import PosterCard from '../components/movie/PosterCard';
 import PosterGrid from '../components/ui/PosterGrid';
 import EmptyState from '../components/ui/EmptyState';
+import { LuChevronRight } from 'react-icons/lu';
 import Skeleton from '../components/ui/Skeleton';
 import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 import { getRecommendations, resolveRecommendationCity } from '../services/recommendations';
@@ -176,7 +177,7 @@ export default function RecommendationsPage() {
                                         return <div key={movie.local_movie_id ?? 'tmdb-' + movie.tmdb_id}>
                                             <PosterCard movie={movie} reason={first?.message} />
                                             {rest.length > 0 && <details className="mp-rec-reasons">
-                                                <summary>+{rest.length} more</summary>
+                                                <summary><LuChevronRight className="mp-disclosure-icon" aria-hidden="true" /> {rest.length} more {rest.length === 1 ? 'reason' : 'reasons'}</summary>
                                                 <ul>{rest.map(({ code, message }) => <li key={code}>{message}</li>)}</ul>
                                             </details>}
                                         </div>;

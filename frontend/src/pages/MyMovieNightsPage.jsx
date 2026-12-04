@@ -81,7 +81,7 @@ export default function MyMovieNightsPage() {
                     onChange={(next) => { setTab(next); setRequest({ page: 1 }); }}
                     tabs={[
                         { value: 'events', label: 'Upcoming' },
-                        { value: 'invitations', label: <>Invitations <span className="mp-pill mp-pill--warning">({pendingCount})</span></> },
+                        { value: 'invitations', label: <>Invitations{pendingCount > 0 && <>{' '}<span className="mp-pill mp-pill--warning">{pendingCount}<span className="visually-hidden">{' pending'}</span></span></>}</> },
                         { value: 'past', label: 'Past & cancelled' },
                     ]} />
             </div>

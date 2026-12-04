@@ -16,6 +16,10 @@
   mask-composite: intersect;
 }
 
+/* Links on card stock use the stub's ink; the Sky link colour fails contrast on Rose and Butter stock. */
+.mp-stub a:not(.btn) { color: var(--mp-on-stock); text-decoration: underline; text-underline-offset: 3px; }
+.mp-stub :is(h1, h2, h3) a:not(:hover, :focus-visible) { text-decoration: none; }
+
 .mp-stub[data-tone="butter"] { --mp-stub-fill: var(--mp-stock-butter); }
 .mp-stub[data-tone="sea"] { --mp-stub-fill: var(--mp-stock-sea); }
 .mp-stub[data-tone="rose"] { --mp-stub-fill: var(--mp-stock-rose); }
@@ -29,8 +33,11 @@
   overflow-wrap: anywhere;
 }
 
+.mp-stub__main h1,
 .mp-stub__main h3,
 .mp-stub__main p { margin: 0; }
+/* The night page header is the one stub that carries the page title. */
+.mp-stub__main h1 { color: inherit; font-size: 2.125rem; font-weight: 800; line-height: 1.1; margin-bottom: var(--mp-2); }
 .mp-stub__main p { font-size: .875rem; }
 
 .mp-stub__actions {
@@ -57,6 +64,11 @@
   color: var(--mp-stub-fill);
   background: var(--mp-on-stock);
 }
+
+/* Destructive stub actions keep the danger meaning; a deep red holds contrast on light card stock in both themes. */
+.mp-stub__button--danger { --mp-stub-danger: color-mix(in srgb, #C62F36 80%, var(--mp-on-stock)); color: var(--mp-stub-danger); border-color: var(--mp-stub-danger); }
+.mp-stub__button--danger:hover,
+.mp-stub__button--danger:active { border-color: var(--mp-stub-danger); color: #fff; background: var(--mp-stub-danger); }
 
 .mp-stub__block {
   display: grid;

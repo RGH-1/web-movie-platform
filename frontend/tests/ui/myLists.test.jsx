@@ -36,7 +36,7 @@ it('creates a private list and refetches after success', async () => {
     getMyLists.mockResolvedValueOnce(response([])).mockResolvedValueOnce(response());
     createList.mockResolvedValue(list);
     open();
-    await screen.findByText('You have no lists yet. Create your first list.');
+    await screen.findByRole('heading', { name: 'You have no lists yet' });
     fireEvent.click(screen.getByRole('button', { name: 'Create list' }));
     expect(screen.getByRole('checkbox')).not.toBeChecked();
     fireEvent.change(screen.getByLabelText('List name'), { target: { value: ' Weekend ' } });
@@ -139,7 +139,7 @@ it('disables duplicate submissions and ignores completion after leaving the page
     fireEvent.click(screen.getByRole('button', { name: 'Create list' }));
     fireEvent.change(screen.getByLabelText('List name'), { target: { value: 'New' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save list' }));
-    expect(screen.getByRole('button', { name: 'Saving...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
     unmount();
     await act(async () => finish(list));
     expect(createList).toHaveBeenCalledTimes(1);

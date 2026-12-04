@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import ListCover, { ListsNav } from '../components/ListCover';
 import Skeleton from '../components/ui/Skeleton';
 import InlineNotice from '../components/ui/InlineNotice';
-import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import EmptyState from '../components/ui/EmptyState';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import { getPublicLists } from '../services/lists';
 
@@ -37,7 +38,7 @@ export default function PublicListsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <h1 className="h2 mb-4">Public movie lists</h1>
+            <h1 className="h2 mb-4">Lists</h1>
 
             <ListsNav />
             {!current && <Skeleton label="Loading public lists…" count={3} />}
@@ -49,7 +50,13 @@ export default function PublicListsPage() {
                     </button>
                 </InlineNotice>
             )}
-            {response?.data.length === 0 && <p role="status">No public movie lists yet.</p>}
+            {response?.data.length === 0 && (
+                <EmptyState
+                    heading="No public lists yet"
+                    description="Lists that people make public show up here. Make one of yours public to start."
+                    action={<Link to="/my-lists" className="btn btn-primary">Go to your lists</Link>}
+                />
+            )}
 
             {response && (
                 <>

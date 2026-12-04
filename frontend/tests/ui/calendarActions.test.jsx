@@ -180,7 +180,7 @@ it('blocks duplicate exports and organizer mutations while refreshing', async ()
     fireEvent.click(button);
 
     expect(screen.getByRole('button', {
-        name: 'Preparing calendar...',
+        name: 'Preparing calendar…',
     })).toBeDisabled();
     expect(screen.getByRole('button', {
         name: 'Edit movie night',

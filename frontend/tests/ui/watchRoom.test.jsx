@@ -78,7 +78,7 @@ function openRoom() {
 
 async function player(view) {
     await within(view.container).findByRole('heading', {
-        name: 'Watch Room: AB135 watch room',
+        name: 'Watch room: AB135 watch room',
     });
 
     const video = view.container.querySelector('video');

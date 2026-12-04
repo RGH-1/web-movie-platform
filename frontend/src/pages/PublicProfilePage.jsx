@@ -58,6 +58,8 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
         : result?.attempt === attempt ? result : null;
 
     const profile = current?.profile;
+    const reviewCount = profile ? profile.statistics?.reviews_count ?? profile.reviews.length : 0;
+    const listCount = profile ? profile.statistics?.public_lists_count ?? profile.public_lists.length : 0;
     const refreshing = Boolean(
         current?.profile && current.attempt !== attempt,
     );
@@ -88,18 +90,18 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                           <div>
                             <h1 className="h2 text-break">{profile.name}</h1>
                             {profile.bio && <p className="mp-profile-bio text-break mp-preserve-lines">{profile.bio}</p>}
-                            <p className="d-flex flex-wrap gap-2 mb-0" aria-live="polite">
+                            <p className="d-flex flex-wrap gap-3 mb-0 mp-profile-stats" aria-live="polite">
                                 <Link to={`/users/${encodeURIComponent(userId)}/followers`}>
-                                    {profile.followers_count} followers
+                                    {profile.followers_count} {profile.followers_count === 1 ? 'follower' : 'followers'}
                                 </Link>
                                 <Link to={`/users/${encodeURIComponent(userId)}/following`}>
                                     {profile.following_count} following
                                 </Link>
                                 <button type="button" className="btn btn-link p-0" onClick={() => setTab('reviews')}>
-                                    {profile.statistics?.reviews_count ?? profile.reviews.length} reviews
+                                    {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
                                 </button>
                                 <button type="button" className="btn btn-link p-0" onClick={() => setTab('lists')}>
-                                    {profile.statistics?.public_lists_count ?? profile.public_lists.length} lists
+                                    {listCount} {listCount === 1 ? 'list' : 'lists'}
                                 </button>
                             </p>
                           </div>
@@ -129,31 +131,31 @@ function ProfileContent({ userId, ownProfile, authenticated, authLoading }) {
                     </div>
                     <div role="tabpanel" id="profile-activity-panel" aria-labelledby={'profile-activity-' + tab}>
                         {tab === 'reviews' ? <section aria-labelledby="public-reviews-heading">
-                            <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                                <h2 id="public-reviews-heading" className="h4">
-                                    Public reviews ({profile.statistics?.reviews_count ?? profile.reviews.length})
-                                </h2>
-
-                                <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-primary"
-                                    disabled={saving || refreshing}
-                                    onClick={() => setAttempt((value) => value + 1)}
-                                >
-                                    Refresh public reviews
-                                </button>
-                            </div>
-
-                            <p className="small text-body-secondary">
-                                Text sentiment is automated analysis of written reviews,
-                                separate from user star ratings.
-                            </p>
+                            <h2 id="public-reviews-heading" className="h4 mb-2">
+                                Public reviews ({profile.statistics?.reviews_count ?? profile.reviews.length})
+                            </h2>
                             {profile.reviews.length ? <div className="d-grid gap-3">
                                 {profile.reviews.map((review) => <div key={review.id} className="mp-profile-review">
                                     <ReviewItem review={{ ...review, author: profile }} />
                                     <Link to={`/movies/local/${encodeURIComponent(review.movie_id)}`}>View movie</Link>
                                 </div>)}
                             </div> : <p>No public reviews yet.</p>}
+                            {profile.reviews.length > 0 && (
+                                <div className="d-flex flex-wrap align-items-center gap-3 mt-3">
+                                    <p className="small text-body-secondary mb-0">
+                                        Text sentiment is automated analysis of written reviews,
+                                        separate from user star ratings.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-secondary"
+                                        disabled={saving || refreshing}
+                                        onClick={() => setAttempt((value) => value + 1)}
+                                    >
+                                        Refresh public reviews
+                                    </button>
+                                </div>
+                            )}
                         </section> : <section aria-labelledby="public-lists-heading">
                             <h2 id="public-lists-heading" className="h4">Public lists ({profile.statistics?.public_lists_count ?? profile.public_lists.length})</h2>
                             {!authenticated && !authLoading && profile.public_lists.length > 0 && (

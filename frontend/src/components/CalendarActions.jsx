@@ -81,7 +81,7 @@ function CalendarDownloadButton({
                 disabled={disabled || saving}
                 aria-busy={saving}
             >
-                {saving ? 'Preparing calendar...' : label}
+                {saving ? 'Preparing calendar…' : label}
             </button>
 
             {error && (

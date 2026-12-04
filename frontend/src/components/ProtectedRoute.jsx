@@ -7,7 +7,7 @@ export default function ProtectedRoute() {
     const location = useLocation(); //tells us which URL the visitor is currently trying to open
 
     if (loading) {
-        return <main className="container py-4"><p role="status">Checking authentication...</p></main>;
+        return <main className="container py-4"><p role="status">Checking authentication…</p></main>;
     }
 
     if (!isAuthenticated) {
