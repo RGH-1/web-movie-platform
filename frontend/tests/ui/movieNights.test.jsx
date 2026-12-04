@@ -207,7 +207,7 @@ it('renders the complete, limited preview for a pending invitation', async () =>
     expect(screen.getByText('Campus lounge')).toBeInTheDocument();
     expect(screen.getByText('Bring snacks.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open meeting link' })).toHaveAttribute('href', 'https://example.com/meet');
-    expect(screen.queryByText('Shortlist and voting')).not.toBeInTheDocument();
+    expect(screen.queryByText('Vote board')).not.toBeInTheDocument();
     expect(screen.queryByText('Loading movie night…')).not.toBeInTheDocument();
 });
 
@@ -290,7 +290,7 @@ it('lets an organizer invite a follower and inspect invitation statuses', async 
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Invitations' }));
+    await screen.findByRole('heading', { name: 'Guests' });
     expect(await screen.findByText('Avery')).toBeInTheDocument();
     expect(screen.getByText('Rae')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Or invite exact user ID'), { target: { value: '11' } });
@@ -311,7 +311,7 @@ it('lets a participant propose a canonical catalog movie', async () => {
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Shortlist and voting' }));
+    await screen.findByRole('heading', { name: 'Vote board' });
     await screen.findByText('No movies have been proposed.');
     fireEvent.change(screen.getByLabelText('Propose a catalog movie'), { target: { value: 'canonical' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -331,7 +331,7 @@ it('explains when a catalog search has no matching movies', async () => {
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Shortlist and voting' }));
+    await screen.findByRole('heading', { name: 'Vote board' });
     await screen.findByText('No movies have been proposed.');
     fireEvent.change(screen.getByLabelText('Propose a catalog movie'), { target: { value: 'nothing' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
@@ -363,7 +363,7 @@ it('shows vote totals and the selected ballot after a participant changes vote',
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Shortlist and voting' }));
+    await screen.findByRole('heading', { name: 'Vote board' });
     expect(await screen.findByText('5 total votes')).toBeInTheDocument();
     const firstRow = screen.getByText('First movie').closest('.list-group-item');
     const secondRow = screen.getByText('Second movie').closest('.list-group-item');
@@ -385,7 +385,6 @@ it.each([
     { scenario: 'a sole leader', secondCount: 2, leaders: ['22'], winnerId: '22', payload: {} },
     { scenario: 'a tied leader', secondCount: 4, leaders: ['22', '23'], winnerId: '23', payload: { candidate_id: '23' } },
 ])('shows the winner and totals after an organizer finalizes $scenario', async ({ secondCount, leaders, winnerId, payload }) => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     const first = { id: '22', vote_count: 4, movie: { local_movie_id: '42', title: 'First movie', is_active: true } };
     const second = { id: '23', vote_count: secondCount, movie: { local_movie_id: '43', title: 'Second movie', is_active: true } };
     const candidates = [first, second];
@@ -406,10 +405,13 @@ it.each([
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Shortlist and voting' }));
+    await screen.findByRole('heading', { name: 'Vote board' });
     const action = await screen.findByRole('button', { name: `Finalize ${winner.title}` });
     expect(screen.getAllByRole('button', { name: /^Finalize / })).toHaveLength(leaders.length);
     fireEvent.click(action);
+    const confirmation = screen.getByRole('dialog', { name: 'Finalize this movie as the winner?' });
+    expect(confirmation).toHaveTextContent(winner.title);
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Confirm winner' }));
     expect(await screen.findByRole('link', { name: winner.title })).toHaveAttribute('href', `/movies/local/${winner.local_movie_id}`);
     expect(screen.getByText('Finalized', { selector: 'dd' })).toBeInTheDocument();
     expect(screen.getByText(`${totalVotes} total votes`)).toBeInTheDocument();
@@ -428,7 +430,12 @@ it.each(['draft', 'finalized', 'cancelled'])('%s events prevent shortlist action
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open(detailsPath);
-    fireEvent.click(await screen.findByRole('button', { name: 'Shortlist and voting' }));
+    if (status === 'draft') {
+        await screen.findByRole('heading', { name: draft.title });
+        expect(screen.queryByRole('heading', { name: 'Vote board' })).not.toBeInTheDocument();
+        return;
+    }
+    await screen.findByRole('heading', { name: 'Vote board' });
     expect(await screen.findByText('Movie')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Vote' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Finalize/ })).not.toBeInTheDocument();
@@ -455,12 +462,12 @@ it('shows the invitation inbox, updates RSVP history, and refreshes My Events', 
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open();
-    fireEvent.click(await screen.findByRole('tab', { name: 'My Invitations (1)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Invitations\s*1\s*pending$/ }));
     expect(await screen.findByRole('heading', { name: 'Inbox movie night' })).toBeInTheDocument();
     expect(screen.getByText('Invited by Morgan')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
     expect(await screen.findByRole('link', { name: 'View Movie Night' })).toHaveAttribute('href', detailsPath);
-    fireEvent.click(screen.getByRole('tab', { name: 'My Events' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Upcoming' }));
     expect(await screen.findByRole('link', { name: 'Inbox movie night' })).toHaveAttribute('href', detailsPath);
 });
 
@@ -472,7 +479,7 @@ it('keeps cancelled invitations visible but read-only in invitation history', as
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open();
-    fireEvent.click(await screen.findByRole('tab', { name: 'My Invitations (0)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Invitations' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Declined' }));
     expect(await screen.findByText('Event: Cancelled (read-only)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();

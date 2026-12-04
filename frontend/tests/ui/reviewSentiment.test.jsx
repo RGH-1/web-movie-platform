@@ -278,7 +278,7 @@ it('preserves loaded cards after refresh failure and permits retry', async () =>
     row = { ...row, sentiment_label: 'negative' };
 
     fireEvent.click(screen.getByRole('button', {
-        name: 'Refresh reviews',
+        name: 'Retry reviews',
     }));
 
     expect(

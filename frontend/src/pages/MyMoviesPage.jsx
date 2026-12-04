@@ -1,9 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import InlineNotice from '../components/ui/InlineNotice';
+import { Link, useSearchParams } from "react-router-dom";
 
-import MovieCard from "../components/MovieCard.jsx";
+import { LuBookmark, LuBookmarkMinus, LuCheck, LuEyeOff, LuStar } from "react-icons/lu";
+import PosterCard from "../components/movie/PosterCard";
+import { movieDetailPath } from "../components/movie/movieDetailPath";
+import EmptyState from "../components/ui/EmptyState";
+import PosterGrid from "../components/ui/PosterGrid";
+import SegmentedTabs from "../components/ui/SegmentedTabs";
+import Skeleton from "../components/ui/Skeleton";
+import { RatingStars } from "../components/ui/StarRating";
+import Stub from "../components/ui/Stub";
+import { ToastContext } from "../context/ToastContext";
 import { useAuth } from "../hooks/useAuth.js";
-import { getMyMovies, updateMovieStatus } from "../services/movieStatus.js";
+import { getLocalMovieDetails } from "../services/movies";
+import { getMovieCollectionCount, getMyMovies, updateMovieStatus } from "../services/movieStatus.js";
 
 function formatWatchedDate(value) {
     if (!value) return null;
@@ -21,8 +32,10 @@ function formatWatchedDate(value) {
     }).format(date);
 }
 
-function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
+function MyMoviesCollection({ filter, page, onPageChange, onRefresh, sort, onTotal }) {
+    const showToast = useContext(ToastContext);
     const [result, setResult] = useState(null);
+    const [ratings, setRatings] = useState({});
     const [error, setError] = useState("");
     const [actionError, setActionError] = useState("");
     const [savingMovieId, setSavingMovieId] = useState(null);
@@ -51,6 +64,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
                 }
 
                 setResult(response);
+                onTotal(filter, response.meta.total);
             })
             .catch((err) => {
                 if (!active) return;
@@ -65,7 +79,27 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
         return () => {
             active = false;
         };
-    }, [filter, page]);
+    }, [filter, page, onTotal]);
+
+    useEffect(() => {
+        if (filter !== "watched" || !result?.data.length) return;
+        let active = true;
+
+        async function loadRatings() {
+            const entries = await Promise.all(result.data.map(async ({ movie_id }) => {
+                try {
+                    const movie = await getLocalMovieDetails(movie_id);
+                    return [movie_id, movie.viewer_review?.rating ?? null];
+                } catch {
+                    return [movie_id, undefined];
+                }
+            }));
+            if (active) setRatings(Object.fromEntries(entries));
+        }
+
+        void loadRatings();
+        return () => { active = false; };
+    }, [filter, result]);
 
     async function handleStatusChange(entry, field, value) {
         if (busyRef.current) return;
@@ -83,6 +117,16 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
                 filter === "watchlist"
                     ? updated.in_watchlist
                     : updated.is_watched;
+
+            if (!value) {
+                showToast?.({
+                    message: field === "in_watchlist" ? "Removed from watchlist." : "Removed from watched history.",
+                    undo: async () => {
+                        await updateMovieStatus(entry.movie_id, { [field]: true });
+                        onRefresh();
+                    },
+                });
+            }
 
             if (!stillInCollection && result.data.length === 1 && page > 1) {
                 onPageChange(page - 1);
@@ -113,7 +157,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
 
     if (error) {
         return (
-            <div className="alert alert-danger" role="alert">
+            <InlineNotice tone="danger" role="alert">
                 {error === "PROFILE_INCOMPLETE" ? (
                     <>
                         Please complete your profile.{" "}
@@ -131,22 +175,80 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
                         </button>
                     </>
                 )}
-            </div>
+            </InlineNotice>
         );
     }
 
     if (!result) {
-        return (
-            <p role="status">
-                Loading your{" "}
-                {filter === "watchlist" ? "watchlist" : "watched history"}...
-            </p>
-        );
+        const label = filter === "watchlist" ? "Loading your watchlist…" : "Loading your watched history…";
+        return <Skeleton variant={filter === "watchlist" ? "poster" : "row"} count={4} label={label} />;
     }
 
-    const entries = result.data;
-    const meta = result.meta;
+    const { data, meta } = result;
+    const entries = sort === "added" ? data : [...data].sort((left, right) => {
+        if (sort === "title") return left.movie.title.localeCompare(right.movie.title);
+        return (right.movie.release_date ?? "").slice(0, 4).localeCompare((left.movie.release_date ?? "").slice(0, 4));
+    });
     const lastPage = Math.max(1, Number(meta.last_page) || 1);
+    const isWatchlist = filter === "watchlist";
+
+    function renderEntry(entry) {
+        const movie = { ...entry.movie, local_movie_id: entry.movie_id };
+        const path = movieDetailPath(movie);
+        const saving = savingMovieId === entry.movie_id;
+        const watchlistLabel = entry.in_watchlist ? "Remove from Watchlist" : "Add to Watchlist";
+        const watchedLabel = entry.is_watched ? "Mark as Unwatched" : "Mark as Watched";
+        const BookmarkIcon = entry.in_watchlist ? LuBookmarkMinus : LuBookmark;
+        const rating = ratings[entry.movie_id];
+        const WatchedIcon = entry.is_watched ? LuEyeOff : LuCheck;
+        const buttonClass = isWatchlist ? "mp-poster__quick-action" : "btn mp-stub__button";
+        const actions = (
+            <>
+                <button type="button" className={buttonClass} disabled={savingMovieId !== null}
+                    title={watchlistLabel}
+                    onClick={() => handleStatusChange(entry, "in_watchlist", !entry.in_watchlist)}>
+                    {isWatchlist ? <><BookmarkIcon aria-hidden="true" /><span className="visually-hidden">{watchlistLabel}</span></> : watchlistLabel}
+                </button>
+                <button type="button" className={buttonClass} disabled={savingMovieId !== null}
+                    title={watchedLabel}
+                    onClick={() => handleStatusChange(entry, "is_watched", !entry.is_watched)}>
+                    {isWatchlist ? <><WatchedIcon aria-hidden="true" /><span className="visually-hidden">{watchedLabel}</span></> : watchedLabel}
+                </button>
+            </>
+        );
+
+        if (isWatchlist) {
+            return (
+                <div key={entry.movie_id}>
+                    <PosterCard movie={movie} actions={actions} />
+                    {!path && <div className="d-flex gap-2">{actions}</div>}
+                    {saving && <p role="status">Saving…</p>}
+                </div>
+            );
+        }
+
+        return (
+            <li key={entry.movie_id} className="col">
+                <Stub tone="sea" date={entry.watched_at}
+                    title={path ? <Link to={path} className="text-reset">{movie.title}</Link> : movie.title}
+                    actions={<>
+                        {path && <Link to={{ pathname: path, hash: "#rate" }} className="btn mp-stub__button">
+                            <LuStar aria-hidden="true" /> Rate
+                        </Link>}
+                        {actions}
+                    </>}>
+                    <div className="d-flex gap-2 align-items-start">
+                        {movie.poster_url && <img src={movie.poster_url} alt="" width="40" height="60"
+                            loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />}
+                        {entry.watched_at && <p>Watched: {formatWatchedDate(entry.watched_at)}</p>}
+                    </div>
+                    {Number.isInteger(rating) && <RatingStars value={rating} label="Your rating" />}
+                    {rating === null && <p>Not rated yet</p>}
+                    {saving && <p role="status">Saving…</p>}
+                </Stub>
+            </li>
+        );
+    }
 
     return (
         <div>
@@ -154,110 +256,23 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
                 {meta.total} {meta.total === 1 ? "movie" : "movies"}
             </p>
 
-            {actionError && (
-                <div className="alert alert-danger" role="alert">
-                    {actionError}
-                </div>
-            )}
+            {actionError && <InlineNotice tone="danger" role="alert">{actionError}</InlineNotice>}
 
             {entries.length === 0 ? (
-                <div className="text-center py-5">
-                    <h2 className="h4">
-                        {filter === "watchlist"
-                            ? "Your watchlist is empty"
-                            : "No watched movies yet"}
-                    </h2>
-
-                    <p className="text-body-secondary">
-                        {filter === "watchlist"
-                            ? "Discover movies and add them to your watchlist."
-                            : "Mark movies as watched to see them here."}
-                    </p>
-
-                    <Link to="/movies" className="btn btn-primary">
-                        Discover Movies
-                    </Link>
-                </div>
+                <EmptyState
+                    headingAs="h2"
+                    heading={isWatchlist ? "Your watchlist is empty" : "No watched movies yet"}
+                    description={isWatchlist
+                        ? "Save films from Discover or any title page."
+                        : "Mark a film as watched to start your history."}
+                    action={<Link to="/movies" className="btn btn-primary">Discover movies</Link>}
+                />
+            ) : isWatchlist ? (
+                <PosterGrid label="Watchlist films">{entries.map(renderEntry)}</PosterGrid>
             ) : (
-                <div className="row g-4">
-                    {entries.map((entry) => {
-                        const saving = savingMovieId === entry.movie_id;
-
-                        return (
-                            <div
-                                key={entry.movie_id}
-                                className="col-12 col-sm-6 col-md-4 col-lg-3"
-                            >
-                                <div className="d-flex flex-column gap-2 h-100">
-                                    <MovieCard movie={entry.movie} />
-
-                                    <div className="card">
-                                        <div className="card-body">
-                                            {entry.is_watched &&
-                                                entry.watched_at && (
-                                                    <p className="small text-body-secondary">
-                                                        Watched:{" "}
-                                                        {formatWatchedDate(
-                                                            entry.watched_at,
-                                                        )}
-                                                    </p>
-                                                )}
-
-                                            <div className="d-grid gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-primary btn-sm"
-                                                    disabled={
-                                                        savingMovieId !== null
-                                                    }
-                                                    onClick={() =>
-                                                        handleStatusChange(
-                                                            entry,
-                                                            "in_watchlist",
-                                                            !entry.in_watchlist,
-                                                        )
-                                                    }
-                                                >
-                                                    {entry.in_watchlist
-                                                        ? "Remove from Watchlist"
-                                                        : "Add to Watchlist"}
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-secondary btn-sm"
-                                                    disabled={
-                                                        savingMovieId !== null
-                                                    }
-                                                    onClick={() =>
-                                                        handleStatusChange(
-                                                            entry,
-                                                            "is_watched",
-                                                            !entry.is_watched,
-                                                        )
-                                                    }
-                                                >
-                                                    {entry.is_watched
-                                                        ? "Mark as Unwatched"
-                                                        : "Mark as Watched"}
-                                                </button>
-                                            </div>
-
-                                            {saving && (
-                                                <p
-                                                    role="status"
-                                                    className="small mt-2 mb-0"
-                                                >
-                                                    Saving...
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                <ul className="row row-cols-1 row-cols-md-2 g-3 list-unstyled" aria-label="Watched films">
+                    {entries.map(renderEntry)}
+                </ul>
             )}
 
             {lastPage > 1 && (
@@ -295,15 +310,39 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh }) {
 export default function MyMoviesPage() {
     const { user } = useAuth();
 
-    const [filter, setFilter] = useState("watchlist");
-    const [page, setPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const filter = searchParams.get("tab") === "watched" ? "watched" : "watchlist";
+    const [sort, setSort] = useState("added");
+    const [pagination, setPagination] = useState({ filter, page: 1 });
+    const page = pagination.filter === filter ? pagination.page : 1;
+    const setPage = (nextPage) => setPagination({ filter, page: nextPage });
     const [refreshCount, setRefreshCount] = useState(0);
+
+    const [totals, setTotals] = useState({});
+    const userId = user?.id;
+    const saveTotal = useCallback((tab, total) => {
+        if (Number.isSafeInteger(total) && total >= 0) {
+            setTotals((current) => ({ ...current, [tab]: total }));
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!userId) return;
+        let active = true;
+        const otherTab = filter === "watchlist" ? "watched" : "watchlist";
+        getMovieCollectionCount(otherTab)
+            .then((total) => { if (active) saveTotal(otherTab, total); })
+            .catch(() => {});
+        return () => { active = false; };
+    }, [filter, refreshCount, saveTotal, userId]);
 
     function changeTab(nextFilter) {
         if (nextFilter === filter) return;
 
-        setFilter(nextFilter);
-        setPage(1);
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set("tab", nextFilter);
+        setSearchParams(nextParams);
+        setPagination({ filter: nextFilter, page: 1 });
     }
 
     function refreshCollection() {
@@ -316,54 +355,39 @@ export default function MyMoviesPage() {
                 <h1 className="mb-0">My Movies</h1>
 
                 <Link to="/movies" className="btn btn-outline-primary">
-                    Discover Movies
+                    Discover movies
                 </Link>
             </div>
 
-            <div
-                role="tablist"
-                aria-label="Movie collections"
-                className="d-flex flex-wrap gap-2 mb-4"
-            >
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === "watchlist"}
-                    className={
-                        filter === "watchlist"
-                            ? "btn btn-primary"
-                            : "btn btn-outline-primary"
-                    }
-                    onClick={() => changeTab("watchlist")}
-                >
-                    Watchlist
-                </button>
-
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filter === "watched"}
-                    className={
-                        filter === "watched"
-                            ? "btn btn-primary"
-                            : "btn btn-outline-primary"
-                    }
-                    onClick={() => changeTab("watched")}
-                >
-                    Watched History
-                </button>
+            <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+                <SegmentedTabs
+                    id="my-movies"
+                    label="Movie collections"
+                    tabs={[
+                        { value: "watchlist", label: <>Watchlist{totals.watchlist !== undefined && <span aria-hidden="true"> ({totals.watchlist})</span>}</> },
+                        { value: "watched", label: <>Watched{totals.watched !== undefined && <span aria-hidden="true"> ({totals.watched})</span>}</> },
+                    ]}
+                    active={filter}
+                    onChange={changeTab}
+                />
+                <div className="d-flex align-items-center gap-2">
+                    <label htmlFor="my-movies-sort">Sort</label>
+                    <select id="my-movies-sort" className="form-select w-auto" value={sort}
+                        onChange={(event) => setSort(event.target.value)}>
+                        <option value="added">{filter === "watchlist" ? "Date added" : "Date watched"}</option>
+                        <option value="title">Title</option>
+                        <option value="year">Year</option>
+                    </select>
+                </div>
             </div>
 
-            <section
-                role="tabpanel"
-                aria-label={
-                    filter === "watchlist" ? "Watchlist" : "Watched History"
-                }
-            >
+            <section role="tabpanel" id="my-movies-panel" aria-labelledby={"my-movies-" + filter}>
                 <MyMoviesCollection
                     key={`${user?.id}:${filter}:${page}:${refreshCount}`}
                     filter={filter}
                     page={page}
+                    sort={sort}
+                    onTotal={saveTotal}
                     onPageChange={setPage}
                     onRefresh={refreshCollection}
                 />

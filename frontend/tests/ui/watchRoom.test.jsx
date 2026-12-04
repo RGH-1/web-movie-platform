@@ -1,5 +1,5 @@
 import {
-    act, fireEvent, render, screen, waitFor, within,
+    fireEvent, render, screen, waitFor, within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -78,7 +78,7 @@ function openRoom() {
 
 async function player(view) {
     await within(view.container).findByRole('heading', {
-        name: 'Watch Room: AB135 watch room',
+        name: 'Watch room: AB135 watch room',
     });
 
     const video = view.container.querySelector('video');
@@ -159,6 +159,19 @@ it('keeps playback and spoiler state independent between room instances', async 
     expect(firstVideo).toHaveAttribute('crossorigin', 'use-credentials');
     expect(new URL(firstVideo.src).pathname)
         .toBe(`/api/v1/movie-nights/${nightId}/video/stream`);
+});
+
+it('seeks from a chat marker while keeping future text concealed until playback reaches it', async () => {
+    const view = openRoom();
+    const video = await player(view);
+    const marker = await screen.findByRole('button', { name: 'Seek to Participant A at 0:40' });
+    expect(screen.queryByText(future.text)).not.toBeInTheDocument();
+
+    fireEvent.click(marker);
+    expect(video.currentTime).toBe(40);
+    fireEvent.seeked(video);
+
+    expect(screen.getByText(future.text)).toBeInTheDocument();
 });
 
 it('reads the actual video position when sending a message', async () => {

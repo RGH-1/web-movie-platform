@@ -6,6 +6,11 @@ import App from '../../src/App.jsx';
 import { AuthContext } from '../../src/context/AuthContext.jsx';
 import api from '../../src/services/api.js';
 
+vi.mock('../../src/services/movieNights', async (importOriginal) => ({
+    ...await importOriginal(),
+    getMyMovieNightInvitations: async () => ({ data: [] }),
+}));
+
 const originalAdapter = api.defaults.adapter;
 const viewer = { id: '5', name: 'Viewer' };
 const author = { id: '8', name: 'List author' };
@@ -61,7 +66,7 @@ it('distinguishes a request failure from an empty result and can retry', async (
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load public lists');
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No public movie lists yet.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'No public lists yet' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
@@ -73,6 +78,7 @@ it('explains guest access on profiles and returns the viewer to the selected lis
     });
     open('/users/8', false);
 
+    fireEvent.click(await screen.findByRole('tab', { name: 'Lists' }));
     const listLink = await screen.findByRole('link', { name: list.name });
     expect(listLink).toHaveAccessibleDescription('Sign in to open a movie list.');
     fireEvent.click(listLink);

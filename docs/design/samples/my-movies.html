@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watched · My Movies · Movie Platform</title>
+<meta name="theme-color" content="#15161C">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/mp.css">
+<style>
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--mp-4);margin-bottom:var(--mp-5)}
+.pagehead p{color:var(--mp-text-2)}
+.pagehead .btn{margin-left:auto}
+.toolbar{display:flex;align-items:center;gap:var(--mp-3);margin:-8px 0 var(--mp-5)}
+.toolbar label{font-size:.875rem;color:var(--mp-text-2)}
+.select{height:36px;padding:0 32px 0 12px;border-radius:var(--mp-r-md);border:1px solid var(--mp-rule);background:var(--mp-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8D98' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--mp-text);font:inherit;font-size:.875rem;appearance:none}
+.month{margin:var(--mp-7) 0 var(--mp-3);display:flex;align-items:baseline;gap:var(--mp-3)}
+.month:first-of-type{margin-top:0}
+.diary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--mp-3)}
+.diary .stub-thumb{grid-template-columns:56px minmax(0,1fr);gap:14px}
+.diary .stub-thumb .poster__frame{width:56px}
+
+.diary .yr{font-weight:500;color:var(--stub-ink-2)}
+@media (max-width:767px){.diary{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+  <div class="wrap">
+    <a class="wordmark" href="home.html"><i aria-hidden="true"></i>Movie Platform</a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html">Home</a><a href="#">Discover</a><a href="my-movies.html" aria-current="page">My Movies</a><a href="#">Lists</a>
+      <a href="movie-night.html">Movie Nights <span class="count" aria-label="1 pending invitation">1</span></a><a href="#">Following</a>
+    </nav>
+    <form class="shell-search" role="search"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="q">Search</label><input id="q" type="search" placeholder="Search titles…" autocomplete="off"></form>
+    <button class="mobile-search" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <span class="avatar av-1" role="img" aria-label="Rana G., account menu">RG</span>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+  <div class="pagehead"><div><h1 class="t-h1">My Movies</h1><p>Everything you've saved and everything you've watched.</p></div><a class="btn btn-secondary" href="#"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-compass"/></svg>Discover movies</a></div>
+  <div class="tabs" role="tablist" aria-label="My Movies">
+    <a href="#" role="tab" aria-selected="false">Watchlist<span class="n">12</span></a>
+    <a href="#" role="tab" aria-selected="true">Watched<span class="n">48</span></a>
+  </div>
+  <div class="toolbar"><label for="sort">Sort</label><select id="sort" class="select"><option>Date watched, newest</option><option>Title</option><option>Your rating</option></select></div>
+
+  <section role="tabpanel" aria-label="Watched">
+    <h2 class="month"><span class="t-h2">November 2026</span><span class="t-small c-3">6 films</span></h2>
+    <div class="diary">
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#6A4423"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Past Lives <span class="yr">2023</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">22</span><span class="stub__serial" aria-hidden="true">No. 004417</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#203247"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Interstellar <span class="yr">2014</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">18</span><span class="stub__serial" aria-hidden="true">No. 004390</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#5A1F28"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Conclave <span class="yr">2024</span></h3><p class="stub__meta">Not rated yet</p><div class="stub__actions"><button class="btn btn-sm btn-on-stock" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-star"/></svg>Rate</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">14</span><span class="stub__serial" aria-hidden="true">No. 004352</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#5C3A1E"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Whiplash <span class="yr">2014</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">9</span><span class="stub__serial" aria-hidden="true">No. 004301</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#2F4D5C"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Spirited Away <span class="yr">2001</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">4</span><span class="stub__serial" aria-hidden="true">No. 004266</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#4A3A1E"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Heat <span class="yr">1995</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">1</span><span class="stub__serial" aria-hidden="true">No. 004239</span></div></article>
+    </div>
+
+    <h2 class="month"><span class="t-h2">October 2026</span><span class="t-small c-3">9 films</span></h2>
+    <div class="diary">
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#6B4A2A"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Dune: Part Two <span class="yr">2024</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">OCT</span><span class="stub__day">30</span><span class="stub__serial" aria-hidden="true">No. 004198</span></div></article>
+      <article class="stub stub--sea on-stock"><div class="stub__main"><div class="stub-thumb"><div class="poster__frame" style="--pc:#2C2D45"><div class="poster__art" aria-hidden="true"></div></div><div><h3 class="t-h3">Zodiac <span class="yr">2007</span></h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span></p><div class="stub__actions"><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Edit review</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Remove</button></div></div></div></div><div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">OCT</span><span class="stub__day">26</span><span class="stub__serial" aria-hidden="true">No. 004151</span></div></article>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><span>Movie data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span><span>Sample page: ratings and dates are illustrative.</span></div></footer>
+<nav class="mobile-tabs" aria-label="Main">
+  <a href="home.html"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Discover</a>
+  <a href="my-movies.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>My Movies</a>
+  <a href="movie-night.html"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg>Nights</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>You</a>
+</nav>
+<script src="assets/samples.js"></script>
+</body>
+</html>

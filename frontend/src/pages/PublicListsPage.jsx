@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import ListCover, { ListsNav } from '../components/ListCover';
+import Skeleton from '../components/ui/Skeleton';
+import InlineNotice from '../components/ui/InlineNotice';
+import EmptyState from '../components/ui/EmptyState';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import MoviePagination from '../components/MoviePagination';
 import { getPublicLists } from '../services/lists';
@@ -34,41 +38,32 @@ export default function PublicListsPage() {
 
     return (
         <main className="container py-4 py-md-5 text-start">
-            <Link className="d-inline-block mb-3" to="/">Back to home</Link>
-            <h1 className="h2 mb-4">Public movie lists</h1>
+            <h1 className="h2 mb-4">Lists</h1>
 
-            {!current && <p role="status">Loading public lists…</p>}
+            <ListsNav />
+            {!current && <Skeleton label="Loading public lists…" count={3} />}
             {current?.error && (
-                <div className="alert alert-danger" role="alert">
+                <InlineNotice tone="danger" role="alert">
                     <p>Could not load public lists. Please try again.</p>
                     <button type="button" className="btn btn-outline-danger" onClick={() => setAttempt(attempt + 1)}>
                         Try again
                     </button>
-                </div>
+                </InlineNotice>
             )}
-            {response?.data.length === 0 && <p role="status">No public movie lists yet.</p>}
+            {response?.data.length === 0 && (
+                <EmptyState
+                    heading="No public lists yet"
+                    description="Lists that people make public show up here. Make one of yours public to start."
+                    action={<Link to="/my-lists" className="btn btn-primary">Go to your lists</Link>}
+                />
+            )}
 
             {response && (
                 <>
                     <div className="row g-3">
                         {response.data.map((list) => (
                             <div className="col-12 col-sm-6 col-lg-4" key={list.id}>
-                                <article className="card h-100">
-                                    <div className="card-body d-flex flex-column">
-                                        <h2 className="h5 text-break">
-                                            <Link to={`/lists/${encodeURIComponent(list.id)}`}>{list.name}</Link>
-                                        </h2>
-                                        <p className="small text-break">
-                                            By <Link to={`/users/${encodeURIComponent(list.author.id)}`}>{list.author.name}</Link>
-                                        </p>
-                                        <p className="text-break" style={{ whiteSpace: 'pre-wrap' }}>
-                                            {list.description || 'No description.'}
-                                        </p>
-                                        <p className="small text-body-secondary mt-auto mb-0">
-                                            {list.movie_count} {list.movie_count === 1 ? 'movie' : 'movies'}
-                                        </p>
-                                    </div>
-                                </article>
+                                <ListCover list={list} showAuthor />
                             </div>
                         ))}
                     </div>

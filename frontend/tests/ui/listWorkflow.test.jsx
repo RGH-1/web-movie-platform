@@ -72,7 +72,7 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
             <Route path="/movies/157336" element={<AddToList movie={{ ...movie, local_movie_id: null }} />} />
         </Route></Routes>
     </MemoryRouter>);
-    await screen.findByText('You have no lists yet. Create your first list.');
+    await screen.findByRole('heading', { name: 'You have no lists yet' });
     await user.click(screen.getByRole('button', { name: 'Create list' }));
     await user.type(screen.getByLabelText('List name'), 'Weekend');
     await user.click(screen.getByRole('button', { name: 'Save list' }));
@@ -86,7 +86,7 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
     expect(saved.is_public).toBe(true);
 
     await user.click(screen.getByRole('link', { name: 'Open movie' }));
-    await user.click(screen.getByRole('button', { name: 'Choose a list' }));
+    await user.click(screen.getByRole('button', { name: 'Add to list' }));
     await screen.findByRole('option', { name: 'Weekend (Public)' });
     await user.selectOptions(screen.getByLabelText('Choose one of your lists'), '7');
     await user.click(screen.getByRole('button', { name: 'Add movie' }));
@@ -96,19 +96,19 @@ it('creates, edits, resolves/adds, views, removes, and deletes through real list
     await user.click(screen.getByRole('link', { name: 'View list' }));
     await screen.findByRole('heading', { name: 'Weekend' });
     expect(screen.getByText('Shared favorites')).toBeInTheDocument();
-    expect(screen.getByText(/1 movie\(s\)/)).toBeInTheDocument();
+    expect(screen.getByText(/1 movie/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View details for Interstellar' })).toHaveAttribute('href', '/movies/157336');
     await user.click(screen.getByRole('button', { name: 'Remove Interstellar from list' }));
     await screen.findByText('This list has no movies yet.');
     await user.click(screen.getByRole('link', { name: 'Back to My Lists' }));
     card = await screen.findByRole('article', { name: 'Weekend' });
-    expect(card).toHaveTextContent('0 movie(s)');
+    expect(card).toHaveTextContent('0 movies');
     await user.click(within(card).getByRole('button', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(saved).not.toBeNull();
     await user.click(within(card).getByRole('button', { name: 'Delete' }));
     await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
-    await screen.findByText('You have no lists yet. Create your first list.');
+    await screen.findByRole('heading', { name: 'You have no lists yet' });
     expect(saved).toBeNull();
     expect(requests.filter(request => request.url.endsWith('/movies') && request.method === 'post')).toHaveLength(2);
     expect(requests.some(request => request.url.includes('/157336/resolve'))).toBe(true);

@@ -1,354 +1,259 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import MovieCard from '../components/MovieCard';
-import MovieFeed from '../components/MovieFeed';
-import MoviePagination from '../components/MoviePagination';
+import { useEffect, useId, useState } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
+import { useBrowseGate } from '../context/BrowseGateContext';
+import { completionFromError } from '../utils/profileCompletion';
+import { browseSearchDestination, isPlainLinkClick } from '../components/movie/browseDestination';
+import { DEFAULT_FILTERS, readDiscoverFilters } from '../components/movie/discoverFilters';
+import { readDiscoverDepth, useDiscoverMovies } from '../components/movie/useDiscoverMovies';
+import PosterCard from '../components/movie/PosterCard';
+import useBrowseWatchlist from '../components/movie/useBrowseWatchlist';
+import EmptyState from '../components/ui/EmptyState';
+import ErrorState from '../components/ui/ErrorState';
+import InlineNotice from '../components/ui/InlineNotice';
+import PosterGrid from '../components/ui/PosterGrid';
+import SegmentedTabs from '../components/ui/SegmentedTabs';
+import Skeleton from '../components/ui/Skeleton';
 import MovieFilters from '../components/MovieFilters';
-import { searchMovies } from '../services/movies';
+import ProfileCompletionNotice from '../components/ProfileCompletionNotice';
 
-const STORAGE_KEY = 'movieDiscoveryState';
+const browseTabs = [
+    { value: 'popular', label: 'Popular' },
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'browse', label: 'Browse by filters' },
+];
+const numberFormat = new Intl.NumberFormat();
+const scrollPositions = new Map();
 
-function getSavedState() {
-    try {
-        const saved = sessionStorage.getItem(STORAGE_KEY);
+function DiscoverSearch({ query, onSearch, queryError }) {
+    const [draft, setDraft] = useState(query);
+    const [validation, setValidation] = useState('');
+    const error = validation || queryError;
 
-        if (saved) {
-            const state = JSON.parse(saved);
-
-            if (
-                state &&
-                typeof state.query === 'string' &&
-                typeof state.submittedQuery === 'string' &&
-                Array.isArray(state.movies) &&
-                Number.isInteger(state.page) &&
-                state.page >= 1
-            ) {
-                return state;
-            }
-        }
-    } catch {
-        // Ignore invalid or unavailable session storage.
-    }
-
-    return null;
-}
-
-function MovieDiscovery() {
-    const [category, setCategory] = useState('search');
-    const [saved] = useState(getSavedState);
-
-
-    const [mode, setMode] = useState('search');
-    const [query, setQuery] = useState(saved?.query ?? '');
-    const [submittedQuery, setSubmittedQuery] = useState(saved?.submittedQuery ?? '');
-    const [movies, setMovies] = useState(saved?.movies ?? []);
-    const [page, setPage] = useState(saved?.page ?? 1);
-    const [totalPages, setTotalPages] = useState(saved?.totalPages ?? 0);
-    const [totalResults, setTotalResults] = useState(saved?.totalResults ?? 0);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [validationError, setValidationError] = useState('');
-    const [hasSearched, setHasSearched] = useState(saved?.hasSearched ?? false);
-
-    const requestId = useRef(0);
-    const pendingRequest = useRef(null);
-    const displayedResults = useRef(
-        saved?.hasSearched
-            ? {
-                query: saved.submittedQuery,
-                page: saved.page,
-            }
-            : null
-    );
-
-    useEffect(() => {
-        return () => {
-            requestId.current += 1;
-            pendingRequest.current = null;
-        };
-    }, []);
-
-    useEffect(() => {
-        try {
-            sessionStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify({
-                    query,
-                    submittedQuery,
-                    movies,
-                    page,
-                    totalPages,
-                    totalResults,
-                    hasSearched,
-                })
-            );
-        } catch {
-            // Search still works if session storage is unavailable.
-        }
-    }, [
-        query,
-        submittedQuery,
-        movies,
-        page,
-        totalPages,
-        totalResults,
-        hasSearched,
-    ]);
-
-    async function performSearch(searchQuery, requestedPage = 1) {
-        const requestKey = JSON.stringify([searchQuery, requestedPage]);
-
-        // Prevent duplicate requests while the same search is loading.
-        if (pendingRequest.current === requestKey) {
-            return;
-        }
-
-        const isNewSearch =
-            !displayedResults.current ||
-            displayedResults.current.query !== searchQuery;
-
-        const currentRequest = ++requestId.current;
-        pendingRequest.current = requestKey;
-
-        setLoading(true);
-        setError('');
-        setValidationError('');
-
-        if (isNewSearch) {
-            setHasSearched(false);
-            setMovies([]);
-            setTotalPages(0);
-            setTotalResults(0);
-        }
-
-        try {
-            const result = await searchMovies(searchQuery, requestedPage);
-
-            if (currentRequest !== requestId.current) {
-                return;
-            }
-
-            setMovies(result.data);
-            setPage(result.meta.page);
-            setTotalPages(result.meta.total_pages);
-            setTotalResults(result.meta.total_results);
-            setSubmittedQuery(searchQuery);
-            setHasSearched(true);
-
-            displayedResults.current = {
-                query: searchQuery,
-                page: result.meta.page,
-            };
-        } catch (err) {
-            if (currentRequest !== requestId.current) {
-                return;
-            }
-
-            const status = err.response?.status;
-
-            if (status === 422) {
-                setValidationError(
-                    err.response?.data?.errors?.query?.[0] ||
-                    err.response?.data?.errors?.page?.[0] ||
-                    'Please enter a valid movie title.'
-                );
-            } else if (status === 401) {
-                setError('Please log in to search for movies.');
-            } else if (status === 403) {
-                setError('Please complete your profile before searching.');
-            } else if (status === 503) {
-                setError('Movie search is busy. Please try again shortly.');
-            } else {
-                setError('Movie search is temporarily unavailable. Please try again.');
-            }
-        } finally {
-            if (currentRequest === requestId.current) {
-                pendingRequest.current = null;
-                setLoading(false);
-            }
-        }
-    }
-
-    function handleSubmit(event) {
+    function submit(event) {
         event.preventDefault();
-
-        const trimmedQuery = query.trim();
-
-        if (!trimmedQuery) {
-            setValidationError('Please enter a movie title.');
+        const q = draft.trim();
+        if (!q || q.length > 200) {
+            setValidation(!q ? 'Enter a movie title.' : 'Movie titles can be up to 200 characters.');
             return;
         }
 
-        if (trimmedQuery.length > 200) {
-            setValidationError('Movie title cannot exceed 200 characters.');
-            return;
-        }
-
-        // Every new submission starts at page 1.
-        performSearch(trimmedQuery, 1);
-    }
-
-    function changePage(nextPage) {
-        if (
-            loading ||
-            !submittedQuery ||
-            nextPage === page ||
-            nextPage < 1 ||
-            nextPage > totalPages
-        ) {
-            return;
-        }
-
-        performSearch(submittedQuery, nextPage);
+        setValidation('');
+        onSearch(q, event.nativeEvent.submitter ?? event.currentTarget.elements.q);
     }
 
     return (
-        <main className="container py-4 py-md-5 text-start">
-            <div className="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h1 className="fs-2 mb-2">Discover Movies</h1>
-                    <p className="text-body-secondary">
-                        Search movies or browse popular and upcoming releases.
-                    </p>
-                </div>
-
-                <Link to="/" className="btn btn-outline-secondary">
-                    Home
-                </Link>
+        <form className="mp-discover__search" role="search" aria-label="Discover search" onSubmit={submit} noValidate>
+            <label htmlFor="discover-query" className="form-label">Movie title</label>
+            <div className="mp-discover__search-controls">
+                <input id="discover-query" name="q" type="search" className="form-control"
+                    placeholder="Search titles…" autoComplete="off" maxLength={201}
+                    aria-invalid={Boolean(error)} aria-describedby={error ? 'discover-query-error' : undefined}
+                    value={draft} onChange={(event) => { setDraft(event.target.value); setValidation(''); }} />
+                <button className="btn btn-primary" type="submit">Search</button>
             </div>
+            {error && <p id="discover-query-error" className="mp-text-danger" role="alert">{error}</p>}
+        </form>
+    );
+}
 
-            <nav className="d-flex flex-wrap gap-2 mb-4" aria-label="Movie categories">
-                {['search', 'popular', 'upcoming'].map((value) => (
-                    <button key={value} type="button"
-                        className={`btn ${category === value ? 'btn-primary' : 'btn-outline-primary'}`}
-                        aria-pressed={category === value}
-                        onClick={() => setCategory(value)}>
-                        {value === 'search' ? 'Title search' : value === 'popular' ? 'Popular' : 'Upcoming'}
-                    </button>
+function getErrorMessage(error, tab) {
+    const status = error.response?.status;
+    if (tab === 'search') {
+        if (status === 401) return 'Sign in to search for movies.';
+        if (status === 403) return 'Complete your profile to search for movies.';
+        if (status === 422) return 'Check the movie title and try again.';
+        if (status === 429 || status === 503) return 'Movie search is busy. Try again shortly.';
+        return 'Movie search is temporarily unavailable. Try again.';
+    }
+    if (tab === 'browse' && status === 422) return 'Check the selected filters and try again.';
+    if (status === 429 || status === 503) {
+        return tab === 'browse' ? 'Movie discovery is busy. Try again shortly.' : 'Movie listings are busy. Try again shortly.';
+    }
+    return tab === 'browse'
+        ? 'Movie discovery is temporarily unavailable. Try again.'
+        : 'Movie listings are temporarily unavailable. Try again.';
+}
+
+function DiscoverResults({ results, tab, query, gate, loadMore, onPosterOpen, watchlist }) {
+    if (tab === 'search' && gate?.isGuest) {
+        return (
+            <EmptyState heading="Sign in to see search results"
+                action={<button type="button" className="btn btn-primary" onClick={(event) => gate.requestSignIn(
+                    browseSearchDestination(query), 'Sign in to search for movies.', event.currentTarget,
+                )}>Sign in</button>} />
+        );
+    }
+    const { error, retryAt, retry, loading, movies, count, hasMore } = results;
+    if (loading && !movies.length) {
+        return (
+            <>
+                <p className="mp-discover__count" aria-hidden="true">&nbsp;</p>
+                <Skeleton variant="poster" count={7} label="Loading movies…" />
+            </>
+        );
+    }
+
+    const completion = error ? completionFromError(error) : null;
+    const status = error?.response?.status;
+    let notice = null;
+    if (completion) {
+        notice = <ProfileCompletionNotice completion={completion} />;
+    } else if (error) {
+        const message = getErrorMessage(error, tab);
+        if (tab === 'search' && (status === 401 || status === 403)) {
+            const to = status === 401 ? '/login' : '/profile?edit=1';
+            const label = status === 401 ? 'Sign in' : 'Complete profile';
+            notice = <InlineNotice tone="warning" role="alert" action={<Link to={to} className="btn btn-outline-secondary">{label}</Link>}>{message}</InlineNotice>;
+        } else {
+            notice = <ErrorState message={message} retryAt={retryAt} onRetry={retry}
+                retryLabel={tab === 'browse' ? 'Retry discovery' : 'Try again'} />;
+        }
+    }
+    if (error && !movies.length) return notice;
+    if (!movies.length) {
+        if (tab === 'search') {
+            return <EmptyState heading={`No titles match “${query}”.`} description="Check the spelling or try the original title." />;
+        }
+        return <EmptyState heading={tab === 'browse' ? 'No movies match your filters.' : `No ${tab} movies on this page.`}
+            description={tab === 'browse' ? 'Change or clear a filter to see more movies.' : 'Try another category.'} />;
+    }
+
+    return (
+        <>
+            <p className="mp-discover__count" aria-live="polite">
+                {count == null ? <span aria-hidden="true">&nbsp;</span> : numberFormat.format(count) + (count === 1 ? ' title' : ' titles')}
+            </p>
+            {notice}
+            <PosterGrid label={tab === 'search' ? 'Title search results' : tab === 'browse' ? 'Filtered movies' : tab + ' movies'}
+                onLoadMore={hasMore && !error ? loadMore : undefined} loading={loading}>
+                {movies.map((movie) => (
+                    <PosterCard key={movie.tmdb_id != null ? 'tmdb:' + movie.tmdb_id : 'local:' + movie.local_movie_id}
+                        movie={movie} headingAs={tab === 'search' ? 'h3' : 'h2'} onOpen={onPosterOpen}
+                        watchlist={gate ? watchlist.forMovie(movie) : null} />
                 ))}
-            </nav>
+            </PosterGrid>
+        </>
+    );
+}
 
-            {category !== 'search' && <MovieFeed key={category} category={category} />}
+function Discovery({ gate }) {
+    const id = useId();
+    const location = useLocation();
+    const historyAction = useNavigationType();
+    const [params, setParams] = useSearchParams();
+    const [maximumYear] = useState(() => new Date().getFullYear() + 5);
+    const query = (params.get('q') ?? '').trim();
+    const tabs = query ? [...browseTabs, { value: 'search', label: 'Search results' }] : browseTabs;
+    const requestedTab = params.get('tab');
+    const tab = tabs.some(({ value }) => value === requestedTab) ? requestedTab : query ? 'search' : 'popular';
+    const depth = readDiscoverDepth(params.get('page'));
+    const { filters, errors } = readDiscoverFilters(params, maximumYear);
+    const invalidFilters = tab === 'browse' && Object.keys(errors).length > 0;
+    const queryError = tab === 'search' && query.length > 200 ? 'Movie titles can be up to 200 characters.' : '';
+    const blockedSearch = tab === 'search' && (gate?.isGuest || queryError);
+    const key = JSON.stringify([tab, tab === 'browse' ? filters : tab === 'search' ? query : null]);
+    const results = useDiscoverMovies(key, depth, !invalidFilters && !blockedSearch);
+    const watchlist = useBrowseWatchlist(gate?.userId);
+    const requestSignIn = gate?.requestSignIn;
+    const guestSearch = tab === 'search' && gate?.isGuest && !queryError;
 
-            {category === 'search' && (
-                <>
-                    <div className="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Discovery mode">
-                        <button type="button" className="btn btn-outline-primary"
-                            aria-pressed={mode === 'search'}
-                            onClick={() => setMode('search')}>
-                            Search by title
-                        </button>
-                        <button type="button" className="btn btn-outline-primary"
-                            aria-pressed={mode === 'browse'}
-                            onClick={() => setMode('browse')}>
-                            Browse by filters
-                        </button>
-                    </div>
-                    {mode === 'browse' && <MovieFilters />}
-                </>
-            )}
+    useEffect(() => {
+        if (guestSearch) requestSignIn(browseSearchDestination(query), 'Sign in to search for movies.');
+    }, [guestSearch, location.key, query, requestSignIn]);
 
-            <div hidden={category !== 'search' || mode !== 'search'}>
-            <form onSubmit={handleSubmit} className="mb-4" role="search">
-                <label htmlFor="movie-query" className="form-label">
-                    Movie title
-                </label>
+    useEffect(() => {
+        if (historyAction !== 'POP' || results.loading) return;
+        const position = scrollPositions.get(location.key);
+        if (position !== undefined) {
+            scrollPositions.delete(location.key);
+            window.scrollTo({ top: position, behavior: 'instant' });
+        }
+    }, [historyAction, location.key, results.loading]);
 
-                <div className="input-group">
-                    <input
-                        id="movie-query"
-                        type="search"
-                        className={`form-control ${validationError ? 'is-invalid' : ''}`}
-                        placeholder="Search movies..."
-                        value={query}
-                        onChange={(event) => {
-                            setQuery(event.target.value);
-                            setValidationError('');
-                        }}
-                        disabled={loading}
-                        maxLength={201}
-                    />
+    function rememberScroll(event) {
+        if (gate?.isGuest || !isPlainLinkClick(event)) return;
+        scrollPositions.set(location.key, window.scrollY);
+        if (scrollPositions.size > 20) scrollPositions.delete(scrollPositions.keys().next().value);
+    }
 
-                    <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={loading}
-                    >
-                        Search
-                    </button>
-                </div>
+    function selectTab(value) {
+        if (value === tab) return;
+        setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set('tab', value);
+            next.delete('page');
+            return next;
+        });
+    }
 
-                {validationError && (
-                    <div className="text-danger small mt-2" role="alert">
-                        {validationError}
-                    </div>
+    function submitSearch(value, trigger) {
+        if (requestSignIn?.(browseSearchDestination(value), 'Sign in to search for movies.', trigger)) return;
+        setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set('q', value);
+            next.set('tab', 'search');
+            next.delete('page');
+            return next;
+        });
+    }
+
+    function changeFilters(nextFilters) {
+        setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set('tab', 'browse');
+            for (const [key, value] of Object.entries(nextFilters)) {
+                if (value === DEFAULT_FILTERS[key]) next.delete(key);
+                else next.set(key, value);
+            }
+            next.delete('page');
+            return next;
+        });
+    }
+
+    function loadMore() {
+        setParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set('page', String(results.loadedDepth + 1));
+            return next;
+        });
+    }
+
+    const fieldErrors = results.error?.response?.status === 422 ? results.error.response.data?.errors ?? {} : {};
+
+    return (
+        <main className="mp-shell__wrap mp-discover">
+            <h1>Discover</h1>
+            <DiscoverSearch key={query} query={query} queryError={queryError || fieldErrors.query?.[0] || fieldErrors.page?.[0]} onSearch={submitSearch} />
+            <SegmentedTabs tabs={tabs} active={tab} id={id} label="Browse movies" onChange={selectTab} />
+            <section className="mp-discover__panel" role="tabpanel" id={`${id}-panel`}
+                aria-labelledby={`${id}-${tab}`} tabIndex={0}>
+                {watchlist.completion && <ProfileCompletionNotice completion={watchlist.completion} />}
+                {watchlist.error && !watchlist.completion && <InlineNotice tone="danger">{watchlist.error}</InlineNotice>}
+                {tab === 'browse' && <MovieFilters filters={filters} maximumYear={maximumYear}
+                    errors={{ ...fieldErrors, ...errors }} onChange={changeFilters} locationKey={location.key} />}
+                {tab === 'search' && <h2>Results for “{query}”</h2>}
+                {invalidFilters ? (
+                    <InlineNotice tone="warning" role="alert" action={
+                        <button type="button" className="btn btn-outline-secondary" onClick={() => changeFilters(DEFAULT_FILTERS)}>Clear filters</button>
+                    }>Choose valid filters to see movie results.</InlineNotice>
+                ) : !queryError && (
+                    <DiscoverResults results={results} tab={tab} query={query} gate={gate} watchlist={watchlist} loadMore={loadMore} onPosterOpen={rememberScroll} />
                 )}
-            </form>
-
-            {loading && (
-                <div className="text-center py-4" role="status">
-                    <div
-                        className="spinner-border text-primary"
-                        aria-hidden="true"
-                    />
-                    <p className="mt-3">
-                        Searching for movies...
-                    </p>
-                </div>
-            )}
-
-            {error && (
-                <div className="alert alert-danger" role="alert">
-                    {error}
-
-                    {error.includes('log in') && (
-                        <Link to="/login" className="ms-2">
-                            Log in
-                        </Link>
-                    )}
-                </div>
-            )}
-
-            {!loading && hasSearched && (
-                <>
-                    <div className="mb-4">
-                        <h2 className="fs-5 mb-1">
-                            Results for "{submittedQuery}"
-                        </h2>
-
-                        <p className="text-body-secondary small">
-                            {totalResults} movie(s) found
-                        </p>
-                    </div>
-
-                    {movies.length === 0 ? (
-                        <div className="alert alert-info" role="status">
-                            {totalResults === 0
-                                ? 'No movies found. Try another search.'
-                                : 'No movies on this page. Try a previous page.'}
-                        </div>
-                    ) : (
-                        <div className="row g-4">
-                            {movies.map((movie) => (
-                                <div
-                                    key={movie.tmdb_id}
-                                    className="col-12 col-sm-6 col-md-4 col-lg-3"
-                                >
-                                    <MovieCard movie={movie} />
-                                </div>
-                            ))}
-                        </div>
-                    )}
-
-                    {totalPages > 1 && (
-                        <MoviePagination page={page} totalPages={totalPages}
-                            loading={loading} onPageChange={changePage} />
-                    )}
-                </>
-            )}
-            </div>
+            </section>
         </main>
     );
 }
 
-export default MovieDiscovery;
+export default function MovieDiscovery() {
+    const gate = useBrowseGate();
+
+    useEffect(() => {
+        const previousTitle = document.title;
+        document.title = 'Discover · BingeIt.';
+        return () => { document.title = previousTitle; };
+    }, []);
+
+    if (gate?.loading) return <main className="mp-shell__wrap mp-discover"><Skeleton label="Loading Discover…" /></main>;
+
+    return <Discovery key={gate?.userId ?? (gate?.isGuest ? 'guest' : 'member')} gate={gate} />;
+}

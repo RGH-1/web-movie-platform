@@ -1,4 +1,7 @@
+import Sheet from '../components/ui/Sheet';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
 import AdminMovieError from '../components/AdminMovieError';
@@ -15,8 +18,8 @@ export default function AdminMoviesPage() {
         return (
             <main className="container py-4 text-start">
                 <Link to="/">Back to home</Link>
-                <h1 className="h2 mt-3">Movie management</h1>
-                <p className="alert alert-warning" role="alert">Administrator access is required.</p>
+                <h1 className="h2 mb-3">Movie management</h1>
+                <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             </main>
         );
     }
@@ -26,8 +29,7 @@ export default function AdminMoviesPage() {
 
 function Poster({ url }) {
     const [failed, setFailed] = useState(false);
-    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0"
-        style={{ width: 64 }}>No poster</p>;
+    if (!url || failed) return <p className="small text-body-secondary border rounded p-2 mb-0 flex-shrink-0 mp-admin-poster-fallback">No poster</p>;
     return <img src={url} alt="" width={64} height={96} className="rounded object-fit-cover flex-shrink-0"
         loading="lazy" onError={() => setFailed(true)} />;
 }
@@ -99,21 +101,23 @@ function AdminMovieCatalog() {
     const response = current?.response;
     const accessDenied = [401, 403].includes(current?.error?.response?.status);
     return (
-        <main className="container py-4 py-md-5 text-start">
-            <AdminNavigation />
+        <main className="container pt-3 pb-4 pb-md-5 text-start mp-admin">
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
                 <h1 className="h2 mb-0">Movie management</h1>
                 {response && !editor && <button type="button" className="btn btn-primary" disabled={!!selected}
                     onClick={() => { setNotice(''); setEditor({}); }}>Create local movie</button>}
             </header>
+            <AdminNavigation />
 
             {editor ? (
+                <Sheet title={editor.movieId ? "Edit movie" : "Create local movie"} onClose={() => setEditor(null)}>
                 <AdminMovieForm movieId={editor.movieId} onClose={() => setEditor(null)}
                     onSaved={(message) => {
                         setEditor(null);
                         setNotice(message);
                         setRequest({ ...request });
                     }} />
+                </Sheet>
             ) : (
                 <>
                     {!accessDenied && (
@@ -147,42 +151,39 @@ function AdminMovieCatalog() {
                     {!current && <p role="status">Loading movies…</p>}
                     {current?.error && <AdminMovieError error={current.error} message="Could not load catalog movies."
                         onRetry={() => setRequest({ ...request })} />}
-                    {notice && <p role="status" className="alert alert-success">{notice}</p>}
+                    {notice && <InlineNotice role="status" tone="success">{notice}</InlineNotice>}
                     {response?.data.length === 0 && <p role="status">No movies match your filters.</p>}
                     {response?.data.length > 0 && (
-                        <div className="row g-3">
+                        <div className="table-responsive mp-admin-panel" tabIndex={0} role="region" aria-label="Movie catalog">
+                        <table className="table table-sm align-middle mb-0">
+                            <thead><tr><th scope="col">Movie</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                            <tbody>
                             {response.data.map((movie) => {
                                 const id = movie.local_movie_id;
                                 const confirming = selected?.local_movie_id === id;
                                 return (
-                                    <div key={id} className="col-12 col-md-6 col-xl-4">
-                                        <article className="card h-100">
-                                            <div className="card-body">
-                                                <div className="d-flex align-items-start gap-3 mb-3">
-                                                    <Poster key={movie.poster_url} url={movie.poster_url} />
-                                                    <div className="text-break">
-                                                        <h2 className="h5 mb-1">{movie.title}</h2>
-                                                        <p className="small text-body-secondary mb-2">{movie.release_date || 'Release date unavailable'}</p>
-                                                        <div className="d-flex flex-wrap gap-1">
-                                                            <span className="badge text-bg-light">{movie.source === 'tmdb' ? `TMDB · ${movie.tmdb_id}` : 'Local'}</span>
-                                                            <span className={`badge ${movie.is_active ? 'text-bg-success' : 'text-bg-secondary'}`}>
-                                                                {movie.is_active ? 'Active' : 'Deactivated'}
-                                                            </span>
-                                                        </div>
-                                                    </div>
+                                    <tr key={id}>
+                                        <th scope="row">
+                                            <div className="d-flex align-items-center gap-3">
+                                                <Poster key={movie.poster_url} url={movie.poster_url} />
+                                                <div className="text-break">
+                                                    <h2 className="h6 mb-1">{movie.title}</h2>
+                                                    <p className="small fw-normal text-body-secondary mb-0">{movie.release_date || 'Release date unavailable'}</p>
                                                 </div>
-                                                {confirming ? (
-                                                    <section aria-label="Confirm deactivation" className="alert alert-warning mb-0">
-                                                        <p>Deactivate this movie? It will be removed from the public catalog. Its history will be kept.</p>
-                                                        {changeError && <AdminMovieError error={changeError} message="Could not deactivate this movie. Please try again." />}
-                                                        <div className="d-flex flex-wrap gap-2">
-                                                            <button type="button" className="btn btn-danger btn-sm" disabled={busy}
-                                                                onClick={confirmDeactivation}>{busy ? 'Deactivating…' : 'Confirm deactivation'}</button>
-                                                            <button type="button" className="btn btn-outline-dark btn-sm" disabled={busy}
-                                                                onClick={() => setSelected(null)}>Cancel</button>
-                                                        </div>
-                                                    </section>
-                                                ) : (
+                                            </div>
+                                        </th>
+                                        <td><span className="mp-pill mp-pill--light">{movie.source === 'tmdb' ? 'TMDB · ' + movie.tmdb_id : 'Local'}</span></td>
+                                        <td><span className={'mp-pill ' + (movie.is_active ? 'mp-pill--success' : 'mp-pill--secondary')}>
+                                            {movie.is_active ? 'Active' : 'Deactivated'}
+                                        </span></td>
+                                        <td>
+                                            {confirming && (
+                                                <ConfirmDialog title="Deactivate this movie?" confirmLabel="Confirm deactivation"
+                                                    description="It will be removed from the public catalog. Its history will be kept."
+                                                    busy={busy} busyLabel="Deactivating…" onConfirm={confirmDeactivation} onCancel={() => setSelected(null)}>
+                                                    {changeError && <AdminMovieError error={changeError} message="Could not deactivate this movie. Please try again." />}
+                                                </ConfirmDialog>
+                                            )}
                                                     <div className="d-flex flex-wrap align-items-center gap-2">
                                                         <button type="button" className="btn btn-outline-primary btn-sm" disabled={!!selected}
                                                             aria-label={`Edit ${movie.title}`} onClick={() => {
@@ -197,16 +198,16 @@ function AdminMovieCatalog() {
                                                                         setChangeError(null);
                                                                         setSelected(movie);
                                                                     }}>Deactivate</button>
-                                                                <Link to={`/movies/local/${id}`} aria-label={`View details for ${movie.title}`}>View details</Link>
+                                                                <Link className="btn btn-sm btn-outline-secondary" to={`/movies/local/${id}`} aria-label={`View details for ${movie.title}`}>View details</Link>
                                                             </>
                                                         )}
                                                     </div>
-                                                )}
-                                            </div>
-                                        </article>
-                                    </div>
+                                                </td>
+                                    </tr>
                                 );
                             })}
+                            </tbody>
+                        </table>
                         </div>
                     )}
                     {response?.meta.last_page > 1 && <MoviePagination page={response.meta.current_page}

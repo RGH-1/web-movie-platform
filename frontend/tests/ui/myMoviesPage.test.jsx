@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import MyMoviesPage from "../../src/pages/MyMoviesPage.jsx";
 import { useAuth } from "../../src/hooks/useAuth.js";
 import {
+    getMovieCollectionCount,
     getMyMovies,
     updateMovieStatus,
 } from "../../src/services/movieStatus.js";
@@ -14,7 +15,11 @@ vi.mock("../../src/hooks/useAuth.js", () => ({
     useAuth: vi.fn(),
 }));
 
+import { getLocalMovieDetails } from "../../src/services/movies.js";
+
+vi.mock("../../src/services/movies.js", () => ({ getLocalMovieDetails: vi.fn() }));
 vi.mock("../../src/services/movieStatus.js", () => ({
+    getMovieCollectionCount: vi.fn(),
     getMyMovies: vi.fn(),
     updateMovieStatus: vi.fn(),
 }));
@@ -85,7 +90,39 @@ describe("MyMoviesPage", () => {
             user: { id: "5", name: "Test User" },
         });
 
+        getMovieCollectionCount.mockResolvedValue(undefined);
+        getLocalMovieDetails.mockResolvedValue({ viewer_review: null });
         getMyMovies.mockResolvedValue(makeCollection("watchlist"));
+    });
+
+    it("opens the watched tab from the URL and sorts the current page by title", async () => {
+        const first = makeEntry(1, { is_watched: true, movie: { title: "Zodiac" } });
+        const second = makeEntry(2, { is_watched: true, movie: { title: "Arrival" } });
+        getMyMovies.mockResolvedValue(makeCollection("watched", [first, second], { total: 11 }));
+        getMovieCollectionCount.mockResolvedValue(18);
+        getLocalMovieDetails.mockImplementation(async (id) => ({
+            viewer_review: id === "1" ? { rating: 4 } : null,
+        }));
+
+        render(
+            <MemoryRouter initialEntries={["/my-movies?tab=watched"]}>
+                <MyMoviesPage />
+            </MemoryRouter>,
+        );
+
+        await screen.findByRole("heading", { name: "Zodiac" });
+        expect(getMyMovies).toHaveBeenCalledWith("watched", 1, 12);
+        expect(await screen.findByRole("img", { name: "Your rating: 4 out of 5" })).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: "Watched" })).toHaveTextContent("(11)");
+        expect(screen.getByRole("tab", { name: "Watchlist" })).toHaveTextContent("(18)");
+        const watchedTitles = () => screen.getAllByRole("heading", { level: 3 })
+            .map((heading) => heading.textContent);
+        expect(watchedTitles()).toEqual(["Zodiac", "Arrival"]);
+
+        await userEvent.selectOptions(screen.getByLabelText("Sort"), "title");
+
+        expect(watchedTitles()).toEqual(["Arrival", "Zodiac"]);
+        expect(getMyMovies).toHaveBeenCalledTimes(1);
     });
 
     it("shows loading while retrieving the watchlist", async () => {
@@ -96,7 +133,7 @@ describe("MyMoviesPage", () => {
         renderPage();
 
         expect(
-            screen.getByText("Loading your watchlist..."),
+            screen.getByText("Loading your watchlist…"),
         ).toBeInTheDocument();
 
         await act(async () => {
@@ -122,7 +159,7 @@ describe("MyMoviesPage", () => {
         ).toBeInTheDocument();
 
         const links = screen.getAllByRole("link", {
-            name: "Discover Movies",
+            name: "Discover movies",
         });
 
         expect(links).toHaveLength(2);
@@ -163,7 +200,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -348,7 +385,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -511,7 +548,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -634,7 +671,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 

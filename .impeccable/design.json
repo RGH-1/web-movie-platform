@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T08:44:07+00:00",
+  "title": "Design System: BingeIt.",
+  "extensions": {
+    "colorMeta": {
+      "butter": {
+        "role": "primary",
+        "displayName": "Butter Roll",
+        "canonical": "#F2C14E",
+        "dark": "#F2C14E",
+        "cssVar": "--mp-butter",
+        "tonalRamp": [
+          "color-mix(in oklch, #F2C14E 35%, black)",
+          "color-mix(in oklch, #F2C14E 55%, black)",
+          "color-mix(in oklch, #F2C14E 75%, black)",
+          "color-mix(in oklch, #F2C14E 90%, black)",
+          "color-mix(in oklch, #F2C14E 80%, white)",
+          "color-mix(in oklch, #F2C14E 60%, white)",
+          "color-mix(in oklch, #F2C14E 40%, white)",
+          "color-mix(in oklch, #F2C14E 15%, white)"
+        ]
+      },
+      "butter-hover": {
+        "role": "primary",
+        "displayName": "Butter Press",
+        "canonical": "#E7B33C",
+        "dark": "#E7B33C",
+        "cssVar": "--mp-butter-hover",
+        "tonalRamp": [
+          "color-mix(in oklch, #E7B33C 35%, black)",
+          "color-mix(in oklch, #E7B33C 55%, black)",
+          "color-mix(in oklch, #E7B33C 75%, black)",
+          "color-mix(in oklch, #E7B33C 90%, black)",
+          "color-mix(in oklch, #E7B33C 80%, white)",
+          "color-mix(in oklch, #E7B33C 60%, white)",
+          "color-mix(in oklch, #E7B33C 40%, white)",
+          "color-mix(in oklch, #E7B33C 15%, white)"
+        ]
+      },
+      "on-butter": {
+        "role": "primary",
+        "displayName": "On-Butter Ink",
+        "canonical": "#15161C",
+        "dark": "#15161C",
+        "cssVar": "--mp-on-butter",
+        "tonalRamp": [
+          "color-mix(in oklch, #15161C 35%, black)",
+          "color-mix(in oklch, #15161C 55%, black)",
+          "color-mix(in oklch, #15161C 75%, black)",
+          "color-mix(in oklch, #15161C 90%, black)",
+          "color-mix(in oklch, #15161C 80%, white)",
+          "color-mix(in oklch, #15161C 60%, white)",
+          "color-mix(in oklch, #15161C 40%, white)",
+          "color-mix(in oklch, #15161C 15%, white)"
+        ]
+      },
+      "sea": {
+        "role": "secondary",
+        "displayName": "Sea Roll",
+        "canonical": "#1F7A6B",
+        "dark": "#5BB8A6",
+        "cssVar": "--mp-sea",
+        "tonalRamp": [
+          "color-mix(in oklch, #1F7A6B 35%, black)",
+          "color-mix(in oklch, #1F7A6B 55%, black)",
+          "color-mix(in oklch, #1F7A6B 75%, black)",
+          "color-mix(in oklch, #1F7A6B 90%, black)",
+          "color-mix(in oklch, #1F7A6B 80%, white)",
+          "color-mix(in oklch, #1F7A6B 60%, white)",
+          "color-mix(in oklch, #1F7A6B 40%, white)",
+          "color-mix(in oklch, #1F7A6B 15%, white)"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rose Roll",
+        "canonical": "#B83A57",
+        "dark": "#E8738A",
+        "cssVar": "--mp-rose",
+        "tonalRamp": [
+          "color-mix(in oklch, #B83A57 35%, black)",
+          "color-mix(in oklch, #B83A57 55%, black)",
+          "color-mix(in oklch, #B83A57 75%, black)",
+          "color-mix(in oklch, #B83A57 90%, black)",
+          "color-mix(in oklch, #B83A57 80%, white)",
+          "color-mix(in oklch, #B83A57 60%, white)",
+          "color-mix(in oklch, #B83A57 40%, white)",
+          "color-mix(in oklch, #B83A57 15%, white)"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Sky Roll",
+        "canonical": "#2463A6",
+        "dark": "#7DB4EC",
+        "cssVar": "--mp-sky",
+        "tonalRamp": [
+          "color-mix(in oklch, #2463A6 35%, black)",
+          "color-mix(in oklch, #2463A6 55%, black)",
+          "color-mix(in oklch, #2463A6 75%, black)",
+          "color-mix(in oklch, #2463A6 90%, black)",
+          "color-mix(in oklch, #2463A6 80%, white)",
+          "color-mix(in oklch, #2463A6 60%, white)",
+          "color-mix(in oklch, #2463A6 40%, white)",
+          "color-mix(in oklch, #2463A6 15%, white)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger",
+        "canonical": "#C62F36",
+        "dark": "#F06A6F",
+        "cssVar": "--mp-danger",
+        "tonalRamp": [
+          "color-mix(in oklch, #C62F36 35%, black)",
+          "color-mix(in oklch, #C62F36 55%, black)",
+          "color-mix(in oklch, #C62F36 75%, black)",
+          "color-mix(in oklch, #C62F36 90%, black)",
+          "color-mix(in oklch, #C62F36 80%, white)",
+          "color-mix(in oklch, #C62F36 60%, white)",
+          "color-mix(in oklch, #C62F36 40%, white)",
+          "color-mix(in oklch, #C62F36 15%, white)"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Warning",
+        "canonical": "#A9550F",
+        "dark": "#F39A52",
+        "cssVar": "--mp-warning",
+        "tonalRamp": [
+          "color-mix(in oklch, #A9550F 35%, black)",
+          "color-mix(in oklch, #A9550F 55%, black)",
+          "color-mix(in oklch, #A9550F 75%, black)",
+          "color-mix(in oklch, #A9550F 90%, black)",
+          "color-mix(in oklch, #A9550F 80%, white)",
+          "color-mix(in oklch, #A9550F 60%, white)",
+          "color-mix(in oklch, #A9550F 40%, white)",
+          "color-mix(in oklch, #A9550F 15%, white)"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Box-Office Ink",
+        "canonical": "#15161C",
+        "dark": "#101116",
+        "cssVar": "--mp-shell",
+        "tonalRamp": [
+          "color-mix(in oklch, #15161C 35%, black)",
+          "color-mix(in oklch, #15161C 55%, black)",
+          "color-mix(in oklch, #15161C 75%, black)",
+          "color-mix(in oklch, #15161C 90%, black)",
+          "color-mix(in oklch, #15161C 80%, white)",
+          "color-mix(in oklch, #15161C 60%, white)",
+          "color-mix(in oklch, #15161C 40%, white)",
+          "color-mix(in oklch, #15161C 15%, white)"
+        ]
+      },
+      "on-shell": {
+        "role": "neutral",
+        "displayName": "On-Shell",
+        "canonical": "#F1F0EC",
+        "dark": "#F1F0EC",
+        "cssVar": "--mp-on-shell",
+        "tonalRamp": [
+          "color-mix(in oklch, #F1F0EC 35%, black)",
+          "color-mix(in oklch, #F1F0EC 55%, black)",
+          "color-mix(in oklch, #F1F0EC 75%, black)",
+          "color-mix(in oklch, #F1F0EC 90%, black)",
+          "color-mix(in oklch, #F1F0EC 80%, white)",
+          "color-mix(in oklch, #F1F0EC 60%, white)",
+          "color-mix(in oklch, #F1F0EC 40%, white)",
+          "color-mix(in oklch, #F1F0EC 15%, white)"
+        ]
+      },
+      "on-shell-2": {
+        "role": "neutral",
+        "displayName": "On-Shell Muted",
+        "canonical": "#A7A9B2",
+        "dark": "#9EA0AA",
+        "cssVar": "--mp-on-shell-2",
+        "tonalRamp": [
+          "color-mix(in oklch, #A7A9B2 35%, black)",
+          "color-mix(in oklch, #A7A9B2 55%, black)",
+          "color-mix(in oklch, #A7A9B2 75%, black)",
+          "color-mix(in oklch, #A7A9B2 90%, black)",
+          "color-mix(in oklch, #A7A9B2 80%, white)",
+          "color-mix(in oklch, #A7A9B2 60%, white)",
+          "color-mix(in oklch, #A7A9B2 40%, white)",
+          "color-mix(in oklch, #A7A9B2 15%, white)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#F4F5F7",
+        "dark": "#15161C",
+        "cssVar": "--mp-ground",
+        "tonalRamp": [
+          "color-mix(in oklch, #F4F5F7 35%, black)",
+          "color-mix(in oklch, #F4F5F7 55%, black)",
+          "color-mix(in oklch, #F4F5F7 75%, black)",
+          "color-mix(in oklch, #F4F5F7 90%, black)",
+          "color-mix(in oklch, #F4F5F7 80%, white)",
+          "color-mix(in oklch, #F4F5F7 60%, white)",
+          "color-mix(in oklch, #F4F5F7 40%, white)",
+          "color-mix(in oklch, #F4F5F7 15%, white)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "#FFFFFF",
+        "dark": "#1D1F26",
+        "cssVar": "--mp-surface",
+        "tonalRamp": [
+          "color-mix(in oklch, #FFFFFF 35%, black)",
+          "color-mix(in oklch, #FFFFFF 55%, black)",
+          "color-mix(in oklch, #FFFFFF 75%, black)",
+          "color-mix(in oklch, #FFFFFF 90%, black)",
+          "color-mix(in oklch, #FFFFFF 80%, white)",
+          "color-mix(in oklch, #FFFFFF 60%, white)",
+          "color-mix(in oklch, #FFFFFF 40%, white)",
+          "color-mix(in oklch, #FFFFFF 15%, white)"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#ECEEF2",
+        "dark": "#262932",
+        "cssVar": "--mp-raised",
+        "tonalRamp": [
+          "color-mix(in oklch, #ECEEF2 35%, black)",
+          "color-mix(in oklch, #ECEEF2 55%, black)",
+          "color-mix(in oklch, #ECEEF2 75%, black)",
+          "color-mix(in oklch, #ECEEF2 90%, black)",
+          "color-mix(in oklch, #ECEEF2 80%, white)",
+          "color-mix(in oklch, #ECEEF2 60%, white)",
+          "color-mix(in oklch, #ECEEF2 40%, white)",
+          "color-mix(in oklch, #ECEEF2 15%, white)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#D9DCE3",
+        "dark": "#353946",
+        "cssVar": "--mp-rule",
+        "tonalRamp": [
+          "color-mix(in oklch, #D9DCE3 35%, black)",
+          "color-mix(in oklch, #D9DCE3 55%, black)",
+          "color-mix(in oklch, #D9DCE3 75%, black)",
+          "color-mix(in oklch, #D9DCE3 90%, black)",
+          "color-mix(in oklch, #D9DCE3 80%, white)",
+          "color-mix(in oklch, #D9DCE3 60%, white)",
+          "color-mix(in oklch, #D9DCE3 40%, white)",
+          "color-mix(in oklch, #D9DCE3 15%, white)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#15161C",
+        "dark": "#F1F0EC",
+        "cssVar": "--mp-text",
+        "tonalRamp": [
+          "color-mix(in oklch, #15161C 35%, black)",
+          "color-mix(in oklch, #15161C 55%, black)",
+          "color-mix(in oklch, #15161C 75%, black)",
+          "color-mix(in oklch, #15161C 90%, black)",
+          "color-mix(in oklch, #15161C 80%, white)",
+          "color-mix(in oklch, #15161C 60%, white)",
+          "color-mix(in oklch, #15161C 40%, white)",
+          "color-mix(in oklch, #15161C 15%, white)"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "#4A4D57",
+        "dark": "#B4B6BF",
+        "cssVar": "--mp-text-2",
+        "tonalRamp": [
+          "color-mix(in oklch, #4A4D57 35%, black)",
+          "color-mix(in oklch, #4A4D57 55%, black)",
+          "color-mix(in oklch, #4A4D57 75%, black)",
+          "color-mix(in oklch, #4A4D57 90%, black)",
+          "color-mix(in oklch, #4A4D57 80%, white)",
+          "color-mix(in oklch, #4A4D57 60%, white)",
+          "color-mix(in oklch, #4A4D57 40%, white)",
+          "color-mix(in oklch, #4A4D57 15%, white)"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Text Meta",
+        "canonical": "#6A6D78",
+        "dark": "#8A8D98",
+        "cssVar": "--mp-text-3",
+        "tonalRamp": [
+          "color-mix(in oklch, #6A6D78 35%, black)",
+          "color-mix(in oklch, #6A6D78 55%, black)",
+          "color-mix(in oklch, #6A6D78 75%, black)",
+          "color-mix(in oklch, #6A6D78 90%, black)",
+          "color-mix(in oklch, #6A6D78 80%, white)",
+          "color-mix(in oklch, #6A6D78 60%, white)",
+          "color-mix(in oklch, #6A6D78 40%, white)",
+          "color-mix(in oklch, #6A6D78 15%, white)"
+        ]
+      },
+      "stock": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "#FFFFFF",
+        "dark": "#F2EDE4",
+        "cssVar": "--mp-stock",
+        "tonalRamp": [
+          "color-mix(in oklch, #FFFFFF 35%, black)",
+          "color-mix(in oklch, #FFFFFF 55%, black)",
+          "color-mix(in oklch, #FFFFFF 75%, black)",
+          "color-mix(in oklch, #FFFFFF 90%, black)",
+          "color-mix(in oklch, #FFFFFF 80%, white)",
+          "color-mix(in oklch, #FFFFFF 60%, white)",
+          "color-mix(in oklch, #FFFFFF 40%, white)",
+          "color-mix(in oklch, #FFFFFF 15%, white)"
+        ]
+      },
+      "stock-butter": {
+        "role": "primary",
+        "displayName": "Butter Stock",
+        "canonical": "#FCEFC7",
+        "dark": "#F7DE9C",
+        "cssVar": "--mp-stock-butter",
+        "tonalRamp": [
+          "color-mix(in oklch, #FCEFC7 35%, black)",
+          "color-mix(in oklch, #FCEFC7 55%, black)",
+          "color-mix(in oklch, #FCEFC7 75%, black)",
+          "color-mix(in oklch, #FCEFC7 90%, black)",
+          "color-mix(in oklch, #FCEFC7 80%, white)",
+          "color-mix(in oklch, #FCEFC7 60%, white)",
+          "color-mix(in oklch, #FCEFC7 40%, white)",
+          "color-mix(in oklch, #FCEFC7 15%, white)"
+        ]
+      },
+      "stock-sea": {
+        "role": "secondary",
+        "displayName": "Sea Stock",
+        "canonical": "#DDF1EC",
+        "dark": "#BFE5DC",
+        "cssVar": "--mp-stock-sea",
+        "tonalRamp": [
+          "color-mix(in oklch, #DDF1EC 35%, black)",
+          "color-mix(in oklch, #DDF1EC 55%, black)",
+          "color-mix(in oklch, #DDF1EC 75%, black)",
+          "color-mix(in oklch, #DDF1EC 90%, black)",
+          "color-mix(in oklch, #DDF1EC 80%, white)",
+          "color-mix(in oklch, #DDF1EC 60%, white)",
+          "color-mix(in oklch, #DDF1EC 40%, white)",
+          "color-mix(in oklch, #DDF1EC 15%, white)"
+        ]
+      },
+      "stock-rose": {
+        "role": "secondary",
+        "displayName": "Rose Stock",
+        "canonical": "#FADDE3",
+        "dark": "#F5C3CD",
+        "cssVar": "--mp-stock-rose",
+        "tonalRamp": [
+          "color-mix(in oklch, #FADDE3 35%, black)",
+          "color-mix(in oklch, #FADDE3 55%, black)",
+          "color-mix(in oklch, #FADDE3 75%, black)",
+          "color-mix(in oklch, #FADDE3 90%, black)",
+          "color-mix(in oklch, #FADDE3 80%, white)",
+          "color-mix(in oklch, #FADDE3 60%, white)",
+          "color-mix(in oklch, #FADDE3 40%, white)",
+          "color-mix(in oklch, #FADDE3 15%, white)"
+        ]
+      },
+      "on-stock": {
+        "role": "neutral",
+        "displayName": "On-Stock Ink",
+        "canonical": "#15161C",
+        "dark": "#15161C",
+        "cssVar": "--mp-on-stock",
+        "tonalRamp": [
+          "color-mix(in oklch, #15161C 35%, black)",
+          "color-mix(in oklch, #15161C 55%, black)",
+          "color-mix(in oklch, #15161C 75%, black)",
+          "color-mix(in oklch, #15161C 90%, black)",
+          "color-mix(in oklch, #15161C 80%, white)",
+          "color-mix(in oklch, #15161C 60%, white)",
+          "color-mix(in oklch, #15161C 40%, white)",
+          "color-mix(in oklch, #15161C 15%, white)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home billboard film title; title page and list headers use smaller Narrow clamps."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (h1)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings (h2)."
+      },
+      "title-sm": {
+        "displayName": "Title Small",
+        "purpose": "Card, stub and empty-state headings (h3)."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Billboard synopsis."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; tabular figures on."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Meta lines, nav links, poster titles, notices."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pills, badges, counters."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Stub date block and KPI figures."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Stub serial number only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 12px 32px rgba(21,22,28,.14), 0 2px 6px rgba(21,22,28,.08)",
+        "dark": "0 12px 32px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.2)",
+        "purpose": "Floating layers only: menus, dialogs, sheets, toasts, popovers."
+      },
+      {
+        "name": "stock-edge",
+        "value": "inset 0 0 0 1px #D9DCE3",
+        "dark": "none",
+        "purpose": "Stub paper edge on the light ground."
+      },
+      {
+        "name": "focus-underlay",
+        "value": "0 0 0 2px #15161C",
+        "dark": "none",
+        "purpose": "Ink underlay beneath the Butter focus outline in light mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "120ms",
+        "purpose": "Hover, press, colour changes, poster lift."
+      },
+      {
+        "name": "base",
+        "value": "200ms",
+        "purpose": "Open, close, tab change, the stub tear, poster image scale."
+      },
+      {
+        "name": "slow",
+        "value": "320ms",
+        "purpose": "Sheet or dialog entrance."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "The only easing curve; all durations collapse to 0ms under prefers-reduced-motion."
+      },
+      {
+        "name": "stub-tear",
+        "value": "translateX(3px) at 50%, var(--mp-base) var(--mp-ease)",
+        "purpose": "The one authored motion: a stub block separating along its perforation on state change."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "576px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "992px"
+      },
+      {
+        "name": "xl",
+        "value": "1200px"
+      },
+      {
+        "name": "container",
+        "value": "1360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one Butter action per region: Add to watchlist, Register, Save.",
+      "html": "<button class=\"ds-btn-primary\">Add to watchlist</button>",
+      "css": ".ds-btn-primary { font: 600 1rem/1.5 var(--mp-ui, \"Archivo\", system-ui, sans-serif); min-height: 44px; padding: 6px 12px; border: 1px solid rgba(21,22,28,.18); border-radius: 8px; background: var(--mp-butter, #F2C14E); color: var(--mp-on-butter, #15161C); cursor: pointer; transition: background-color 120ms cubic-bezier(.2,.8,.2,1), transform 120ms cubic-bezier(.2,.8,.2,1); } .ds-btn-primary:hover { background: var(--mp-butter-hover, #E7B33C); } .ds-btn-primary:active { transform: scale(.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every non-primary action: transparent outline in ink (Sea, Warning or Danger ink for semantic variants).",
+      "html": "<button class=\"ds-btn-secondary\">See details</button> <button class=\"ds-btn-secondary ds-btn-danger\">Decline</button>",
+      "css": ".ds-btn-secondary { font: 600 1rem/1.5 var(--mp-ui, \"Archivo\", system-ui, sans-serif); min-height: 44px; padding: 6px 12px; border: 1px solid var(--mp-rule, #D9DCE3); border-radius: 8px; background: transparent; color: var(--mp-text, #15161C); cursor: pointer; transition: background-color 120ms cubic-bezier(.2,.8,.2,1), transform 120ms cubic-bezier(.2,.8,.2,1); } .ds-btn-secondary:hover { background: var(--mp-raised, #ECEEF2); } .ds-btn-secondary:active { transform: scale(.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; } .ds-btn-danger { color: var(--mp-danger, #C62F36); border-color: var(--mp-danger, #C62F36); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Surface field with Rule border; focus is the Butter outline, never a glow.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Title of your list\">",
+      "css": ".ds-input { font: 400 1rem/1.5 var(--mp-ui, \"Archivo\", system-ui, sans-serif); width: 100%; max-width: 320px; padding: 6px 12px; border: 1px solid var(--mp-rule, #D9DCE3); border-radius: 8px; background: var(--mp-surface, #FFFFFF); color: var(--mp-text, #15161C); caret-color: var(--mp-butter, #F2C14E); } .ds-input::placeholder { color: var(--mp-text-3, #6A6D78); } .ds-input:focus { outline: none; } .ds-input:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; box-shadow: 0 0 0 2px var(--mp-on-butter, #15161C); }"
+    },
+    {
+      "name": "Shell Bar",
+      "kind": "nav",
+      "refersTo": "shell-bar",
+      "description": "Ink top bar in both themes: wordmark with Butter 'It.', nav with a 3px Butter current underline.",
+      "html": "<nav class=\"ds-shell\"><a class=\"ds-shell__mark\" href=\"#\">Binge<span>It.</span></a><a class=\"ds-shell__link\" href=\"#\" aria-current=\"page\">Home</a><a class=\"ds-shell__link\" href=\"#\">Discover</a><a class=\"ds-shell__link\" href=\"#\">Movie nights</a></nav>",
+      "css": ".ds-shell { display: flex; align-items: stretch; gap: 8px; min-height: 64px; padding-inline: 24px; background: var(--mp-shell, #15161C); font-family: var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-shell__mark { align-self: center; margin-right: 16px; font: 700 1.5rem/1 var(--mp-narrow, \"Archivo Narrow\", \"Archivo\", system-ui, sans-serif); color: var(--mp-on-shell, #F1F0EC); text-decoration: none; } .ds-shell__mark span { color: var(--mp-butter, #F2C14E); } .ds-shell__link { position: relative; display: flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: .875rem; font-weight: 600; color: var(--mp-on-shell-2, #A7A9B2); text-decoration: none; } .ds-shell__link:hover, .ds-shell__link[aria-current=page] { color: var(--mp-on-shell, #F1F0EC); } .ds-shell__link[aria-current=page]::after { content: \"\"; position: absolute; inset: auto 8px 0; height: 3px; border-radius: 4px 4px 0 0; background: var(--mp-butter, #F2C14E); } .ds-shell__link:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stub",
+      "kind": "custom",
+      "refersTo": "stub-rose",
+      "description": "Signature ticket: card stock, dashed perforation, two notches, Narrow date block and a real zero-padded serial.",
+      "html": "<article class=\"ds-stub\" data-tone=\"rose\"><div class=\"ds-stub__main\"><h3>Horror night</h3><p>Fri 28 Nov, 20:00 · Rana's place</p><div class=\"ds-stub__actions\"><button class=\"ds-stub__btn\">Accept</button><button class=\"ds-stub__btn\">Open</button></div></div><div class=\"ds-stub__block\"><span>NOV</span><strong>28</strong><small>No. 000128</small></div></article>",
+      "css": ".ds-stub { --fill: var(--mp-stock, #FFFFFF); --notch: 8px; --block: 84px; --perf: color-mix(in srgb, #15161C 43%, transparent); display: grid; grid-template-columns: minmax(0,1fr) var(--block); max-width: 420px; min-height: 104px; border-radius: 8px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--mp-stock-edge, #D9DCE3); color: #15161C; font-family: var(--mp-ui, \"Archivo\", system-ui, sans-serif); mask: radial-gradient(circle at calc(100% - var(--block)) 0, transparent var(--notch), black calc(var(--notch) + 1px)), radial-gradient(circle at calc(100% - var(--block)) 100%, transparent var(--notch), black calc(var(--notch) + 1px)); mask-composite: intersect; } .ds-stub[data-tone=butter] { --fill: var(--mp-stock-butter, #FCEFC7); } .ds-stub[data-tone=sea] { --fill: var(--mp-stock-sea, #DDF1EC); } .ds-stub[data-tone=rose] { --fill: var(--mp-stock-rose, #FADDE3); } .ds-stub__main { display: grid; gap: 4px; padding: 16px; } .ds-stub__main h3 { margin: 0; font: 700 1.125rem/1.3 var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-stub__main p { margin: 0; font-size: .875rem; } .ds-stub__actions { display: flex; gap: 8px; margin-top: 8px; } .ds-stub__btn { min-height: 44px; padding-inline: 12px; font: 600 .875rem/1 var(--mp-ui, \"Archivo\", system-ui, sans-serif); color: #15161C; background: transparent; border: 1px solid var(--perf); border-radius: 8px; cursor: pointer; transition: background-color 120ms cubic-bezier(.2,.8,.2,1), color 120ms cubic-bezier(.2,.8,.2,1); } .ds-stub__btn:hover { background: #15161C; color: var(--fill); border-color: #15161C; } .ds-stub__btn:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; } .ds-stub__block { display: grid; justify-items: center; align-content: center; gap: 4px; margin-block: var(--notch); padding: 8px; border-left: 2px dashed var(--perf); font-family: var(--mp-narrow, \"Archivo Narrow\", \"Archivo\", system-ui, sans-serif); font-variant-numeric: tabular-nums; text-align: center; } .ds-stub__block span { font-weight: 600; line-height: 1.1; } .ds-stub__block strong { font-size: 2rem; line-height: 1; } .ds-stub__block small { font-size: .6875rem; }"
+    },
+    {
+      "name": "Poster Card",
+      "kind": "card",
+      "refersTo": "poster-frame",
+      "description": "2:3 poster on Raised with a 1px inset Rule; lifts 2px on hover. Missing art becomes a Narrow typographic stand-in.",
+      "html": "<a class=\"ds-poster\" href=\"#\"><span class=\"ds-poster__frame\"><span class=\"ds-poster__stand-in\">The Long Night<small>2024</small></span></span><span class=\"ds-poster__title\">The Long Night</span><span class=\"ds-poster__meta\">2024 · Drama</span></a>",
+      "css": ".ds-poster { display: block; width: 148px; color: var(--mp-text, #15161C); text-decoration: none; font-family: var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-poster__frame { position: relative; display: flex; aspect-ratio: 2/3; border-radius: 4px; background: var(--mp-raised, #ECEEF2); box-shadow: inset 0 0 0 1px var(--mp-rule, #D9DCE3); transition: transform 120ms cubic-bezier(.2,.8,.2,1); } .ds-poster:hover .ds-poster__frame { transform: translateY(-2px); } .ds-poster:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; border-radius: 4px; } .ds-poster__stand-in { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 12px; font: 700 1.125rem/1.3 var(--mp-narrow, \"Archivo Narrow\", \"Archivo\", system-ui, sans-serif); } .ds-poster__stand-in small { font: 500 .875rem/1.45 var(--mp-ui, \"Archivo\", system-ui, sans-serif); color: var(--mp-text-2, #4A4D57); } .ds-poster__title { display: block; margin-top: 8px; font-size: .9375rem; font-weight: 600; line-height: 1.3; } .ds-poster__meta { display: block; margin-top: 4px; font-size: .8125rem; color: var(--mp-text-3, #6A6D78); }"
+    },
+    {
+      "name": "Pill and Billboard Badge",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Raised pills for status (semantic border), and the Butter badge that opens the billboard facts line.",
+      "html": "<span class=\"ds-pill\">Voting open</span> <span class=\"ds-pill ds-pill--success\">Going</span> <span class=\"ds-badge\">Most popular this week</span>",
+      "css": ".ds-pill { display: inline-block; padding: 4px 8px; border: 1px solid var(--mp-rule, #D9DCE3); border-radius: 999px; background: var(--mp-raised, #ECEEF2); color: var(--mp-text-2, #4A4D57); font: 600 .75rem/1.35 var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-pill--success { border-color: var(--mp-sea, #1F7A6B); } .ds-badge { display: inline-block; padding: 4px 8px; border-radius: 999px; background: var(--mp-butter, #F2C14E); color: var(--mp-on-butter, #15161C); font: 600 .9375rem/1.35 var(--mp-ui, \"Archivo\", system-ui, sans-serif); }"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "In-page tabs on a Rule baseline; selected tab gets Raised fill and a 3px Butter underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Popular</button><button role=\"tab\" aria-selected=\"false\">Top rated</button><button role=\"tab\" aria-selected=\"false\">Upcoming</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mp-rule, #D9DCE3); font-family: var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-tabs button { position: relative; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px 8px 0 0; background: transparent; color: var(--mp-text-2, #4A4D57); font: 600 .875rem/1 var(--mp-ui, \"Archivo\", system-ui, sans-serif); cursor: pointer; } .ds-tabs button:hover, .ds-tabs button[aria-selected=true] { background: var(--mp-raised, #ECEEF2); color: var(--mp-text, #15161C); } .ds-tabs button[aria-selected=true]::after { content: \"\"; position: absolute; inset: auto 12px -1px; height: 3px; background: var(--mp-butter, #F2C14E); } .ds-tabs button:focus-visible { outline: 2px solid var(--mp-butter, #F2C14E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Inline Notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Raised notice whose tone lives in the 20px icon (Sky, Sea, Warning, Danger), not the border.",
+      "html": "<div class=\"ds-notice\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4M12 8h.01\"/></svg><p>Sign in to keep tickets for the films you watch.</p></div>",
+      "css": ".ds-notice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1px solid var(--mp-rule, #D9DCE3); border-radius: 8px; background: var(--mp-raised, #ECEEF2); color: var(--mp-text, #15161C); font: 400 .9375rem/1.5 var(--mp-ui, \"Archivo\", system-ui, sans-serif); } .ds-notice svg { flex: none; margin-top: 2px; color: var(--mp-sky, #2463A6); } .ds-notice p { margin: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Admit One",
+    "overview": "**Creative North Star: \"Admit One\"**\n\nBingeIt. is a box office. The grounds are box-office ink and paper-grey; posters carry the colour. Whatever a person does with a film (puts it on the watchlist, watches it, is invited to see it, votes for it) is printed on a stub: a card-stock ticket in a roll colour, cut from its film by a dashed perforation with two half-circle notches, a condensed date block and a real serial number. The stub is the one place the ticket world appears. Everything else (poster rows, grids, forms, tabs, tables, admin) is plain, dense product UI in the same palette and type.\n\nThe ink shell bar stays ink in both themes, so the product reads as one place whether the OS is light or dark; the theme follows `prefers-color-scheme` and is set on `<html data-bs-theme>` before first paint. Home carries the one sanctioned billboard (one featured film over its backdrop with an ink scrim); below it, poster rows sit in an 8/12 column beside a 4/12 \"Your tickets\" rail of stubs. The system is Bootstrap 5.3 themed entirely through CSS custom properties (`--mp-*` tokens bridged onto `--bs-*`), no Sass and no Tailwind.\n\nConfirmed rejections: no paper textures, grain, torn edges, ticket-shaped buttons or \"ADMIT ONE\" banners; no neon, glow, coloured halos, gradient text or glass panels; no violet or purple anywhere.",
+    "keyCharacteristics": [
+      "Ink shell bar and mobile tab bar in both themes; wordmark \"Binge\" in on-shell with a Butter \"It.\".",
+      "Four roll colours with fixed jobs: Butter acts, Sea confirms, Rose gathers people, Sky links.",
+      "Stubs on card stock with perforation, notches, condensed date numerals and a zero-padded real serial.",
+      "One superfamily: Archivo for UI, Archivo Narrow for display titles and numerals; tabular figures everywhere.",
+      "Flat surfaces separated by 1px rules; shadows only on floating layers.",
+      "One authored motion: the stub tear."
+    ],
+    "rules": [
+      {
+        "name": "The Roll Colour Rule",
+        "body": "Roll colours fill buttons, stubs, pills, badges, selection, focus and active indicators. They never colour a page ground or a large panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Butter Rule",
+        "body": "Butter is the only primary-action fill. One Butter button per view region; every other button is an outline in ink or a semantic colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink on Stock Rule",
+        "body": "Text on a stub is On-Stock ink in both themes, and links on a stub are ink with an underline, never Sky (Sky fails contrast on Butter and Rose stock).",
+        "section": "colors"
+      },
+      {
+        "name": "The Narrow Numeral Rule",
+        "body": "Archivo Narrow is reserved for display titles and numbers that are read like a ticket: dates, serials, scores, KPIs. Body copy, labels and buttons are never condensed.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Sentence case everywhere. The only uppercase text in the product is the stub's month abbreviation (\"NOV\"), because that is how tickets print dates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Until Floating Rule",
+        "body": "A surface that sits in the page flow never casts a shadow. Only menus, dialogs, sheets and toasts use Pop.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Perforation Rule",
+        "body": "Perforations, notches and serials appear only on stubs. Never on poster cards, list covers, dialogs, tables, buttons or section dividers.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour from an `--mp-*` token; components never carry raw hex.",
+      "**Do** keep the shell bar and mobile tab bar ink in both themes, and set `data-bs-theme` from `prefers-color-scheme` before paint.",
+      "**Do** record a person's relationship to a film on a stub in its roll colour, with a real zero-padded serial.",
+      "**Do** use one Butter button per view region and outline buttons for everything else.",
+      "**Do** keep every target at least 44px and every focus ring a 2px Butter outline at 2px offset.",
+      "**Do** use Archivo Narrow for display titles and ticket numerals, and tabular figures for all numbers.",
+      "**Do** keep durations at 120 / 200 / 320ms on `cubic-bezier(.2,.8,.2,1)`, collapsing to 0 under reduced motion.",
+      "**Do** theme Bootstrap through its `--bs-*` variables in the bridge file rather than adding Sass or utility frameworks."
+    ],
+    "donts": [
+      "**Don't** draw perforations, notches or serials on anything but a stub.",
+      "**Don't** fill a page ground or large panel with a roll colour.",
+      "**Don't** put Sky links on card stock; links on stubs are underlined ink.",
+      "**Don't** set labels or eyebrows in uppercase or tracked caps; the stub month is the only uppercase.",
+      "**Don't** add shadows to in-flow surfaces, or any glow, neon, coloured halo, gradient text or glass panel.",
+      "**Don't** use paper textures, grain, torn edges, ticket-shaped buttons, \"ADMIT ONE\" banners or cinema clip-art.",
+      "**Don't** use violet or purple anywhere in the UI.",
+      "**Don't** add a second billboard; Home's featured film is the only full-width image band besides the title page backdrop.",
+      "**Don't** nest a card inside a card."
+    ]
+  }
+}

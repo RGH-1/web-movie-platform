@@ -14,7 +14,7 @@ import api from "../../src/services/api";
 import { movieDetailsResponse } from "../fixtures/movieDetails";
 
 vi.mock("../../src/components/MovieStatusActions.jsx", () => ({
-    default: () => null,
+    default: ({ children }) => children?.({}) ?? null,
 }));
 
 let originalAdapter;
@@ -87,17 +87,15 @@ describe("movie details integration (AB#55)", () => {
             });
         openDetails();
         expect(
-            await screen.findByRole("heading", { name: "Interstellar" }),
+            await screen.findByRole("heading", { name: "Interstellar", level: 1 }),
         ).toBeInTheDocument();
         expect(requests[0].url).toBe("/v1/movies/157336");
         expect(
             screen.getByRole("img", { name: "Matthew McConaughey" }),
         ).toHaveAttribute("src", "https://example.com/cast.jpg");
-        expect(
-            screen.getByRole("link", { name: "Watch Trailer" }),
-        ).toHaveAttribute(
-            "href",
-            "https://www.youtube.com/watch?v=zSWdZVtXT7E",
+        fireEvent.click(screen.getByRole("button", { name: "Watch trailer" }));
+        expect(screen.getByTitle("Interstellar trailer")).toHaveAttribute(
+            "src", "https://www.youtube-nocookie.com/embed/zSWdZVtXT7E",
         );
     });
 
@@ -108,7 +106,7 @@ describe("movie details integration (AB#55)", () => {
             });
         openDetails();
         expect(
-            await screen.findByRole("heading", { name: "Minimal movie" }),
+            await screen.findByRole("heading", { name: "Minimal movie", level: 1 }),
         ).toBeInTheDocument();
         expect(
             screen.getByText("No cast information available."),
@@ -148,23 +146,26 @@ describe("movie details integration (AB#55)", () => {
         expect(requests).toHaveLength(1);
         fireEvent.click(screen.getByRole("button", { name: "Try again" }));
         expect(
-            await screen.findByRole("heading", { name: "Interstellar" }),
+            await screen.findByRole("heading", { name: "Interstellar", level: 1 }),
         ).toBeInTheDocument();
         expect(requests).toHaveLength(2);
     });
 
-    it("respects Retry-After and does not automatically retry a throttled response", async () => {
+    it.each([429, 503])("respects Retry-After on %i without automatically retrying", async (status) => {
         vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
         respond = (config) =>
-            reply(config, 503, { message: "Busy" }, { "retry-after": "2" });
+            reply(config, status, { message: "Busy" }, {
+                "retry-after": status === 429 ? new Date(Date.now() + 2000).toUTCString() : "2",
+            });
         openDetails();
         await act(async () => {});
         expect(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Retry in 2 s" }),
         ).toBeDisabled();
         await act(async () => vi.advanceTimersByTimeAsync(1999));
         expect(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Retry in 1 s" }),
         ).toBeDisabled();
         await act(async () => vi.advanceTimersByTimeAsync(1));
         expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
@@ -186,14 +187,14 @@ describe("movie details integration (AB#55)", () => {
         await waitFor(() => expect(requests).toHaveLength(1));
         fireEvent.click(screen.getByRole("link", { name: "Another movie" }));
         expect(
-            await screen.findByRole("heading", { name: "The Matrix" }),
+            await screen.findByRole("heading", { name: "The Matrix", level: 1 }),
         ).toBeInTheDocument();
         await act(async () => finishOld());
         expect(
-            screen.getByRole("heading", { name: "The Matrix" }),
+            screen.getByRole("heading", { name: "The Matrix", level: 1 }),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole("heading", { name: "Interstellar" }),
+            screen.queryByRole("heading", { name: "Interstellar", level: 1 }),
         ).not.toBeInTheDocument();
     });
 
@@ -211,18 +212,18 @@ describe("movie details integration (AB#55)", () => {
                           );
                   });
         openDetails();
-        await screen.findByRole("heading", { name: "Interstellar" });
+        await screen.findByRole("heading", { name: "Interstellar", level: 1 });
         fireEvent.click(screen.getByRole("link", { name: "Another movie" }));
         expect(screen.getByRole("status")).toHaveTextContent(
             "Loading movie details",
         );
         expect(
-            screen.queryByRole("heading", { name: "Interstellar" }),
+            screen.queryByRole("heading", { name: "Interstellar", level: 1 }),
         ).not.toBeInTheDocument();
         await waitFor(() => expect(requests).toHaveLength(2));
         await act(async () => finishNew());
         expect(
-            await screen.findByRole("heading", { name: "The Matrix" }),
+            await screen.findByRole("heading", { name: "The Matrix", level: 1 }),
         ).toBeInTheDocument();
     });
 
@@ -230,7 +231,7 @@ describe("movie details integration (AB#55)", () => {
         respond = (config) =>
             reply(config, 403, { code: "PROFILE_INCOMPLETE" });
         const view = openDetails();
-        await screen.findByRole("alert");
+        await screen.findByRole("status", { name: "Profile completion" });
         expect(
             screen.getByRole("link", { name: "Complete profile" }),
         ).toHaveAttribute("href", "/profile?edit=1");

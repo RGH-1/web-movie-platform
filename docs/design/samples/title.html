@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrival (2016) · Movie Platform</title>
+<meta name="theme-color" content="#15161C">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/mp.css">
+<style>
+.backdrop{position:relative;height:400px;background:#2B3B48;overflow:hidden}
+.backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--mp-band-fade) 0%,var(--mp-scrim) 38%,rgba(16,17,22,.15) 100%)}
+/* Light mode: the band ends on a clean edge and the title block sits below it, in dark text on the light ground. */
+:root[data-theme="light"] .head{margin-top:-120px}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .head{margin-top:-120px}}
+.head{position:relative;z-index:1;display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--mp-6);margin-top:-230px;align-items:end}
+.head .poster__frame{width:220px;box-shadow:var(--mp-shadow-pop)}
+.head .poster__art{font-size:2rem;padding:16px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:var(--mp-3) 0 var(--mp-4);color:var(--mp-text-2)}
+.facts b{color:var(--mp-text);font-weight:600}
+.scores{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mp-5);margin-bottom:var(--mp-5)}
+.score{display:flex;align-items:baseline;gap:8px}.score .t-num{font-size:1.75rem}
+.actionbar{display:flex;flex-wrap:wrap;gap:var(--mp-2);align-items:center}
+.rate{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 10px 0 14px;border:1px solid var(--mp-rule);border-radius:var(--mp-r-md);color:var(--mp-text-2);font-weight:600;font-size:.9375rem}
+.rate button{border:0;background:none;padding:3px;color:var(--mp-text-3);border-radius:4px}
+.rate:hover button{color:var(--mp-butter)}.rate button:hover~button{color:var(--mp-text-3)}
+.rate svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+.rate span{margin-right:8px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--mp-7);margin-top:var(--mp-7);align-items:start}
+.cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--mp-4)}
+.person{display:grid;gap:8px;justify-items:start}
+.person .avatar{--s:64px;--av:var(--mp-raised);color:var(--mp-text-2)}
+.person b{font-size:.9375rem;font-weight:600;line-height:1.3}
+.person span{font-size:.8125rem;color:var(--mp-text-3)}
+.compose{display:flex;align-items:center;gap:var(--mp-3);padding:var(--mp-4);border:1px dashed var(--mp-rule);border-radius:var(--mp-r-lg);color:var(--mp-text-2);margin-bottom:var(--mp-2)}
+.compose .btn{margin-left:auto}
+@media (max-width:991px){.head{grid-template-columns:120px minmax(0,1fr);margin-top:-120px;gap:var(--mp-4)}.head .poster__frame{width:120px}.head .poster__art{font-size:1.1rem}.body{grid-template-columns:1fr}.cast{grid-template-columns:repeat(3,minmax(0,1fr))}.backdrop{height:220px}.actionbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+  <div class="wrap">
+    <a class="wordmark" href="home.html"><i aria-hidden="true"></i>Movie Platform</a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html">Home</a><a href="#" aria-current="page">Discover</a><a href="my-movies.html">My Movies</a><a href="#">Lists</a>
+      <a href="movie-night.html">Movie Nights <span class="count" aria-label="1 pending invitation">1</span></a><a href="#">Following</a>
+    </nav>
+    <form class="shell-search" role="search"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="q">Search</label><input id="q" type="search" placeholder="Search titles…" autocomplete="off"></form>
+    <button class="mobile-search" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <span class="avatar av-1" role="img" aria-label="Rana G., account menu">RG</span>
+  </div>
+</header>
+
+<div class="backdrop" aria-hidden="true"></div>
+<main id="main" class="wrap" style="padding-bottom:var(--mp-8)">
+  <section class="head" aria-labelledby="title">
+    <div class="poster__frame" style="--pc:#1E3A57"><div class="poster__art">Arrival<small>Denis Villeneuve</small></div></div>
+    <div>
+      <h1 class="t-display" id="title">Arrival</h1>
+      <p class="facts"><span><b>2016</b></span><span>Directed by <b>Denis Villeneuve</b></span><span><b>116</b>&nbsp;min</span><span>Science Fiction, Drama, Mystery</span></p>
+      <div class="scores">
+        <div class="score"><span class="t-num">7.6</span><span class="t-small c-3">TMDB / 10</span></div>
+        <div class="score"><span class="stars" role="img" aria-label="Platform average 4.4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span><span class="t-num">4.4</span><span class="t-small c-3">from 36 ratings</span></div>
+      </div>
+      <div class="actionbar" role="group" aria-label="Your actions">
+        <button class="btn btn-primary" type="button" aria-pressed="false" data-tear="ticket" data-on="Watched" data-off="Mark as watched"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-eye"/></svg><span>Mark as watched</span></button>
+        <button class="btn btn-secondary" type="button" aria-pressed="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg>On watchlist</button>
+        <div class="rate" role="radiogroup" aria-label="Rate Arrival"><span>Rate</span>
+          <button type="button" role="radio" aria-checked="false" aria-label="1 star"><svg><use href="#i-star"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="2 stars"><svg><use href="#i-star"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="3 stars"><svg><use href="#i-star"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="4 stars"><svg><use href="#i-star"/></svg></button><button type="button" role="radio" aria-checked="false" aria-label="5 stars"><svg><use href="#i-star"/></svg></button>
+        </div>
+        <button class="btn btn-secondary" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-listplus"/></svg>Add to list<svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="btn btn-quiet" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg>Trailer</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="body">
+    <div>
+      <section aria-labelledby="syn"><h2 class="t-h2" id="syn" style="margin-bottom:var(--mp-3)">Synopsis</h2>
+        <p class="t-body-lg c-2 measure">When twelve unexplained spacecraft settle over the planet, a linguist is brought in to find a way to talk with whoever is inside them. As the world edges toward panic, learning their language starts to change how she experiences time.</p></section>
+
+      <section class="section" aria-labelledby="cast"><div class="section-head"><h2 class="t-h2" id="cast">Principal cast</h2></div>
+        <ul class="cast">
+          <li class="person"><span class="avatar" aria-hidden="true">AA</span><b>Amy Adams</b><span>Louise Banks</span></li>
+          <li class="person"><span class="avatar" aria-hidden="true">JR</span><b>Jeremy Renner</b><span>Ian Donnelly</span></li>
+          <li class="person"><span class="avatar" aria-hidden="true">FW</span><b>Forest Whitaker</b><span>Colonel Weber</span></li>
+          <li class="person"><span class="avatar" aria-hidden="true">MS</span><b>Michael Stuhlbarg</b><span>Agent Halpern</span></li>
+          <li class="person"><span class="avatar" aria-hidden="true">TM</span><b>Tzi Ma</b><span>General Shang</span></li>
+          <li class="person"><span class="avatar" aria-hidden="true">MO</span><b>Mark O'Brien</b><span>Captain Marks</span></li>
+        </ul></section>
+
+      <section class="section" aria-labelledby="reviews">
+        <div class="section-head"><h2 class="t-h2" id="reviews">Reviews</h2><span class="t-small c-3">36 ratings · 12 written reviews</span><a class="more" href="#">Newest first</a></div>
+        <div class="compose"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg>You haven't reviewed Arrival yet.<button class="btn btn-secondary btn-sm" type="button">Write a review</button></div>
+        <article class="review"><span class="avatar av-3" style="--s:40px" aria-hidden="true">M</span><div>
+          <div class="review__head"><a href="#">Maya</a><span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><time class="t-small c-3" datetime="2026-11-24">24 Nov 2026</time><span class="pill pill-sea" title="Automated analysis of the written text, separate from the stars">Positive text</span></div>
+          <p>The quietest alien film I know, and the most moving. The last twenty minutes reframe everything before them; I sat through the credits.</p></div></article>
+        <article class="review"><span class="avatar av-4" style="--s:40px" aria-hidden="true">O</span><div>
+          <div class="review__head"><a href="#">Omar</a><span class="stars" role="img" aria-label="4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span><time class="t-small c-3" datetime="2026-11-19">19 Nov 2026</time><span class="pill" title="Automated analysis of the written text, separate from the stars">Neutral text</span></div>
+          <p>Slow in the middle, but the sound design and the language scenes carry it. Watch it with headphones.</p></div></article>
+        <article class="review"><span class="avatar av-2" style="--s:40px" aria-hidden="true">L</span><div>
+          <div class="review__head"><a href="#">Lea</a><span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><time class="t-small c-3" datetime="2026-11-02">2 Nov 2026</time><span class="pill">Rating only</span></div></div></article>
+        <div style="margin-top:var(--mp-4)"><button class="btn btn-secondary" type="button">Load more reviews</button></div>
+      </section>
+    </div>
+
+    <aside class="stack" aria-label="Your ticket and details">
+      <h2 class="t-h3">Your ticket</h2>
+      <article class="stub stub--butter on-stock" id="ticket" aria-label="Your ticket for Arrival">
+        <div class="stub__main">
+          <h3 class="t-h3">Arrival</h3>
+          <p class="stub__meta stub__sub">On your watchlist</p>
+          <p class="stub__meta">On 2 of your lists: Sci-fi that stays with you, Rainy Sundays</p>
+        </div>
+        <div class="stub__block"><span class="stub__state">Not watched</span><span class="stub__serial" aria-hidden="true">No. 000329</span></div>
+      </article>
+      <section class="panel" aria-labelledby="details" style="margin-top:var(--mp-4)">
+        <h2 class="t-h3" id="details" style="margin-bottom:var(--mp-3)">Details</h2>
+        <dl class="kv"><dt>Released</dt><dd>11 Nov 2016</dd><dt>Runtime</dt><dd>116&nbsp;min</dd><dt>Director</dt><dd>Denis Villeneuve</dd><dt>Genres</dt><dd>Science Fiction, Drama, Mystery</dd><dt>TMDB</dt><dd>7.6 / 10</dd></dl>
+      </section>
+      <div class="notice t-small"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Text labels on reviews are automated sentiment analysis of the written text, separate from the stars.</span></div>
+    </aside>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><span>Movie data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span><span>Sample page: reviewers and ratings are illustrative.</span></div></footer>
+<nav class="mobile-tabs" aria-label="Main">
+  <a href="home.html"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+  <a href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Discover</a>
+  <a href="my-movies.html"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>My Movies</a>
+  <a href="movie-night.html"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg>Nights</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>You</a>
+</nav>
+<script src="assets/samples.js"></script>
+</body>
+</html>

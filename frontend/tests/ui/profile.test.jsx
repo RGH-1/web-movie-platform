@@ -72,10 +72,8 @@ function openProfile(path = '/profile') {
   );
 }
 
-async function openEditor(user) {
-  await screen.findByRole('button', { name: 'Edit profile' });
-  await user.click(screen.getByRole('button', { name: 'Edit profile' }));
-  expect(screen.getByRole('form', { name: 'Edit profile' })).toBeInTheDocument();
+async function openEditor() {
+  expect(await screen.findByRole('form', { name: 'Edit profile' })).toBeInTheDocument();
 }
 
 beforeEach(() => {
@@ -117,8 +115,8 @@ it('pauses all sharing without losing saved category selections', async () => {
     share_public_lists: true,
   });
 
-  openProfile();
-  await openEditor(user);
+  openProfile('/profile?section=privacy');
+  await openEditor();
 
   const master = screen.getByRole('checkbox', {
     name: 'Enable selected public activity sharing',
@@ -134,7 +132,7 @@ it('pauses all sharing without losing saved category selections', async () => {
   expect(patches[0]).not.toHaveProperty('share_reviews');
   expect(patches[0]).not.toHaveProperty('share_public_lists');
 
-  await openEditor(user);
+  await openEditor();
 
   const reviews = screen.getByRole('checkbox', {
     name: 'Share written reviews and their star ratings',
@@ -151,10 +149,10 @@ describe('profile viewing and authentication', () => {
   it('loads only the signed-in profile and safely displays optional/plain-text fields', async () => {
     savedProfile.bio = '<script>not executable</script>';
     const { container } = openProfile('/profile?id=999');
-    expect(await screen.findByText(initialProfile.email)).toBeInTheDocument();
-    expect(screen.getByText(savedProfile.bio)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue(initialProfile.email)).toBeInTheDocument();
+    expect(screen.getByDisplayValue(savedProfile.bio)).toBeInTheDocument();
     expect(container.querySelector('script')).toBeNull();
-    expect(screen.getByText('No favorite genres selected yet.')).toBeInTheDocument();
+    expect(screen.getByText('0 of 5')).toBeInTheDocument();
     expect(requests.every((request) => request.url === '/v1/me/profile')).toBe(true);
     expect(screen.queryByLabelText(/role|permission/i)).not.toBeInTheDocument();
   });
@@ -178,7 +176,7 @@ describe('profile viewing and authentication', () => {
     expect(await screen.findByText('Loading your profile…')).toBeInTheDocument();
     expect(screen.queryByText(initialProfile.email)).not.toBeInTheDocument();
     await act(async () => pending.forEach((resolve) => resolve()));
-    expect(await screen.findByText(initialProfile.email)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue(initialProfile.email)).toBeInTheDocument();
   });
 
   it('shows empty data without crashing after authentication', async () => {
@@ -202,7 +200,7 @@ describe('profile viewing and authentication', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t load');
     failing = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText(initialProfile.email)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue(initialProfile.email)).toBeInTheDocument();
   });
 });
 
@@ -210,28 +208,28 @@ describe('profile editing and errors', () => {
   it('prefills the form and cancel discards changes without submitting', async () => {
     const user = userEvent.setup();
     openProfile();
-    await openEditor(user);
+    await openEditor();
     expect(screen.getByLabelText('Name')).toHaveValue(initialProfile.name);
     expect(screen.getByLabelText('Email')).toHaveValue(initialProfile.email);
     await user.clear(screen.getByLabelText('Name'));
     await user.type(screen.getByLabelText('Name'), 'Unsaved Name');
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText(initialProfile.name)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.getByLabelText('Name')).toHaveValue(initialProfile.name);
     expect(patches).toEqual([]);
   });
 
   it('saves only editable fields, displays server data, and updates shared account state', async () => {
     const user = userEvent.setup();
     openProfile();
-    await openEditor(user);
+    await openEditor();
     await user.clear(screen.getByLabelText('Name'));
     await user.type(screen.getByLabelText('Name'), 'Updated Sam');
     await user.type(screen.getByLabelText('Bio (optional)'), 'Movie fan');
     await user.click(screen.getByLabelText('Drama'));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Your profile was saved.')).toBeInTheDocument();
-    expect(screen.getByText('Updated Sam')).toBeInTheDocument();
-    expect(screen.getByText('Movie fan')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Updated Sam');
+    expect(screen.getByLabelText('Bio (optional)')).toHaveValue('Movie fan');
     expect(patches).toEqual([{
       name: 'Updated Sam', bio: 'Movie fan', favorite_genres: [18],
     }]);
@@ -247,7 +245,7 @@ describe('profile editing and errors', () => {
   it('prevents client-invalid updates before contacting the save endpoint', async () => {
     const user = userEvent.setup();
     openProfile();
-    await openEditor(user);
+    await openEditor();
     await user.clear(screen.getByLabelText('Name'));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true');
@@ -259,8 +257,8 @@ describe('profile editing and errors', () => {
     const user = userEvent.setup();
     savedProfile.email = null;
     openProfile();
-    expect(await screen.findByText('Not provided')).toBeInTheDocument();
-    await openEditor(user);
+    expect(await screen.findByPlaceholderText('Not provided')).toBeInTheDocument();
+    await openEditor();
     expect(screen.getByLabelText('Email')).toHaveValue('');
     await user.clear(screen.getByLabelText('Name'));
     await user.type(screen.getByLabelText('Name'), 'Facebook Sam');
@@ -281,8 +279,8 @@ describe('profile editing and errors', () => {
           'favorite_genres.0': ['This genre is not supported.'],
         }
       }) : normal(config);
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
     await user.clear(screen.getByLabelText('Email'));
     await user.type(screen.getByLabelText('Email'), 'taken@example.com');
     await user.type(screen.getByLabelText('Current password'), ' spaced password ');
@@ -304,8 +302,8 @@ describe('profile editing and errors', () => {
       if (failure === 'network') throw new AxiosError('Network Error', 'ERR_NETWORK', config);
       return response(config, failure, { message: 'Test failure' });
     };
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
     await user.type(screen.getByLabelText('Bio (optional)'), 'Retain me');
     await user.click(screen.getByLabelText('Family'));
     await user.click(screen.getByRole('checkbox', {
@@ -337,7 +335,8 @@ describe('profile editing and errors', () => {
     respond = async (config) => config.method === 'patch'
       ? response(config, 401, { message: 'Unauthenticated.' }) : normal(config);
     openProfile();
-    await openEditor(user);
+    await openEditor();
+    await user.type(screen.getByLabelText('Name'), ' edited');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('heading', { name: 'Test login' })).toBeInTheDocument();
     expect(screen.queryByText('Your profile was saved.')).not.toBeInTheDocument();
@@ -350,8 +349,8 @@ describe('profile editing and errors', () => {
     respond = (config) => config.method === 'patch'
       ? new Promise((resolve) => { resolveSave = () => resolve(profileResponse(config)); })
       : normal(config);
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
     await user.click(screen.getByRole('checkbox', {
       name: 'Enable selected public activity sharing',
     }));
@@ -361,7 +360,7 @@ describe('profile editing and errors', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Saving your profile…');
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Saving…' }));
     expect(patches).toHaveLength(1);
     expect(screen.getByRole('checkbox', {
@@ -421,8 +420,8 @@ describe('completion guidance', () => {
 
   it('keeps optional fields optional and does not invent a completion warning', async () => {
     openProfile();
-    await screen.findByText(initialProfile.email);
-    expect(screen.getByText('No bio added yet.')).toBeInTheDocument();
+    await screen.findByDisplayValue(initialProfile.email);
+    expect(screen.getByLabelText('Bio (optional)')).toHaveValue('');
     expect(screen.queryByRole('heading', { name: 'Complete your profile' })).not.toBeInTheDocument();
   });
 });
@@ -432,7 +431,7 @@ it('saves numeric genres, reloads selections, enforces five choices, and clears 
   savedProfile.favorite_genres = [878];
 
   const view = openProfile();
-  await openEditor(user);
+  await openEditor();
 
   expect(screen.getByLabelText('Science Fiction')).toBeChecked();
 
@@ -458,7 +457,7 @@ it('saves numeric genres, reloads selections, enforces five choices, and clears 
 
   view.unmount();
   openProfile();
-  await openEditor(user);
+  await openEditor();
 
   for (const label of ['Science Fiction', 'Family', 'History', 'War', 'TV Movie']) {
     expect(screen.getByLabelText(label)).toBeChecked();
@@ -469,9 +468,9 @@ it('saves numeric genres, reloads selections, enforces five choices, and clears 
   await screen.findByText('Your profile was saved.');
 
   expect(patches.at(-1).favorite_genres).toEqual([]);
-  expect(screen.getByText('No favorite genres selected yet.')).toBeInTheDocument();
+  expect(screen.getByText('0 of 5')).toBeInTheDocument();
 
-  await openEditor(user);
+  await openEditor();
   expect(screen.getByLabelText('Family')).not.toBeChecked();
 });
 
@@ -483,9 +482,8 @@ describe('public activity privacy (AB#106)', () => {
   ];
 
   it('starts with all sharing disabled', async () => {
-    const user = userEvent.setup();
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
 
     expect(screen.getByRole('checkbox', {
       name: 'Enable selected public activity sharing',
@@ -500,8 +498,8 @@ describe('public activity privacy (AB#106)', () => {
 
   it.each(choices)('saves and reloads %s independently', async (field, label) => {
     const user = userEvent.setup();
-    const view = openProfile();
-    await openEditor(user);
+    const view = openProfile('/profile?section=privacy');
+    await openEditor();
 
     await user.click(screen.getByRole('checkbox', {
       name: 'Enable selected public activity sharing',
@@ -520,8 +518,8 @@ describe('public activity privacy (AB#106)', () => {
     }
 
     view.unmount();
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
 
     for (const [candidate, candidateLabel] of choices) {
       const checkbox = screen.getByRole('checkbox', {
@@ -543,8 +541,8 @@ describe('public activity privacy (AB#106)', () => {
       })
       : normal(config);
 
-    openProfile();
-    await openEditor(user);
+    openProfile('/profile?section=privacy');
+    await openEditor();
 
     await user.click(screen.getByRole('checkbox', {
       name: 'Enable selected public activity sharing',

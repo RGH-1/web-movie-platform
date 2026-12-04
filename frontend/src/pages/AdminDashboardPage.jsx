@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import AdminNavigation from '../components/AdminNavigation';
+import ErrorState from '../components/ui/ErrorState';
+import InlineNotice from '../components/ui/InlineNotice';
+import Skeleton from '../components/ui/Skeleton';
+import { retryAfterDeadline } from '../components/ui/retryAfter';
 import { getAdminDashboard } from '../services/adminDashboard';
 
 const count = new Intl.NumberFormat();
@@ -24,7 +28,7 @@ export default function AdminDashboardPage() {
                 if (!controller.signal.aborted) setResult({ attempt, data });
             })
             .catch((error) => {
-                if (!controller.signal.aborted) setResult({ attempt, error });
+                if (!controller.signal.aborted) setResult({ attempt, error, retryAt: retryAfterDeadline(error) });
             });
 
         return () => controller.abort();
@@ -38,20 +42,19 @@ export default function AdminDashboardPage() {
     }
 
     return (
-        <main className="container py-4 py-md-5 text-start">
+        <main className="container pt-3 pb-4 pb-md-5 text-start mp-admin">
+            <h1 className="h2 mb-3">Admin dashboard</h1>
             <AdminNavigation />
-            <h1 className="h2 my-3">Admin dashboard</h1>
-            {!current && <p role="status">Loading dashboard…</p>}
+            {!current && <Skeleton variant="table-row" count={4} label="Loading dashboard…" />}
             {status === 403 && (
-                <p className="alert alert-warning" role="alert">Administrator access is required.</p>
+                <InlineNotice tone="warning" role="alert">Administrator access is required.</InlineNotice>
             )}
             {current?.error && status !== 403 && (
-                <>
-                    <p className="alert alert-danger" role="alert">Could not load dashboard metrics.</p>
-                    <button type="button" className="btn btn-outline-primary" onClick={() => setAttempt(attempt + 1)}>
-                        Try again
-                    </button>
-                </>
+                <ErrorState
+                    message="Could not load dashboard metrics."
+                    retryAt={current.retryAt}
+                    onRetry={() => setAttempt((value) => value + 1)}
+                />
             )}
             {current?.data && <DashboardMetrics data={current.data} />}
         </main>
@@ -59,6 +62,7 @@ export default function AdminDashboardPage() {
 }
 
 function DashboardMetrics({ data }) {
+    const maxEngagement = Math.max(1, ...data.popular_genres.map((genre) => genre.engagement_count));
     return (
         <>
             <div className="row row-cols-1 row-cols-sm-2 g-3 mb-4">
@@ -67,9 +71,9 @@ function DashboardMetrics({ data }) {
                     ['Total reviews', data.kpis.total_reviews],
                 ].map(([label, value]) => (
                     <div className="col" key={label}>
-                        <dl className="card card-body h-100 mb-0">
+                        <dl className="mp-admin-kpi h-100 mb-0">
                             <dt className="text-body-secondary">{label}</dt>
-                            <dd className="fs-2 fw-semibold mb-0">{count.format(value)}</dd>
+                            <dd className="mp-admin-kpi__number mb-0">{count.format(value)}</dd>
                         </dl>
                     </div>
                 ))}
@@ -91,29 +95,34 @@ function DashboardMetrics({ data }) {
                     }))}
                     empty="No movies have visible reviews."
                 />
-                <DashboardTable title="Popular genres" id="popular-genres" width="col-lg-4"
-                    columns={['Genre', 'Engagements']}
-                    rows={data.popular_genres.map((genre) => ({
-                        key: genre.genre_id ?? genre.genre_name,
-                        cells: [genre.genre_name, count.format(genre.engagement_count)],
-                    }))}
-                    empty="No genre engagement has been recorded."
-                />
-                <DashboardTable title="Recent activity" id="recent-activity" width="col-lg-8"
-                    columns={['User', 'Activity', 'Movie', 'Date and time']}
-                    rows={data.recent_activity.map((event) => ({
-                        key: `${event.event_type}-${event.user_id}-${event.movie_id}-${event.occurred_at}`,
-                        cells: [
-                            event.user_name,
-                            activityLabels[event.event_type] ?? event.event_type,
-                            event.movie_title,
-                            <time key="occurred_at" dateTime={event.occurred_at}>
+                <DashboardList title="Popular genres" id="popular-genres" width="col-lg-4"
+                    empty={data.popular_genres.length === 0 && 'No genre engagement has been recorded.'}>
+                    {data.popular_genres.map((genre) => (
+                        <li className="border-top py-2" key={genre.genre_id ?? genre.genre_name}>
+                            <div className="d-flex justify-content-between gap-2">
+                                <span>{genre.genre_name}</span>
+                                <span>{count.format(genre.engagement_count)}</span>
+                            </div>
+                            <progress className="mp-admin-genre-bar" aria-hidden="true"
+                                value={genre.engagement_count} max={maxEngagement} />
+                        </li>
+                    ))}
+                </DashboardList>
+                <DashboardList title="Recent activity" id="recent-activity" width="col-lg-8"
+                    empty={data.recent_activity.length === 0 && 'No recent activity.'}>
+                    {data.recent_activity.map((event) => (
+                        <li className="border-top py-2 d-flex flex-wrap justify-content-between gap-2"
+                            key={`${event.event_type}-${event.user_id}-${event.movie_id}-${event.occurred_at}`}>
+                            <div>
+                                <strong>{event.user_name}</strong> · {activityLabels[event.event_type] ?? event.event_type}
+                                <div>{event.movie_title}</div>
+                            </div>
+                            <time className="small text-body-secondary" dateTime={event.occurred_at}>
                                 {dateTime.format(new Date(event.occurred_at))}
-                            </time>,
-                        ],
-                    }))}
-                    empty="No recent activity."
-                />
+                            </time>
+                        </li>
+                    ))}
+                </DashboardList>
             </div>
         </>
     );
@@ -122,8 +131,8 @@ function DashboardMetrics({ data }) {
 function DashboardTable({ title, id, width, columns, rows, empty }) {
     return (
         <section className={`col-12 ${width}`} aria-labelledby={id}>
-            <div className="card h-100">
-                <div className="card-body">
+            <div className="mp-admin-panel h-100">
+                <div className="mp-admin-panel__body">
                     <h2 className="h5 mb-3" id={id}>{title}</h2>
                     {rows.length === 0 ? (
                         <p className="text-body-secondary mb-0">{empty}</p>
@@ -143,6 +152,21 @@ function DashboardTable({ title, id, width, columns, rows, empty }) {
                             </table>
                         </div>
                     )}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function DashboardList({ title, id, width, empty, children }) {
+    return (
+        <section className={`col-12 ${width}`} aria-labelledby={id}>
+            <div className="mp-admin-panel h-100">
+                <div className="mp-admin-panel__body">
+                    <h2 className="h5 mb-3" id={id}>{title}</h2>
+                    {empty
+                        ? <p className="text-body-secondary mb-0">{empty}</p>
+                        : <ul className="list-unstyled mb-0">{children}</ul>}
                 </div>
             </div>
         </section>

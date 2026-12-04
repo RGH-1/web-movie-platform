@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import InlineNotice from '../components/ui/InlineNotice';
 import { Link, useParams } from 'react-router-dom';
-import MoviePagination from '../components/MoviePagination';
+import PersonAvatar from '../components/PersonAvatar';
+import Skeleton from '../components/ui/Skeleton';
 import { getPublicProfile, getUserRelationshipList, setUserFollow } from '../services/profile';
 import { useAuth } from '../hooks/useAuth';
 
@@ -39,11 +41,14 @@ function RelationshipList({ userId, relationship }) {
         ]).then(([nextProfile, nextResult]) => {
             if (controller.signal.aborted) return;
             if (nextResult.data.length === 0 && page > nextResult.meta.last_page) {
-                setPage(Math.max(1, nextResult.meta.last_page));
+                setLoading(false);
                 return;
             }
             setProfile(nextProfile);
-            setResult(nextResult);
+            setResult((previous) => ({
+                ...nextResult,
+                data: page > 1 ? [...(previous?.data ?? []), ...nextResult.data] : nextResult.data,
+            }));
             setMissing(false);
             setLoading(false);
         }).catch((requestError) => {
@@ -58,7 +63,7 @@ function RelationshipList({ userId, relationship }) {
 
     function retry(nextPage = page) {
         setLoading(true);
-        setResult(null);
+        if (nextPage === 1) setResult(null);
         setError('');
         setFollowError('');
         setPage(nextPage);
@@ -91,48 +96,49 @@ function RelationshipList({ userId, relationship }) {
     return (
         <main className="container py-4 py-md-5 text-start" aria-labelledby="relationship-heading">
             <Link className="d-inline-block mb-3" to={`/users/${encodeURIComponent(userId)}`}>Back to public profile</Link>
-            {loading && <p role="status">Loading {label.toLowerCase()}…</p>}
-            {missing && <div className="alert alert-warning" role="alert">Profile not found.</div>}
-            {error && <div className="alert alert-danger" role="alert">
+            {loading && <Skeleton label={`Loading ${label.toLowerCase()}…`} />}
+            {missing && <InlineNotice tone="warning" role="alert">Profile not found.</InlineNotice>}
+            {error && <InlineNotice tone="danger" role="alert">
                 <p className="mb-3">{error}</p>
                 <button type="button" className="btn btn-outline-danger" onClick={() => retry()}>Try again</button>
-            </div>}
-            {followError && <p className="alert alert-danger" role="alert">{followError}</p>}
-            {!loading && !missing && !error && profile && result && <>
+            </InlineNotice>}
+            {followError && <InlineNotice tone="danger" role="alert">{followError}</InlineNotice>}
+            {!missing && profile && result && <>
                 <header className="mb-4">
-                    <h1 id="relationship-heading" className="h2 text-break">{label}</h1>
+                    <h1 id="relationship-heading" className="h2 text-break">{relationship === 'followers' ? `People following ${profile.name}` : `People ${profile.name} follows`}</h1>
                     <p className="text-body-secondary mb-0">{profile.name}</p>
                 </header>
                 {result.data.length === 0 ? (
-                    <p className="alert alert-info" role="status">No {label.toLowerCase()} yet.</p>
+                    <InlineNotice tone="info" role="status">No {label.toLowerCase()} yet.</InlineNotice>
                 ) : (
-                    <div className="row g-3">
+                    <div className="d-grid gap-2">
                         {result.data.map((listedUser) => {
                             const ownCard = String(user?.id) === listedUser.id;
-                            return <div key={listedUser.id} className="col-12 col-sm-6 col-lg-4">
-                                <article className="card h-100" aria-label={listedUser.name}>
-                                    <div className="card-body d-flex flex-column gap-2">
+                            return <div key={listedUser.id} >
+                                <article className="mp-person-row" aria-label={listedUser.name}>
+                                    <PersonAvatar person={listedUser} />
+                                    <div className="flex-grow-1">
                                         <h2 className="h5 text-break mb-0">
                                             <Link to={`/users/${encodeURIComponent(listedUser.id)}`}>{listedUser.name}</Link>
                                         </h2>
                                         <p className="small text-body-secondary mb-2">
                                             {listedUser.followers_count} followers · {listedUser.following_count} following
                                         </p>
+                                    {listedUser.bio && <p className="mb-0 text-break">{listedUser.bio}</p>}
+                                    </div>
                                         {isAuthenticated && !authLoading && !ownCard && <button type="button"
-                                            className="btn btn-outline-primary mt-auto" disabled={savingId !== null}
+                                            className="btn btn-outline-primary" disabled={savingId !== null}
                                             aria-pressed={listedUser.is_following}
                                             onClick={() => toggleFollow(listedUser)}>
                                             {savingId === listedUser.id ? 'Updating…' : listedUser.is_following ? 'Unfollow' : 'Follow'}
                                         </button>}
-                                    </div>
                                 </article>
                             </div>;
                         })}
                     </div>
                 )}
-                {result.meta.last_page > 1 && <MoviePagination page={result.meta.current_page}
-                    totalPages={result.meta.last_page} loading={savingId !== null}
-                    onPageChange={retry} label={`${label} pagination`} />}
+                {page < result.meta.last_page && <button type="button" className="btn btn-outline-secondary mt-3"
+                    disabled={loading || savingId !== null || Boolean(error)} onClick={() => retry(page + 1)}>Load more</button>}
             </>}
         </main>
     );

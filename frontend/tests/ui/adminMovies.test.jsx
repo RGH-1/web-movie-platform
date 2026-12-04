@@ -51,7 +51,7 @@ it('lists and filters stored movies, paginates, and links by canonical ID', asyn
     api.defaults.adapter = vi.fn(async (config) => getPage(config, [movie], 2));
     open();
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading movies');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading…');
     expect(await screen.findByText('TMDB · 376867')).toBeInTheDocument();
     expect(screen.getByText('No poster')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View details for Moonlight' })).toHaveAttribute('href', `/movies/local/${id}`);
@@ -89,17 +89,17 @@ it('validates and creates a local movie with structured credits and a trailer', 
     expect(screen.getByLabelText('Title', { exact: true })).toHaveAccessibleDescription('Enter title.');
 
     enter('Title', ' Local short ');
-    enter('Runtime (minutes)', '25');
-    enter('YouTube video ID', 'abcdefghijk');
+    enter('Runtime (minutes) (optional)', '25');
+    enter('YouTube video ID (optional)', 'abcdefghijk');
     fireEvent.click(screen.getByRole('button', { name: 'Add genre' }));
     enter('Genre name', 'Drama');
     fireEvent.click(screen.getByRole('button', { name: 'Add cast member' }));
     enter('Actor name', 'An actor');
-    enter('Character', 'The lead');
+    enter('Character (optional)', 'The lead');
     fireEvent.click(screen.getByRole('button', { name: 'Save movie' }));
     expect(await screen.findByText('Movie created.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Local short' })).toBeInTheDocument();
-    expect(within(screen.getByRole('article')).getByText('Local')).toBeInTheDocument();
+    expect(within(screen.getByRole('row', { name: /Local short/ })).getByText('Local')).toBeInTheDocument();
 });
 
 it('loads the TMDB record, keeps form values on API validation, and patches only changed metadata', async () => {
@@ -123,12 +123,12 @@ it('loads the TMDB record, keeps form values on API validation, and patches only
     fireEvent.click(await screen.findByRole('button', { name: 'Edit Moonlight' }));
     expect(await screen.findByText(/TMDB ID 376867/)).toBeInTheDocument();
     expect(screen.getByLabelText('Title')).toHaveValue('Moonlight');
-    expect(screen.getByLabelText('Release date')).toHaveValue('2016-10-21');
-    enter('Director', '');
+    expect(screen.getByLabelText('Release date (optional)')).toHaveValue('2016-10-21');
+    enter('Director (optional)', '');
     fireEvent.click(screen.getByRole('button', { name: 'Remove genre 1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save movie' }));
     expect(await screen.findByText('Server validation message.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Director')).toHaveValue('');
+    expect(screen.getByLabelText('Director (optional)')).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: 'Save movie' }));
     expect(await screen.findByText('Movie updated.')).toBeInTheDocument();
     expect(await screen.findByText('TMDB · 376867')).toBeInTheDocument();
@@ -147,14 +147,14 @@ it('deactivates only after confirmation and removes the public details link', as
     });
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Deactivate Moonlight' }));
-    const confirmation = screen.getByRole('region', { name: 'Confirm deactivation' });
+    const confirmation = screen.getByRole('dialog', { name: 'Deactivate this movie?' });
     fireEvent.click(within(confirmation).getByRole('button', { name: 'Cancel' }));
     expect(api.defaults.adapter.mock.calls.some(([request]) => request.method === 'delete')).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Deactivate Moonlight' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm deactivation' }));
     expect(await screen.findByText('Movie deactivated.')).toBeInTheDocument();
-    const card = await screen.findByRole('article');
+    const card = await screen.findByRole('row', { name: /Moonlight/ });
     expect(within(card).getByText('Deactivated')).toBeInTheDocument();
     expect(within(card).queryByRole('link')).not.toBeInTheDocument();
 });

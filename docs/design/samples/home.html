@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Movie Platform</title>
+<meta name="theme-color" content="#15161C">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/mp.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="shell">
+  <div class="wrap">
+    <a class="wordmark" href="home.html"><i aria-hidden="true"></i>Movie Platform</a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html" aria-current="page">Home</a>
+      <a href="#">Discover</a>
+      <a href="my-movies.html">My Movies</a>
+      <a href="#">Lists</a>
+      <a href="movie-night.html">Movie Nights <span class="count" aria-label="1 pending invitation">1</span></a>
+      <a href="#">Following</a>
+    </nav>
+    <form class="shell-search" role="search"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="q">Search</label><input id="q" type="search" placeholder="Search titles…" autocomplete="off"></form>
+    <button class="mobile-search" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <span class="avatar av-1" role="img" aria-label="Rana G., account menu">RG</span>
+  </div>
+</header>
+
+<section class="billboard" aria-labelledby="feature">
+  <div class="billboard__art" aria-hidden="true" style="background-image:linear-gradient(168deg,#6E3318 0%,#3A1A0F 38%,#160D0B 72%,#0E0A0A 100%)"></div>
+  <div class="wrap billboard__inner">
+    <div class="billboard__copy">
+      <h1 class="visually-hidden">Home</h1>
+      <h2 class="billboard__title" id="feature">Sinners</h2>
+      <p class="billboard__facts"><span class="pill pill-butter">Most popular this week</span><span><b>2025</b></span><span><b>137</b>&nbsp;min</span><span>Horror, Thriller, Drama</span><span>TMDB <b>7.5</b></span></p>
+      <p class="billboard__syn">Twin brothers come home to the Mississippi Delta to open a juke joint for one night, and discover that what followed them there is worse than the trouble they left behind.</p>
+      <div class="actionbar" style="display:flex;flex-wrap:wrap;gap:var(--mp-2)">
+        <button class="btn btn-primary" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-plus"/></svg>Add to watchlist</button>
+        <a class="btn btn-secondary" href="title.html">See details</a>
+        <button class="btn btn-quiet" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg><span class="trailer-label">Watch trailer</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="main" class="wrap page">
+  <div class="split">
+    <div>
+      <section class="section" aria-labelledby="popular">
+        <div class="section-head"><h2 class="t-h2" id="popular">Popular this week</h2><a class="more" href="#">See all</a></div>
+        <div class="poster-row lg">
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#6B2E2E"><div class="poster__art">Nosferatu<small>Robert Eggers</small></div><div class="poster__quick"><span aria-label="Add Nosferatu to watchlist"><svg class="ic ic-sm"><use href="#i-plus"/></svg></span></div></div><div class="poster__title">Nosferatu</div><div class="poster__meta">2024 · TMDB 6.7</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#24476B"><div class="poster__art">One Battle After Another<small>Paul Thomas Anderson</small></div></div><div class="poster__title">One Battle After Another</div><div class="poster__meta">2025 · TMDB 7.6</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#4E2342"><div class="poster__art">Weapons<small>Zach Cregger</small></div></div><div class="poster__title">Weapons</div><div class="poster__meta">2025 · TMDB 7.3</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#1F4A3A"><div class="poster__art">Superman<small>James Gunn</small></div></div><div class="poster__title">Superman</div><div class="poster__meta">2025 · TMDB 7.2</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#3A3456"><div class="poster__art">Frankenstein<small>Guillermo del Toro</small></div></div><div class="poster__title">Frankenstein</div><div class="poster__meta">2025 · TMDB 7.6</div></a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="foryou">
+        <div class="section-head"><h2 class="t-h2" id="foryou">Picked for you</h2><span class="t-small c-3 hide-sm">Rainy in Beirut, 14&nbsp;°C</span><a class="more" href="#">See all</a></div>
+        <div class="poster-row">
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#1E3A57"><div class="poster__art">Arrival</div></div><div class="poster__title">Arrival</div><div class="poster__why">You rated Interstellar 5 stars</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#6A4423"><div class="poster__art">Past Lives</div></div><div class="poster__title">Past Lives</div><div class="poster__why">Maya rated it 5 stars</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#2C2D45"><div class="poster__art">Zodiac</div></div><div class="poster__title">Zodiac</div><div class="poster__why">Mystery suits rainy evenings</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#4B3528"><div class="poster__art">Parasite</div></div><div class="poster__title">Parasite</div><div class="poster__why">4.6 from 31 platform ratings</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#5A1F28"><div class="poster__art">Conclave</div></div><div class="poster__title">Conclave</div><div class="poster__why">Matches Drama and Thriller</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#30523F"><div class="poster__art">Flow</div></div><div class="poster__title">Flow</div><div class="poster__why">You loved Spirited Away</div></a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="toprated">
+        <div class="section-head"><h2 class="t-h2" id="toprated">Top rated on the platform</h2><a class="more" href="#">See all</a></div>
+        <div class="poster-row">
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#203247"><div class="poster__art">Interstellar</div></div><div class="poster__title">Interstellar</div><div class="poster__meta">2014 · 4.8 from 42</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#2F4D5C"><div class="poster__art">Spirited Away</div></div><div class="poster__title">Spirited Away</div><div class="poster__meta">2001 · 4.7 from 28</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#5C3A1E"><div class="poster__art">Whiplash</div></div><div class="poster__title">Whiplash</div><div class="poster__meta">2014 · 4.7 from 25</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#6B4A2A"><div class="poster__art">Dune: Part Two</div></div><div class="poster__title">Dune: Part Two</div><div class="poster__meta">2024 · 4.6 from 37</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#3D2B4A"><div class="poster__art">Everything Everywhere All at Once</div></div><div class="poster__title">Everything Everywhere All at Once</div><div class="poster__meta">2022 · 4.5 from 22</div></a>
+          <a class="poster" href="title.html"><div class="poster__frame" style="--pc:#4A3A1E"><div class="poster__art">Heat</div></div><div class="poster__title">Heat</div><div class="poster__meta">1995 · 4.5 from 19</div></a>
+        </div>
+      </section>
+    </div>
+
+    <aside class="sticky home-rail" aria-label="Your tickets and activity">
+      <div class="section-head"><h2 class="t-h2">Your tickets</h2><a class="more" href="movie-night.html">Movie Nights</a></div>
+      <div class="stack">
+        <article class="stub stub--rose on-stock" aria-labelledby="s1">
+          <div class="stub__main">
+            <h3 class="t-h3" id="s1">Dune rewatch</h3>
+            <p class="stub__meta">Invited by Maya · Sat 21:30 · Online</p>
+            <div class="stub__actions"><button class="btn btn-sm btn-on-stock" type="button">Accept</button><button class="btn btn-sm btn-on-stock btn-secondary" type="button">Decline</button></div>
+          </div>
+          <div class="stub__block"><span class="stub__mon">DEC</span><span class="stub__day">5</span><span class="visually-hidden">Saturday 5 December</span><span class="stub__serial" aria-hidden="true">No. 000131</span></div>
+        </article>
+        <article class="stub stub--rose on-stock" aria-labelledby="s2">
+          <div class="stub__main">
+            <h3 class="t-h3" id="s2">Horror night</h3>
+            <p class="stub__meta">You're hosting · Fri 20:00 · Rana's place</p>
+            <div class="stub__actions"><span class="pill pill-dot">Voting open · 9 votes</span></div>
+            <div class="stub__actions"><a class="btn btn-sm btn-on-stock" href="movie-night.html">Open</a></div>
+          </div>
+          <div class="stub__block"><span class="stub__mon">NOV</span><span class="stub__day">27</span><span class="visually-hidden">Friday 27 November</span><span class="stub__serial" aria-hidden="true">No. 000128</span></div>
+        </article>
+        <article class="stub stub--sea on-stock" aria-labelledby="s3">
+          <div class="stub__main">
+            <div class="stub-thumb"><div class="poster__frame" style="--pc:#6A4423"><div class="poster__art" aria-hidden="true"></div></div>
+              <div><h3 class="t-h3" id="s3">Past Lives</h3><p class="stub__meta"><span class="stars" role="img" aria-label="Your rating: 5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p></div></div>
+          </div>
+          <div class="stub__block"><span class="stub__state">Watched</span><span class="stub__mon">NOV</span><span class="stub__day">22</span><span class="stub__serial" aria-hidden="true">No. 004417</span></div>
+        </article>
+      </div>
+
+      <section class="section panel" aria-labelledby="following">
+        <div class="section-head"><h2 class="t-h3" id="following">From people you follow</h2><a class="more" href="#">Following</a></div>
+        <ul class="feed">
+          <li><span class="avatar av-3" style="--s:32px" aria-hidden="true">M</span><p><b>Maya</b> rated <a href="title.html">Past Lives</a> <span class="stars" role="img" aria-label="5 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><time datetime="2026-11-26T15:10">2 hours ago</time></p></li>
+          <li><span class="avatar av-4" style="--s:32px" aria-hidden="true">O</span><p><b>Omar</b> published the list <a href="#">Slow-burn horror</a><time datetime="2026-11-26T11:02">6 hours ago</time></p></li>
+          <li><span class="avatar av-2" style="--s:32px" aria-hidden="true">L</span><p><b>Lea</b> reviewed <a href="title.html">Conclave</a> <span class="stars" role="img" aria-label="4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span><time datetime="2026-11-25T21:40">Yesterday</time></p></li>
+          <li><span class="avatar av-5" style="--s:32px" aria-hidden="true">K</span><p><b>Karim</b> rated <a href="title.html">Sinners</a> <span class="stars" role="img" aria-label="4 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="off"><use href="#i-star"/></svg></span><time datetime="2026-11-25T19:05">Yesterday</time></p></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer"><div class="wrap"><span>Movie data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span><span>Weather by Open-Meteo.</span><span>Sample page: the backdrop and posters are stand-ins; people, ratings and nights are illustrative.</span></div></footer>
+
+<nav class="mobile-tabs" aria-label="Main">
+  <a href="home.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Discover</a>
+  <a href="my-movies.html"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>My Movies</a>
+  <a href="movie-night.html"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg>Nights</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>You</a>
+</nav>
+<script src="assets/samples.js"></script>
+</body>
+</html>

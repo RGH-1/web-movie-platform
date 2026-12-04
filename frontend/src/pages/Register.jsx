@@ -1,7 +1,11 @@
+import { validateNewPassword } from '../utils/passwordForm';
+import AuthPosters from '../components/AuthPosters';
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import InlineNotice from '../components/ui/InlineNotice';
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import SocialLoginButtons from "../components/SocialLoginButtons";
+import { getBrowseDestination } from "../components/movie/browseDestination";
 
 // Check form values before sending them to Laravel.
 function validateForm(form) {
@@ -48,6 +52,8 @@ function validateForm(form) {
 
 function Register() {
     const navigate = useNavigate();
+    const { state } = useLocation();
+    const from = getBrowseDestination(state?.from);
 
     const [form, setForm] = useState({
         name: "",
@@ -96,9 +102,10 @@ function Register() {
         try {
             const user = await signUp(form);
 
-            navigate("/", {
+            navigate(from ?? "/", {
                 replace: true,
                 state: {
+                    browseWatchlist: from?.watchlistTmdbId,
                     registrationSuccess: `Welcome, ${user.name}! Your account has been created.`,
                 },
             });
@@ -134,11 +141,11 @@ function Register() {
     }
 
     return (
-        <main className="container py-4 py-md-5">
-            <div className="row justify-content-center">
-                <div className="col-12 col-sm-10 col-md-8 col-lg-6">
-                    <div className="card shadow-sm border-0">
-                        <div className="card-body p-4 p-md-5">
+        <main className="container py-4 py-md-5 mp-auth">
+            <div className="mp-auth__layout">
+                <div className="mp-auth__form">
+                    <div className="mp-auth__panel">
+                        <div className="mp-auth__panel-body">
                             <h1 className="fs-2 mb-2">Create your account</h1>
 
                             <p className="text-body-secondary mb-4">
@@ -146,12 +153,12 @@ function Register() {
                             </p>
 
                             {generalError && (
-                                <div
-                                    className="alert alert-danger"
+                                <InlineNotice
+                                    tone="danger"
                                     role="alert"
                                 >
                                     {generalError}
-                                </div>
+                                </InlineNotice>
                             )}
 
                             <form onSubmit={handleSubmit} noValidate>
@@ -224,6 +231,10 @@ function Register() {
                                         At least 12 characters, maximum 72 UTF-8
                                         bytes.
                                     </div>
+                                    {form.password && !errors.password && <ul className="form-text mb-0" aria-label="Password requirements">
+                                        <li>{validateNewPassword(form.password, form.password).password?.[0] ?? 'Password meets the strength and length requirements.'}</li>
+                                        <li>{validateNewPassword(form.password, form.password_confirmation).password_confirmation?.[0] ?? 'Passwords match.'}</li>
+                                    </ul>}
                                     {errors.password && (
                                         <div className="invalid-feedback d-block">
                                             {errors.password}
@@ -274,15 +285,16 @@ function Register() {
                                 </button>
                             </form>
 
-                            <SocialLoginButtons />
+                            <SocialLoginButtons browseFrom={from} />
 
                             <p className="text-center mt-4 mb-0">
                                 Already have an account?{" "}
-                                <Link to="/login">Log in</Link>
+                                <Link to="/login" state={from ? { from } : undefined}>Log in</Link>
                             </p>
                         </div>
                     </div>
                 </div>
+                <AuthPosters />
             </div>
         </main>
     );

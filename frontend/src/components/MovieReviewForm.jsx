@@ -1,278 +1,75 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import {
-    prepareReviewWrite,
-    resolveMovieForReview,
-    saveMovieReview,
-} from '../services/reviews.js';
+import { StarRating } from './ui/StarRating';
+import ReviewSaveNotice from './movie/ReviewSaveNotice';
 
-import './MovieReviewForm.css';
+const maxLength = 2000;
+const numberFormat = new Intl.NumberFormat();
 
-const RATINGS = [1, 2, 3, 4, 5];
-const REVIEW_MAX_LENGTH = 2000;
-
-function readSaveError(error) {
-    const { status, data } = error.response ?? {};
-
-    if (status === 422) {
-        return {
-            message: 'Check the review fields and try again.',
-            rating: data?.errors?.rating?.[0],
-            reviewText: data?.errors?.review_text?.[0],
-        };
-    }
-
-    if (status === 401) {
-        return { message: 'Sign in again to save your review.', action: 'login' };
-    }
-
-    if (status === 403 && data?.code === 'PROFILE_INCOMPLETE') {
-        return { message: 'Complete your profile to save a review.', action: 'profile' };
-    }
-
-    if (status === 403) {
-        return { message: 'You do not have permission to change this review.' };
-    }
-
-    if (status === 409 && data?.code === 'REVIEW_ALREADY_EXISTS') {
-        return {
-            message: 'You already have a review for this movie. Reload to edit it.',
-            action: 'reload',
-        };
-    }
-
-    if (status === 404) {
-        return {
-            message: 'This movie or review is no longer available. Reload to check its status.',
-            action: 'reload',
-        };
-    }
-
-    if (status === 419) {
-        return { message: 'Your session could not be verified. Try saving again.' };
-    }
-
-    return { message: 'Unable to save your review. Try again.' };
-}
-
-export default function MovieReviewForm({ movieId, tmdbId, existingReview, onReload, onSaved, onCancel }) {
-    const location = useLocation();
+export default function MovieReviewForm({ existingReview, writer, onReload, onSaved, onCancel }) {
     const id = useId();
-    const pending = useRef(null);
-    const [reviewId, setReviewId] = useState(existingReview?.id ?? null);
-    const [rating, setRating] = useState(String(existingReview?.rating ?? ''));
-    const [reviewText, setReviewText] = useState(existingReview?.review_text ?? '');
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState('');
-    const [resolvedMovieId, setResolvedMovieId] = useState(movieId);
-    const [retryAt, setRetryAt] = useState(null);
+    const formRef = useRef(null);
+    const focusOnOpen = Boolean(onCancel);
+    const hasRating = existingReview != null;
 
-    useEffect(() => () => pending.current?.abort(), []);
     useEffect(() => {
-        if (retryAt === null) return;
+        if (focusOnOpen) formRef.current?.querySelector(hasRating ? 'textarea' : 'input[type="radio"]')?.focus();
+    }, [focusOnOpen, hasRating]);
+    const [reviewId, setReviewId] = useState(existingReview?.id ?? null);
+    const [rating, setRating] = useState(existingReview?.rating ?? 0);
+    const [reviewText, setReviewText] = useState(existingReview?.review_text ?? '');
+    const [validation, setValidation] = useState(null);
+    const [success, setSuccess] = useState('');
+    const failure = writer.failure?.source === 'form' ? writer.failure : null;
+    const error = validation ?? failure;
 
-        const timer = window.setInterval(() => {
-            if (Date.now() >= retryAt) setRetryAt(null);
-        }, 250);
-
-        return () => window.clearInterval(timer);
-    }, [retryAt]);
-
-    async function handleSubmit(event) {
+    async function submit(event) {
         event.preventDefault();
-        if (pending.current || retryAt !== null || error?.action === 'reload') return;
-
+        if (writer.saving || writer.blocked) return;
         setSuccess('');
-        setError(null);
-
-        const selectedRating = Number(rating);
         const text = reviewText.trim();
-        const errors = {};
+        const fields = {};
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) fields.rating = 'Choose a rating from 1 to 5.';
+        if (Array.from(text).length > maxLength) fields.reviewText = 'Use 2,000 characters or fewer.';
+        setValidation(Object.keys(fields).length ? fields : null);
+        if (Object.keys(fields).length) return;
 
-        if (!RATINGS.includes(selectedRating)) {
-            errors.rating = 'Choose a rating from 1 to 5.';
-        }
-
-        if (Array.from(text).length > REVIEW_MAX_LENGTH) {
-            errors.reviewText = 'Use 2,000 characters or fewer.';
-        }
-
-        if (errors.rating || errors.reviewText) {
-            setError(errors);
-            return;
-        }
-
-        const controller = new AbortController();
-        pending.current = controller;
-        setSaving(true);
-
-        let resolving = false;
-
-        try {
-            await prepareReviewWrite(controller.signal);
-
-            let targetMovieId = resolvedMovieId;
-            if (reviewId === null && targetMovieId === null) {
-                resolving = true;
-                targetMovieId = await resolveMovieForReview(tmdbId, controller.signal);
-                if (controller.signal.aborted) return;
-
-                setResolvedMovieId(targetMovieId);
-                resolving = false;
-            }
-
-            const saved = await saveMovieReview({
-                movieId: targetMovieId,
-                reviewId,
-                rating: selectedRating,
-                reviewText: text || null,
-                signal: controller.signal,
-            });
-
-            if (!controller.signal.aborted) {
-                setReviewId(saved.id);
-                setRating(String(saved.rating));
-                setReviewText(saved.review_text ?? '');
-                setSuccess(reviewId === null ? 'Review submitted.' : 'Review updated.');
-                onSaved?.(saved, targetMovieId);
-            }
-        } catch (saveError) {
-            if (controller.signal.aborted) return;
-
-            const { status, headers } = saveError.response ?? {};
-
-            if (resolving && status === 503) {
-                const seconds = Number(headers?.['retry-after']);
-                const delay = Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 30;
-                setRetryAt(Date.now() + delay * 1000);
-                setError({ message: 'Movie import is busy. Wait before trying again.' });
-            } else if (resolving && status === 404) {
-                setError({
-                    message: 'This movie is unavailable for new reviews.',
-                    action: 'reload',
-                });
-            } else if (resolving && ![401, 403, 419].includes(status)) {
-                setError({ message: 'Unable to add this movie to the catalog. Try again.' });
-            } else {
-                setError(readSaveError(saveError));
-            }
-        } finally {
-            pending.current = null;
-            if (!controller.signal.aborted) setSaving(false);
-        }
+        const saved = await writer.save({ reviewId, rating, reviewText: text || null, source: 'form' });
+        if (!saved?.review) return;
+        setReviewId(saved.review.id);
+        setRating(saved.review.rating);
+        setReviewText(saved.review.review_text ?? '');
+        setSuccess(reviewId === null ? 'Review submitted.' : 'Review updated.');
+        onSaved?.(saved.review, saved.movieId);
     }
 
     return (
-        <form
-            aria-label="Movie review"
-            aria-busy={saving}
-            noValidate
-            onSubmit={handleSubmit}
-        >
-            {error?.message && (
-                <div className="alert alert-danger" role="alert">
-                    <p className={error.action ? 'mb-2' : 'mb-0'}>{error.message}</p>
-                    {error.action === 'login' && (
-                        <Link to="/login" state={{ from: location }}>Sign in</Link>
-                    )}
-                    {error.action === 'profile' && (
-                        <Link to="/profile?edit=1">Complete profile</Link>
-                    )}
-                    {error.action === 'reload' && (
-                        <button type="button" className="btn btn-outline-dark" onClick={onReload}>
-                            Reload movie details
-                        </button>
-                    )}
+        <form ref={formRef} className="mp-review-form" aria-label="Movie review" aria-busy={writer.saving} noValidate onSubmit={submit}>
+            <ReviewSaveNotice error={failure} onReload={onReload} retrySeconds={writer.retrySeconds} />
+            <fieldset className="mp-review-form__fields" disabled={writer.saving}>
+                <div>
+                    <p className="form-label">Rating</p>
+                    <StarRating value={rating} onChange={setRating} label="Rating" invalid={error?.rating}
+                        descriptionId={error?.rating ? id + '-rating-error' : undefined} />
+                    {error?.rating && <p id={id + '-rating-error'} className="mp-text-danger" role="alert">{error.rating}</p>}
                 </div>
-            )}
-
-            <fieldset disabled={saving}>
-
-                <fieldset
-                    className="mb-3"
-                    aria-describedby={error?.rating ? `${id}-rating-error` : undefined}
-                >
-                    <legend className="float-none w-auto fs-6 mb-1">Rating</legend>
-
-                    <div className="d-flex flex-wrap">
-                        {RATINGS.map((value) => {
-                            const starId = `${id}-rating-${value}`;
-                            const filled = value <= Number(rating);
-
-                            return (
-                                <div key={value} className="position-relative">
-                                    <input
-                                        id={starId}
-                                        className="visually-hidden review-rating-input"
-                                        type="radio"
-                                        name={`${id}-rating`}
-                                        value={value}
-                                        checked={rating === String(value)}
-                                        onChange={(event) => setRating(event.target.value)}
-                                        required
-                                        aria-invalid={Boolean(error?.rating)}
-                                    />
-                                    <label
-                                        htmlFor={starId}
-                                        className={`review-rating-star${filled ? ' is-filled' : ''}`}
-                                    >
-                                        <span aria-hidden="true">{filled ? '★' : '☆'}</span>
-                                        <span className="visually-hidden">{value} out of 5</span>
-                                    </label>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    {error?.rating && (
-                        <p id={`${id}-rating-error`} className="text-danger small mt-1" role="alert">
-                            {error.rating}
-                        </p>
-                    )}
-                </fieldset>
-                <div className="mb-3">
-                    <label htmlFor={`${id}-text`} className="form-label">
-                        Review (optional)
-                    </label>
-                    <textarea
-                        id={`${id}-text`}
-                        className="form-control"
-                        rows={4}
-                        value={reviewText}
-                        onChange={(event) => setReviewText(event.target.value)}
-                        aria-invalid={Boolean(error?.reviewText)}
-                        aria-describedby={error?.reviewText ? `${id}-text-error` : `${id}-text-help`}
-                    />
-                    <div id={`${id}-text-help`} className="form-text">
-                        Up to 2,000 characters.
-                    </div>
-                    {error?.reviewText && (
-                        <p id={`${id}-text-error`} className="text-danger small mt-1" role="alert">
-                            {error.reviewText}
-                        </p>
-                    )}
+                <div>
+                    <label htmlFor={id + '-text'} className="form-label">Review (optional)</label>
+                    <textarea id={id + '-text'} className="form-control" rows={4} value={reviewText}
+                        onChange={(event) => setReviewText(event.target.value)} aria-invalid={Boolean(error?.reviewText)}
+                        aria-describedby={error?.reviewText ? id + '-text-error' : id + '-text-help'} />
+                    <p id={id + '-text-help'} className="form-text">Up to {numberFormat.format(maxLength)} characters.</p>
+                    {error?.reviewText && <p id={id + '-text-error'} className="mp-text-danger" role="alert">{error.reviewText}</p>}
                 </div>
-
-                <div className="d-grid d-sm-flex gap-2">
-                    <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={retryAt !== null || error?.action === 'reload'}
-                    >
-                        {saving ? 'Saving…' : reviewId === null ? 'Submit review' : 'Save changes'}
+                <div className="mp-review-actions">
+                    <button type="submit" className="btn btn-primary" disabled={writer.blocked}>
+                        {writer.saving ? 'Saving…' : reviewId === null ? 'Submit review' : 'Save changes'}
                     </button>
-
-                    {onCancel && (
-                        <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
-                            Cancel edit
-                        </button>
-                    )}
+                    {onCancel && <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel edit</button>}
                 </div>
             </fieldset>
-            <div role="status" className="text-success mt-2">
-                {saving ? 'Saving your review…' : success}
-            </div>
+            {(writer.saving || success) && (
+                <p role="status" className="mp-text-success">{writer.saving ? 'Saving your review…' : success}</p>
+            )}
         </form>
     );
 }

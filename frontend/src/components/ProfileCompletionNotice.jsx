@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
+import InlineNotice from './ui/InlineNotice';
 import { completionFieldLabel } from '../utils/profileCompletion';
 
 export default function ProfileCompletionNotice({ completion, onEdit, showAction = true }) {
   if (completion?.complete !== false) return null;
 
   return (
-    <aside className="alert alert-warning text-start" role="status" aria-label="Profile completion">
+    <InlineNotice as="aside" tone="completion" className="text-start" aria-label="Profile completion">
       <h2 className="h5">Complete your profile</h2>
       <p className="mb-2">
         Some required information is missing or invalid. Update it before using
@@ -26,6 +27,6 @@ export default function ProfileCompletionNotice({ completion, onEdit, showAction
           Complete profile
         </Link>
       ))}
-    </aside>
+    </InlineNotice>
   );
 }

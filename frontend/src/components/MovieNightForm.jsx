@@ -11,7 +11,7 @@ const fields = [
     { name: 'meeting_url', label: 'Meeting link (optional)', type: 'url', maxLength: 2048 },
 ];
 
-export default function MovieNightForm({ night, onSaved, onCancel }) {
+export default function MovieNightForm({ night, onSaved, onCancel, inSheet = false }) {
     const prefix = useId();
     const mutation = useRef(null);
     const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -94,14 +94,14 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
     }
 
     return (
-        <section className="card mb-4" aria-labelledby={`${prefix}-title`}>
-            <div className="card-body">
-                <h2 className="h4" id={`${prefix}-title`}>{night ? 'Edit movie night' : 'Plan a movie night'}</h2>
+        <section className={inSheet ? undefined : "mp-night-panel mb-4"} aria-labelledby={`${prefix}-title`}>
+            <div className={inSheet ? undefined : "card-body"}>
+                <h2 className={inSheet ? "visually-hidden" : "h4"} id={`${prefix}-title`}>{night ? 'Edit movie night' : 'Plan a movie night'}</h2>
                 <p className="small text-body-secondary">Enter the date and time in your device time zone ({deviceTimezone}).</p>
                 {error && <MovieNightError error={error} message={night
                     ? 'Could not save the movie night. Please try again.'
                     : 'Could not confirm creation. Check My Movie Nights before trying again.'} />}
-                {errors.movie_night && <p role="alert" className="text-danger">{errors.movie_night.join(' ')}</p>}
+                {errors.movie_night && <p role="alert" className="mp-text-danger">{errors.movie_night.join(' ')}</p>}
                 <form noValidate onSubmit={submit}>
                     <fieldset disabled={busy}>
                         {fields.map(({ name, label, rows, ...attributes }) => {
@@ -114,7 +114,7 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
                                         value={form[name]} aria-invalid={!!errors[name]}
                                         aria-describedby={errors[name] ? `${id}-error` : undefined}
                                         onChange={(event) => setForm({ ...form, [name]: event.target.value })} />
-                                    {errors[name] && <p id={`${id}-error`} className="small text-danger mt-1" role="alert">{errors[name].join(' ')}</p>}
+                                    {errors[name] && <p id={`${id}-error`} className="small mp-text-danger mt-1" role="alert">{errors[name].join(' ')}</p>}
                                 </div>
                             );
                         })}
@@ -130,8 +130,8 @@ export default function MovieNightForm({ night, onSaved, onCancel }) {
                                 </select>
                             </div>
                         )}
-                        {errors.status && <p id={`${prefix}-status-error`} className="small text-danger" role="alert">{errors.status.join(' ')}</p>}
-                        {errors.timezone && <p className="small text-danger" role="alert">{errors.timezone.join(' ')}</p>}
+                        {errors.status && <p id={`${prefix}-status-error`} className="small mp-text-danger" role="alert">{errors.status.join(' ')}</p>}
+                        {errors.timezone && <p className="small mp-text-danger" role="alert">{errors.timezone.join(' ')}</p>}
                         <div className="d-flex flex-wrap gap-2">
                             <button type="submit" className="btn btn-primary">{busy ? 'Saving…' : 'Save movie night'}</button>
                             <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Close form</button>

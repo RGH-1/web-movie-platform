@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horror night · Movie Nights · Movie Platform</title>
+<meta name="theme-color" content="#15161C">
+<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/mp.css">
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mp-text-2);font-weight:600;font-size:.875rem;margin-bottom:var(--mp-4)}
+.back svg{transform:rotate(90deg)}
+.hero-stub{--stub-w:150px;--notch:12px;min-height:200px}
+.hero-stub .stub__main{padding:24px 28px;gap:8px}
+.hero-stub .t-h1{color:#15161C}
+.hero-stub .stub__day{font-size:3.5rem}
+.hero-stub .stub__mon{font-size:1rem}
+.hero-stub .stub__serial{font-size:.75rem}
+.hero-tools{display:flex;gap:var(--mp-2);justify-content:flex-end;margin-bottom:var(--mp-3)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--mp-7);margin-top:var(--mp-7);align-items:start}
+.field{display:flex;gap:var(--mp-2);margin-bottom:var(--mp-5)}
+.input{flex:1;height:40px;border-radius:var(--mp-r-md);border:1px solid var(--mp-rule);background:var(--mp-surface);color:var(--mp-text);padding:0 12px 0 38px;font:inherit}
+.input::placeholder{color:var(--mp-text-3)}
+.field .wrapin{position:relative;flex:1;display:flex}.field .wrapin svg{position:absolute;left:12px;top:11px;color:var(--mp-text-3)}
+.toprow{display:flex;align-items:center;gap:var(--mp-2);margin-bottom:var(--mp-4)}
+.toprow .back{margin:0 auto 0 0}
+.cand .btn{width:100%}
+.cand{display:grid;grid-template-columns:48px minmax(0,1fr) 220px 124px;gap:var(--mp-4);align-items:center;padding:var(--mp-3) 0;border-top:1px solid var(--mp-rule)}
+.cand .poster__frame{width:48px}
+.cand b{display:block;font-weight:600}.cand small{color:var(--mp-text-3);font-size:.8125rem}
+.bar{height:8px;border-radius:999px;background:var(--mp-raised);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--mp-rose)}
+.votes{display:flex;justify-content:space-between;font-size:.8125rem;color:var(--mp-text-2);margin-bottom:6px}
+.leader{color:var(--mp-rose);font-weight:700}
+.finalize{display:flex;align-items:center;gap:var(--mp-4);margin-top:var(--mp-5);padding:var(--mp-4);border-radius:var(--mp-r-lg);background:var(--mp-surface);border:1px solid var(--mp-rule)}
+.finalize .btn{margin-left:auto}
+.guests h3{font-size:.875rem;font-weight:700;margin:var(--mp-5) 0 var(--mp-2);color:var(--mp-text-2)}
+.guests li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.9375rem}
+.guests li .pill{margin-left:auto}
+.mine{--stub-w:84px;min-height:0;margin-bottom:var(--mp-4)}
+.mine .stub__main{padding:10px 14px}
+@media (max-width:991px){.body{grid-template-columns:1fr}.cand{grid-template-columns:48px minmax(0,1fr) 112px}.cand .tally{grid-column:2/4}.hero-stub{--stub-w:96px}.hero-stub .stub__day{font-size:2.25rem}.hero-stub .stub__main{padding:16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell">
+  <div class="wrap">
+    <a class="wordmark" href="home.html"><i aria-hidden="true"></i>Movie Platform</a>
+    <nav class="nav" aria-label="Main">
+      <a href="home.html">Home</a><a href="#">Discover</a><a href="my-movies.html">My Movies</a><a href="#">Lists</a>
+      <a href="movie-night.html" aria-current="page">Movie Nights <span class="count" aria-label="1 pending invitation">1</span></a><a href="#">Following</a>
+    </nav>
+    <form class="shell-search" role="search"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="q">Search</label><input id="q" type="search" placeholder="Search titles…" autocomplete="off"></form>
+    <button class="mobile-search" type="button" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <span class="avatar av-1" role="img" aria-label="Rana G., account menu">RG</span>
+  </div>
+</header>
+
+<main id="main" class="wrap page">
+  <div class="toprow"><a class="back" href="#"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-chevron"/></svg>Movie Nights</a><button class="btn btn-secondary btn-sm" type="button">Edit night</button><button class="btn btn-quiet btn-sm" type="button" aria-label="More actions"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+  <article class="stub stub--rose on-stock hero-stub" aria-labelledby="night">
+    <div class="stub__main">
+      <h1 class="t-h1" id="night">Horror night</h1>
+      <p class="stub__meta" style="font-size:1rem">Friday 27 November, 20:00 (Asia/Beirut) · Rana's place, Hamra</p>
+      <p class="stub__meta">You're hosting · 4 going · 2 waiting to reply</p>
+      <div class="stub__actions"><span class="pill pill-dot">Voting open</span></div>
+      <div class="stub__actions"><button class="btn btn-sm btn-on-stock" type="button"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-calendar"/></svg>Add to calendar</button><a class="btn btn-sm btn-on-stock btn-secondary" href="#"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-play"/></svg>Open watch room</a></div>
+    </div>
+    <div class="stub__block"><span class="stub__mon">NOV</span><span class="stub__day">27</span><span class="visually-hidden">Friday 27 November</span><span class="stub__serial" aria-hidden="true">No. 000128</span></div>
+  </article>
+
+  <div class="body">
+    <section aria-labelledby="vote">
+      <div class="section-head"><h2 class="t-h2" id="vote">Pick the film</h2><span class="t-small c-3">9 votes from 5 people</span></div>
+      <form class="field" role="search"><div class="wrapin"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="prop">Propose a movie</label><input class="input" id="prop" placeholder="Propose a movie from the catalog…" autocomplete="off"></div><button class="btn btn-secondary" type="submit">Propose</button></form>
+
+      <article class="stub stub--rose on-stock mine" aria-label="Your vote"><div class="stub__main"><p class="stub__meta">Your vote</p><h3 class="t-h3">Hereditary</h3></div><div class="stub__block"><span class="stub__state">Voted</span><span class="stub__serial" aria-hidden="true">No. 000417</span></div></article>
+
+      <div role="list">
+        <div class="cand" role="listitem"><div class="poster__frame" style="--pc:#4A2A22"><div class="poster__art" aria-hidden="true"></div></div><div><b>Hereditary</b><small>2018 · proposed by Omar</small></div><div class="tally"><div class="votes"><span class="leader">Leading</span><span>5 votes</span></div><div class="bar"><i style="width:56%"></i></div></div><button class="btn btn-secondary btn-sm" type="button" aria-pressed="true"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-check"/></svg>Your vote</button></div>
+        <div class="cand" role="listitem"><div class="poster__frame" style="--pc:#24323F"><div class="poster__art" aria-hidden="true"></div></div><div><b>The Thing</b><small>1982 · proposed by Maya</small></div><div class="tally"><div class="votes"><span></span><span>3 votes</span></div><div class="bar"><i style="width:33%"></i></div></div><button class="btn btn-secondary btn-sm" type="button">Vote</button></div>
+        <div class="cand" role="listitem"><div class="poster__frame" style="--pc:#3B3F2A"><div class="poster__art" aria-hidden="true"></div></div><div><b>Get Out</b><small>2017 · proposed by you</small></div><div class="tally"><div class="votes"><span></span><span>1 vote</span></div><div class="bar"><i style="width:11%"></i></div></div><button class="btn btn-secondary btn-sm" type="button">Vote</button></div>
+        <div class="cand" role="listitem"><div class="poster__frame" style="--pc:#4E2342"><div class="poster__art" aria-hidden="true"></div></div><div><b>Weapons</b><small>2025 · proposed by Karim</small></div><div class="tally"><div class="votes"><span></span><span>0 votes</span></div><div class="bar"><i style="width:0"></i></div></div><button class="btn btn-secondary btn-sm" type="button">Vote</button></div>
+      </div>
+      <div class="finalize"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg><p><b>Hereditary</b> is leading with 5 of 9 votes. Finalizing closes voting for everyone.</p><button class="btn btn-primary" type="button">Finalize Hereditary</button></div>
+    </section>
+
+    <aside class="panel guests" aria-labelledby="guests">
+      <h2 class="t-h3" id="guests">Guests</h2>
+      <form class="field" style="margin:var(--mp-3) 0 0"><label class="visually-hidden" for="inv">Invite someone you follow</label><select id="inv" class="input" style="padding-left:12px"><option>Invite someone you follow…</option><option>Nour</option><option>Jad</option></select><button class="btn btn-secondary" type="submit">Invite</button></form>
+      <h3>Going (4)</h3>
+      <ul><li><span class="avatar av-1" style="--s:28px" aria-hidden="true">R</span>You (host)</li><li><span class="avatar av-3" style="--s:28px" aria-hidden="true">M</span>Maya</li><li><span class="avatar av-4" style="--s:28px" aria-hidden="true">O</span>Omar</li><li><span class="avatar av-5" style="--s:28px" aria-hidden="true">K</span>Karim</li></ul>
+      <h3>Waiting to reply (2)</h3>
+      <ul><li><span class="avatar av-2" style="--s:28px" aria-hidden="true">L</span>Lea<span class="pill">Invited Tue</span></li><li><span class="avatar av-4" style="--s:28px" aria-hidden="true">S</span>Sami<span class="pill">Invited Wed</span></li></ul>
+      <h3>Can't make it (1)</h3>
+      <ul><li><span class="avatar av-3" style="--s:28px" aria-hidden="true">H</span>Hadi</li></ul>
+      <button class="btn btn-quiet btn-sm" type="button" style="margin-top:var(--mp-4)"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-link"/></svg>Copy invite link</button>
+    </aside>
+  </div>
+</main>
+<footer class="footer"><div class="wrap"><span>Movie data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span><span>Sample page: guests, votes and the event are illustrative.</span></div></footer>
+<nav class="mobile-tabs" aria-label="Main">
+  <a href="home.html"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg>Discover</a>
+  <a href="my-movies.html"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>My Movies</a>
+  <a href="movie-night.html" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg>Nights</a>
+  <a href="#"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>You</a>
+</nav>
+<script src="assets/samples.js"></script>
+</body>
+</html>

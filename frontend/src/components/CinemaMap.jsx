@@ -12,13 +12,16 @@ const cinemaIcon = L.icon({
     popupAnchor: [0, -38],
 });
 
-export default function CinemaMap({ latitude, longitude, cinemas }) {
+export default function CinemaMap({ latitude, longitude, cinemas, selectedId, onSelect, visible }) {
     const container = useRef(null);
+    const mapRef = useRef(null);
+    const markers = useRef(new Map());
 
     useEffect(() => {
         const center = [latitude, longitude];
         const map = L.map(container.current).setView(center, 12);
 
+        mapRef.current = map;
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: [
@@ -34,29 +37,52 @@ export default function CinemaMap({ latitude, longitude, cinemas }) {
             const label = document.createElement('span');
             label.textContent = cinema.name;
 
-            L.marker(position, {
+            const marker = L.marker(position, {
                 icon: cinemaIcon,
                 alt: cinema.name,
                 title: cinema.name,
             }).addTo(map).bindPopup(label);
 
+            marker.on("click", () => onSelect?.(cinema.id));
+            markers.current.set(cinema.id, marker);
             bounds.extend(position);
         }
 
-        if (cinemas.length > 0) {
+        let hasFitted = false;
+        function fitVisibleMap() {
+            if (map.getContainer().clientWidth === 0) return;
+            map.invalidateSize();
+            if (hasFitted || cinemas.length === 0) return;
             map.fitBounds(bounds, { padding: [24, 24], maxZoom: 15 });
+            hasFitted = true;
         }
 
-        return () => map.remove();
-    }, [latitude, longitude, cinemas]);
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitVisibleMap);
+        observer?.observe(map.getContainer());
+        fitVisibleMap();
+
+        const currentMarkers = markers.current;
+        return () => {
+            observer?.disconnect();
+            currentMarkers.clear();
+            mapRef.current = null;
+            map.remove();
+        };
+    }, [latitude, longitude, cinemas, onSelect]);
+
+    useEffect(() => {
+        const marker = markers.current.get(selectedId);
+        if (!marker) return;
+        mapRef.current?.invalidateSize();
+        marker.openPopup();
+    }, [selectedId, visible, cinemas]);
 
     return (
         <div
             ref={container}
             role="region"
             aria-label="Nearby cinemas map"
-            className="rounded border"
-            style={{ height: 'clamp(280px, 50vh, 480px)' }}
+            className="rounded border mp-cinema-map"
         />
     );
 }
