@@ -128,3 +128,10 @@ input, textarea {
 
 .mp-pagination { max-width: 260px; }
 .mp-pagination svg { stroke-width: 1.5; }
+
+/* Disclosures use a drawn chevron (.mp-disclosure-icon), never the browser's default triangle. */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.mp-disclosure-icon { vertical-align: -2px; transition: transform var(--mp-fast) var(--mp-ease); }
+details[open] > summary .mp-disclosure-icon { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .mp-disclosure-icon { transition: none; } }

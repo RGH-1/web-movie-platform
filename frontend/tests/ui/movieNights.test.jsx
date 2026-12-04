@@ -462,7 +462,7 @@ it('shows the invitation inbox, updates RSVP history, and refreshes My Events', 
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Invitations (1)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: /^Invitations\s*1\s*pending$/ }));
     expect(await screen.findByRole('heading', { name: 'Inbox movie night' })).toBeInTheDocument();
     expect(screen.getByText('Invited by Morgan')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
@@ -479,7 +479,7 @@ it('keeps cancelled invitations visible but read-only in invitation history', as
         throw new Error(`Unexpected request: ${config.method} ${config.url}`);
     };
     open();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Invitations (0)' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Invitations' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Declined' }));
     expect(await screen.findByText('Event: Cancelled (read-only)')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();

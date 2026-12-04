@@ -113,7 +113,7 @@ describe("MyMoviesPage", () => {
         await screen.findByRole("heading", { name: "Zodiac" });
         expect(getMyMovies).toHaveBeenCalledWith("watched", 1, 12);
         expect(await screen.findByRole("img", { name: "Your rating: 4 out of 5" })).toBeInTheDocument();
-        expect(screen.getByRole("tab", { name: "Watched History" })).toHaveTextContent("(11)");
+        expect(screen.getByRole("tab", { name: "Watched" })).toHaveTextContent("(11)");
         expect(screen.getByRole("tab", { name: "Watchlist" })).toHaveTextContent("(18)");
         const watchedTitles = () => screen.getAllByRole("heading", { level: 3 })
             .map((heading) => heading.textContent);
@@ -133,7 +133,7 @@ describe("MyMoviesPage", () => {
         renderPage();
 
         expect(
-            screen.getByText("Loading your watchlist..."),
+            screen.getByText("Loading your watchlist…"),
         ).toBeInTheDocument();
 
         await act(async () => {
@@ -159,7 +159,7 @@ describe("MyMoviesPage", () => {
         ).toBeInTheDocument();
 
         const links = screen.getAllByRole("link", {
-            name: "Discover Movies",
+            name: "Discover movies",
         });
 
         expect(links).toHaveLength(2);
@@ -200,7 +200,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -385,7 +385,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -548,7 +548,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 
@@ -671,7 +671,7 @@ describe("MyMoviesPage", () => {
 
         await user.click(
             screen.getByRole("tab", {
-                name: "Watched History",
+                name: "Watched",
             }),
         );
 

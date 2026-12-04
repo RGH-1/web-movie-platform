@@ -1,6 +1,6 @@
 const serialFormat = new Intl.NumberFormat(undefined, { minimumIntegerDigits: 6, useGrouping: false });
 
-export default function Stub({ title, tone = 'neutral', date, timeZone, entityId, children, actions, block, responding }) {
+export default function Stub({ title, tone = 'neutral', date, timeZone, entityId, children, actions, block, responding, headingAs: Heading = 'h3' }) {
     const day = date && new Date(date);
     const hasDate = day && Number.isFinite(day.getTime());
     const dateOptions = { timeZone };
@@ -9,7 +9,7 @@ export default function Stub({ title, tone = 'neutral', date, timeZone, entityId
     return (
         <article className="mp-stub" data-tone={tone} data-torn={responding || undefined}>
             <div className="mp-stub__main">
-                <h3>{title}</h3>
+                <Heading>{title}</Heading>
                 {children}
                 {actions && <div className="mp-stub__actions">{actions}</div>}
             </div>

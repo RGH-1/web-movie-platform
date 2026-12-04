@@ -1,5 +1,6 @@
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx';
 import InlineNotice from '../components/ui/InlineNotice';
+import EmptyState from '../components/ui/EmptyState';
 import ListCover, { ListsNav } from '../components/ListCover';
 import Sheet from '../components/ui/Sheet';
 import Skeleton from '../components/ui/Skeleton';
@@ -153,8 +154,8 @@ export default function MyListsPage() {
     return (
         <main className="container py-4 py-md-5 text-start" aria-labelledby="lists-heading">
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                <h1 id="lists-heading" className="h2 mb-0">My Lists</h1>
-                <button type="button" className="btn btn-primary" disabled={busy || loading || writeBlocked}
+                <h1 id="lists-heading" className="h2 mb-0">Lists</h1>
+                <button type="button" className={`btn ${result?.data.length === 0 ? 'btn-outline-secondary' : 'btn-primary'}`} disabled={busy || loading || writeBlocked}
                     onClick={() => openForm()} aria-label="Create list">New list</button>
             </div>
             <ListsNav />
@@ -188,18 +189,20 @@ export default function MyListsPage() {
                                     <label htmlFor="list-public" className="form-check-label">Public - other signed-in users can view this list</label>
                                     {errors.is_public && <p className="mp-text-danger" role="alert">{errors.is_public.join(' ')}</p>}
                                 </div>
-                                <button type="submit" className="btn btn-primary me-2">{busy ? 'Saving...' : 'Save list'}</button>
+                                <button type="submit" className="btn btn-primary me-2">{busy ? 'Saving…' : 'Save list'}</button>
                                 <button type="button" className="btn btn-outline-secondary" onClick={() => setEditing(null)}>Cancel</button>
                             </fieldset>
                         </form>
                 </Sheet>
             )}
-            {loading && <Skeleton label="Loading your lists..." count={3} />}
+            {loading && <Skeleton label="Loading your lists…" count={3} />}
             {!loading && !result && error && <button type="button" className="btn btn-outline-secondary mb-3"
                 onClick={() => { setError(''); reload(); }}>Try again</button>}
             {!loading && result && (
                 <>
-                    {result.data.length === 0 && <InlineNotice tone="info" role="status">You have no lists yet. Create your first list.</InlineNotice>}
+                    {result.data.length === 0 && <EmptyState heading="You have no lists yet"
+                        description="Collect films you want to remember or share, and make a list public when you're ready."
+                        action={<button type="button" className="btn btn-primary" disabled={busy || writeBlocked} onClick={() => openForm()}>Create your first list</button>} />}
                     <div className="row g-3">
                         {result.data.map((list) => (
                             <div key={list.id} className="col-12 col-md-6 col-lg-4">

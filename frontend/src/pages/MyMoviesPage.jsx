@@ -180,7 +180,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh, sort, onTot
     }
 
     if (!result) {
-        const label = filter === "watchlist" ? "Loading your watchlist..." : "Loading your watched history...";
+        const label = filter === "watchlist" ? "Loading your watchlist…" : "Loading your watched history…";
         return <Skeleton variant={filter === "watchlist" ? "poster" : "row"} count={4} label={label} />;
     }
 
@@ -222,7 +222,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh, sort, onTot
                 <div key={entry.movie_id}>
                     <PosterCard movie={movie} actions={actions} />
                     {!path && <div className="d-flex gap-2">{actions}</div>}
-                    {saving && <p role="status">Saving...</p>}
+                    {saving && <p role="status">Saving…</p>}
                 </div>
             );
         }
@@ -244,7 +244,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh, sort, onTot
                     </div>
                     {Number.isInteger(rating) && <RatingStars value={rating} label="Your rating" />}
                     {rating === null && <p>Not rated yet</p>}
-                    {saving && <p role="status">Saving...</p>}
+                    {saving && <p role="status">Saving…</p>}
                 </Stub>
             </li>
         );
@@ -265,7 +265,7 @@ function MyMoviesCollection({ filter, page, onPageChange, onRefresh, sort, onTot
                     description={isWatchlist
                         ? "Save films from Discover or any title page."
                         : "Mark a film as watched to start your history."}
-                    action={<Link to="/movies" className="btn btn-primary">Discover Movies</Link>}
+                    action={<Link to="/movies" className="btn btn-primary">Discover movies</Link>}
                 />
             ) : isWatchlist ? (
                 <PosterGrid label="Watchlist films">{entries.map(renderEntry)}</PosterGrid>
@@ -355,7 +355,7 @@ export default function MyMoviesPage() {
                 <h1 className="mb-0">My Movies</h1>
 
                 <Link to="/movies" className="btn btn-outline-primary">
-                    Discover Movies
+                    Discover movies
                 </Link>
             </div>
 
@@ -365,7 +365,7 @@ export default function MyMoviesPage() {
                     label="Movie collections"
                     tabs={[
                         { value: "watchlist", label: <>Watchlist{totals.watchlist !== undefined && <span aria-hidden="true"> ({totals.watchlist})</span>}</> },
-                        { value: "watched", label: <>Watched History{totals.watched !== undefined && <span aria-hidden="true"> ({totals.watched})</span>}</> },
+                        { value: "watched", label: <>Watched{totals.watched !== undefined && <span aria-hidden="true"> ({totals.watched})</span>}</> },
                     ]}
                     active={filter}
                     onChange={changeTab}

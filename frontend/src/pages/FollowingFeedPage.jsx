@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import InlineNotice from '../components/ui/InlineNotice';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { LuLayers, LuMessageSquare, LuStar } from 'react-icons/lu';
+import EmptyState from '../components/ui/EmptyState';
 import PersonAvatar from '../components/PersonAvatar';
 import Skeleton from '../components/ui/Skeleton';
 import { RatingStars } from '../components/ui/StarRating';
@@ -99,7 +100,9 @@ export default function FollowingFeedPage() {
       )}
       {result.items && (
         <>
-          {result.items.length === 0 && <div><p role="status">Follow people to see what they watch.</p><Link to="/lists/public">Find people</Link></div>}
+          {result.items.length === 0 && <EmptyState heading="Nothing here yet"
+                description="Follow people to see what they watch."
+                action={<Link to="/lists/public" className="btn btn-primary">Find people</Link>} />}
           {result.items.length > 0 && (
             <ul className="list-unstyled d-grid gap-3 mb-0" role="list">
               {result.items.map(({ type, target_id, author, timestamp, metadata }) => {

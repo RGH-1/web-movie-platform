@@ -129,7 +129,7 @@ export default function WatchRoomPage() {
         <main className="container-fluid mp-watch-room text-start">
           <header className="mp-room-bar">
             <Link className="btn btn-outline-secondary" to={`/movie-nights/${nightId}`}>Back to movie night</Link>
-            <h1 className="h4 mb-0">Watch Room: {night.title}</h1>
+            <h1 className="h4 mb-0">Watch room: {night.title}</h1>
             <span className="mp-room-connection" data-connection={connection} role="status"
                 title={connection === "live" ? "Live chat connected." : undefined}>{connectionLabel}</span>
             {night.viewer_role === "organizer" && assets && (
