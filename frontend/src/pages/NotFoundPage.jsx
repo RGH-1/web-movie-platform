@@ -11,8 +11,8 @@ export default function NotFoundPage() {
 
     return (
         <main className="container py-5 text-start">
-            <p className="text-body-secondary mb-2">Page not found</p>
             <h1 className="mp-not-found__title">This page isn't playing.</h1>
+            <p className="text-body-secondary mb-4">We couldn't find that page. Search for a title or head back home.</p>
             <form className="mp-not-found__search mb-4" onSubmit={search}>
                 <label htmlFor="not-found-query" className="form-label">Search for a title</label>
                 <div className="input-group">

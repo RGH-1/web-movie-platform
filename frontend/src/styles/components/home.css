@@ -62,6 +62,9 @@
   text-wrap: balance;
 }
 
+/* Long titles step down so the billboard keeps to about three lines. */
+.mp-home-billboard h1[data-length="long"] { font-size: clamp(2.5rem, 4.5vw, 4rem); }
+
 .mp-home-billboard__facts {
   display: flex;
   flex-wrap: wrap;

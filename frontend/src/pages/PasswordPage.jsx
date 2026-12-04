@@ -131,7 +131,7 @@ function PasswordForm({ mode }) {
               <div className={changing ? "mp-settings__content" : "mp-auth__form"}>
                 <h1 className="h2">{title}</h1>
                 <p>This manages your movie-platform password. Your Google, Facebook, or GitHub password stays with that provider.</p>
-                {loading && <Skeleton label="Loading password settings..." />}
+                {loading && <Skeleton label="Loading password settings…" />}
                 {error && <InlineNotice tone="danger" role="alert">{error}</InlineNotice>}
                 {changing && !loading && !profile && <button className="btn btn-outline-primary" onClick={() => { setLoading(true); setError(''); setAttempt(value => value + 1); }}>Try again</button>}
                 {changing && profile?.has_local_password === false && <InlineNotice tone="info" role={null}>
@@ -158,7 +158,7 @@ function PasswordForm({ mode }) {
                             </ul>}
                             <p>After saving, your movie-platform sessions will be signed out. Social login remains available.</p>
                         </>}
-                        <button type="submit" className="btn btn-primary">{busy ? 'Submitting...' : changing ? 'Change password' : resetting ? 'Save app password' : settingUp ? 'Send setup link' : 'Send reset link'}</button>
+                        <button type="submit" className="btn btn-primary">{busy ? 'Submitting…' : changing ? 'Change password' : resetting ? 'Save app password' : settingUp ? 'Send setup link' : 'Send reset link'}</button>
                     </fieldset>
                 </div></form>}
                 {retryAt && <p role="status">Please wait. The form will become available automatically.</p>}

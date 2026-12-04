@@ -104,7 +104,7 @@ function ListDetails({ listId }) {
         <main className="container py-4 py-md-5 text-start">
             <Link className="btn btn-outline-secondary mb-3" to="/my-lists">Back to My Lists</Link>
             {missing ? <InlineNotice tone="warning" className="mt-3" role="alert">This list is private or no longer exists.</InlineNotice> : <>
-                {loading && <Skeleton label="Loading list..." count={3} />}
+                {loading && <Skeleton label="Loading list…" count={3} />}
                 {error && <InlineNotice tone="danger" className="mt-3" role="alert">{error}</InlineNotice>}
                 {success && <InlineNotice tone="success" className="mt-3" role="status">{success}</InlineNotice>}
                 {!loading && !result && error && <button type="button" className="btn btn-outline-secondary my-3" disabled={busy !== null} onClick={() => reload()}>Refresh list</button>}
@@ -138,7 +138,7 @@ function ListDetails({ listId }) {
                             <PosterCard movie={movie} />
                             {movie.is_active === false && <p className="text-body-secondary mt-2">This movie is no longer available.</p>}
                             {owner && <button type="button" className="btn btn-sm btn-outline-secondary mp-list-film__remove" aria-label={"Remove " + movie.title + " from list"} disabled={busy !== null || (completion ?? profileCompletion)?.complete === false}
-                                onClick={() => remove(movie)}>{busy === movie.local_movie_id ? 'Removing...' : 'Remove'}</button>}
+                                onClick={() => remove(movie)}>{busy === movie.local_movie_id ? 'Removing…' : 'Remove'}</button>}
                         </div>)}
                     </PosterGrid>
                     </section>}

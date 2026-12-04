@@ -198,6 +198,25 @@
   --bs-card-cap-bg: var(--mp-raised);
 }
 
+/* Page content shares the shell's measure so its left edge lines up with the header at every width. */
+.container {
+  max-width: var(--mp-container);
+  padding-inline: var(--mp-gutter);
+}
+
+.list-group {
+  --bs-list-group-bg: var(--mp-surface);
+  --bs-list-group-color: var(--mp-text);
+  --bs-list-group-border-color: var(--mp-rule);
+  --bs-list-group-border-radius: var(--mp-r-md);
+  --bs-list-group-action-hover-bg: var(--mp-raised);
+  --bs-list-group-action-color: var(--mp-text);
+  --bs-list-group-action-hover-color: var(--mp-text);
+  --bs-list-group-active-bg: var(--mp-raised);
+  --bs-list-group-active-color: var(--mp-text);
+  --bs-list-group-active-border-color: var(--mp-rule);
+}
+
 .nav-tabs {
   --bs-nav-tabs-border-color: var(--mp-rule);
   --bs-nav-tabs-link-hover-border-color: transparent;
