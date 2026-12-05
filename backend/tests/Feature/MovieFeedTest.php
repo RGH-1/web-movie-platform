@@ -177,6 +177,25 @@ class MovieFeedTest extends TestCase
             ]);
     }
 
+    public function test_feed_pages_are_cached_but_failures_are_not(): void
+    {
+        $page = ['results' => [['id' => 7, 'title' => 'Cached']], 'total_pages' => 3, 'total_results' => 50];
+        Http::fake([
+            self::TMDB . '/movie/popular*' => Http::sequence()
+                ->push([], 500)
+                ->push($page)
+                ->push($page),
+        ]);
+
+        $this->getJson(self::API . 'popular')->assertStatus(502);
+        $this->getJson(self::API . 'popular')->assertOk()->assertJsonPath('data.0.title', 'Cached');
+        $this->getJson(self::API . 'popular')->assertOk()->assertJsonPath('data.0.title', 'Cached');
+        $this->getJson(self::API . 'popular?page=2')->assertOk();
+
+        // failure (1) + first success (2) + page 2 (3); the repeated page 1 came from cache.
+        Http::assertSentCount(3);
+    }
+
     public function test_rate_limits_return_a_retry_delay(): void
     {
         Http::fake([

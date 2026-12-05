@@ -20,6 +20,7 @@ vi.mock('../../src/services/movies', async (importOriginal) => ({
 }));
 vi.mock('../../src/services/movieStatus', async (importOriginal) => ({
     ...await importOriginal(), getMovieStatus: vi.fn(), getMyMovies: vi.fn(), updateMovieStatus: vi.fn(),
+    getWatchlistTmdbIds: vi.fn(async () => new Set()),
 }));
 vi.mock('../../src/services/reviews', async (importOriginal) => ({
     ...await importOriginal(), getMovieReviews: vi.fn(), prepareReviewWrite: vi.fn(),

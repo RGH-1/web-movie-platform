@@ -7,6 +7,8 @@ import { DEFAULT_FILTERS, readDiscoverFilters } from '../components/movie/discov
 import { readDiscoverDepth, useDiscoverMovies } from '../components/movie/useDiscoverMovies';
 import PosterCard from '../components/movie/PosterCard';
 import useBrowseWatchlist from '../components/movie/useBrowseWatchlist';
+import useHomeRequest from '../components/movie/useHomeRequest';
+import { loadWatchlist } from '../components/movie/homeData';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
 import InlineNotice from '../components/ui/InlineNotice';
@@ -153,7 +155,8 @@ function Discovery({ gate }) {
     const blockedSearch = tab === 'search' && (gate?.isGuest || queryError);
     const key = JSON.stringify([tab, tab === 'browse' ? filters : tab === 'search' ? query : null]);
     const results = useDiscoverMovies(key, depth, !invalidFilters && !blockedSearch);
-    const watchlist = useBrowseWatchlist(gate?.userId);
+    const savedWatchlist = useHomeRequest(loadWatchlist, gate?.userId);
+    const watchlist = useBrowseWatchlist(gate?.userId, savedWatchlist.data);
     const requestSignIn = gate?.requestSignIn;
     const guestSearch = tab === 'search' && gate?.isGuest && !queryError;
 

@@ -49,8 +49,8 @@ class ResolveTmdbMovieTest extends TestCase
         $this->postJson(self::RESOLVE)->assertOk()
             ->assertJsonPath('data.local_movie_id', $id);
 
-        // Details and the first resolve contact TMDB. The second resolve reuses the row.
-        Http::assertSentCount(2);
+        // Details contacts TMDB; the first resolve reuses the cached details and the second reuses the row.
+        Http::assertSentCount(1);
         $this->assertDatabaseCount('movies', 1);
 
         $reviewId = $this->postJson("/api/v1/catalog/movies/{$id}/reviews", [

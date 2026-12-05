@@ -73,6 +73,12 @@ export async function getMyMovies(filter, page = 1, perPage = 12) {
 }
 
 
+export async function getWatchlistTmdbIds({ signal } = {}) {
+    const response = await api.get("/v1/me/watchlist/tmdb-ids", { signal });
+    return new Set(response.data.data.tmdb_ids);
+}
+
+
 export async function getMovieCollectionCount(filter) {
     const response = await getMyMovies(filter, 1, 1);
     return response.meta.total;

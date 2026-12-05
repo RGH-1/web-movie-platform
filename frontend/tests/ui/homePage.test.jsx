@@ -7,7 +7,7 @@ import ToastProvider from '../../src/components/ui/ToastProvider';
 import { AuthContext } from '../../src/context/AuthContext';
 import api from '../../src/services/api';
 import { getMovieDetails, getPopularMovies, getUpcomingMovies } from '../../src/services/movies';
-import { getMyMovies, updateMovieStatus } from '../../src/services/movieStatus';
+import { getMyMovies, getWatchlistTmdbIds, updateMovieStatus } from '../../src/services/movieStatus';
 import { getMovieNights, getMyMovieNightInvitations, respondToInvitation } from '../../src/services/movieNights';
 import { getRecommendations } from '../../src/services/recommendations';
 import { prepareReviewWrite, resolveMovieForReview } from '../../src/services/reviews';
@@ -15,7 +15,9 @@ import { prepareReviewWrite, resolveMovieForReview } from '../../src/services/re
 vi.mock('../../src/services/movies', () => ({
     getMovieDetails: vi.fn(), getPopularMovies: vi.fn(), getUpcomingMovies: vi.fn(),
 }));
-vi.mock('../../src/services/movieStatus', () => ({ getMyMovies: vi.fn(), updateMovieStatus: vi.fn() }));
+vi.mock('../../src/services/movieStatus', () => ({
+    getMyMovies: vi.fn(), getWatchlistTmdbIds: vi.fn(), updateMovieStatus: vi.fn(),
+}));
 vi.mock('../../src/services/movieNights', () => ({
     getMovieNights: vi.fn(), getMyMovieNightInvitations: vi.fn(), respondToInvitation: vi.fn(),
 }));
@@ -56,6 +58,7 @@ beforeEach(() => {
         trailer: { site: 'YouTube', key: 'M7lc1UVf-VE' },
     }));
     getMyMovies.mockResolvedValue({ data: [] });
+    getWatchlistTmdbIds.mockResolvedValue(new Set());
     getMovieNights.mockResolvedValue({ data: [] });
     getMyMovieNightInvitations.mockResolvedValue({ data: [] });
     getRecommendations.mockResolvedValue({
@@ -84,6 +87,7 @@ it('shows guests a poster-led film and public rows without requesting personal d
     expect(getMovieDetails).not.toHaveBeenCalled();
     expect(getRecommendations).not.toHaveBeenCalled();
     expect(getMyMovies).not.toHaveBeenCalled();
+    expect(getWatchlistTmdbIds).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add to watchlist' }));
     const gate = screen.getByRole('dialog', { name: 'Sign in to continue' });
@@ -92,11 +96,10 @@ it('shows guests a poster-led film and public rows without requesting personal d
 });
 
 it('loads personal rows and tickets independently, and skips a watchlisted billboard candidate', async () => {
-    getMyMovies.mockImplementation(async (filter) => ({
-        data: filter === 'watchlist' ? [{ movie: featured }] : [{
-            movie_id: '110', watched_at: '2026-06-01T08:00:00Z', movie: { title: 'Last film', tmdb_id: 20 },
-        }],
-    }));
+    getWatchlistTmdbIds.mockResolvedValue(new Set([featured.tmdb_id]));
+    getMyMovies.mockResolvedValue({
+        data: [{ movie_id: '110', watched_at: '2026-06-01T08:00:00Z', movie: { title: 'Last film', tmdb_id: 20 } }],
+    });
     getMovieNights.mockResolvedValue({ data: [scheduled] });
     getMyMovieNightInvitations.mockResolvedValue({
         data: [{ id: '1', status: 'pending', movie_night_preview: { ...scheduled, id: '82', title: 'Invitation film' } }],

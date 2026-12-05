@@ -117,6 +117,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->can('delete', 'review');
 
             Route::get('/me/movies', [UserMovieStatusController::class, 'index']);
+            Route::get('/me/watchlist/tmdb-ids', [UserMovieStatusController::class, 'watchlistTmdbIds']);
 
             Route::get('/me/movie-night-invitations', [MovieNightInvitationController::class, 'inbox']);
 
