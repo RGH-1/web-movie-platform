@@ -38,6 +38,9 @@ class UserMovieStatusApiTest extends TestCase
         $this->getJson('/api/v1/me/movies?filter=watchlist')
             ->assertUnauthorized();
 
+        $this->getJson('/api/v1/me/watchlist/tmdb-ids')
+            ->assertUnauthorized();
+
         $this->getJson($this->statusUrl($movie))
             ->assertUnauthorized();
 
@@ -59,12 +62,35 @@ class UserMovieStatusApiTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath('code', 'PROFILE_INCOMPLETE');
 
+        $this->getJson('/api/v1/me/watchlist/tmdb-ids')
+            ->assertForbidden();
+
         $this->getJson($this->statusUrl($movie))
             ->assertForbidden();
 
         $this->patchJson($this->statusUrl($movie), [
             'in_watchlist' => true,
         ])->assertForbidden();
+    }
+
+    public function test_watchlist_tmdb_ids_lists_only_the_current_users_watchlisted_tmdb_movies(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+
+        $this->createStatus($user, Movie::factory()->tmdb(101)->create(), true);
+        $this->createStatus($user, Movie::factory()->tmdb(102)->create(), true);
+        $this->createStatus($user, Movie::factory()->tmdb(103)->create(), false, now());
+        $this->createStatus($user, Movie::factory()->create(), true);
+        $this->createStatus($other, Movie::factory()->tmdb(104)->create(), true);
+
+        $ids = $this->actingAs($user, 'web')
+            ->getJson('/api/v1/me/watchlist/tmdb-ids')
+            ->assertOk()
+            ->json('data.tmdb_ids');
+
+        sort($ids);
+        $this->assertSame([101, 102], $ids);
     }
 
     public function test_watchlist_returns_only_current_users_movies_with_metadata(): void

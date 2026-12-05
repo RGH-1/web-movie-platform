@@ -1,6 +1,6 @@
 import api from '../../services/api';
 import { getMovieDetails, getPopularMovies, getUpcomingMovies } from '../../services/movies';
-import { getMyMovies } from '../../services/movieStatus';
+import { getMyMovies, getWatchlistTmdbIds } from '../../services/movieStatus';
 import { getMovieNights, getMyMovieNightInvitations } from '../../services/movieNights';
 import { getRecommendations } from '../../services/recommendations';
 
@@ -16,13 +16,4 @@ export const loadActivity = async ({ signal }) => {
     return data.data;
 };
 
-export async function loadWatchlist({ signal }) {
-    const first = await getMyMovies('watchlist', 1, 50);
-    const entries = [...first.data];
-    for (let page = 2; page <= first.meta?.last_page && !signal.aborted; page += 4) {
-        const size = Math.min(4, first.meta.last_page - page + 1);
-        const batch = await Promise.all(Array.from({ length: size }, (_, offset) => getMyMovies('watchlist', page + offset, 50)));
-        entries.push(...batch.flatMap(({ data }) => data));
-    }
-    return new Set(entries.map(({ movie }) => movie.tmdb_id).filter(Boolean));
-}
+export const loadWatchlist = ({ signal }) => getWatchlistTmdbIds({ signal });

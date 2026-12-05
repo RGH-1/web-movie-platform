@@ -91,6 +91,21 @@ class UserMovieStatusController extends Controller
         ]);
     }
 
+    /** TMDB IDs in the user's watchlist, unpaginated, for "already saved?" checks on browse cards. */
+    public function watchlistTmdbIds(Request $request): JsonResponse
+    {
+        $ids = $request->user()
+            ->movieStatuses()
+            ->where('in_watchlist', true)
+            ->join('movies', 'movies.id', '=', 'user_movie_statuses.movie_id')
+            ->whereNotNull('movies.tmdb_id')
+            ->pluck('movies.tmdb_id')
+            ->map(fn ($id): int => (int) $id)
+            ->values();
+
+        return response()->json(['data' => ['tmdb_ids' => $ids]]);
+    }
+
     public function show(Request $request, string $movieId): JsonResponse
     {
         $validator = Validator::make(
