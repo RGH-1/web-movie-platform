@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\TmdbRequestException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -20,6 +21,13 @@ class TmdbService
         'release_date_desc' => 'primary_release_date.desc',
         'release_date_asc' => 'primary_release_date.asc',
     ];
+
+    // Only validated, parsed results are cached; failures throw and are never stored.
+    private const FEED_TTL_SECONDS = 1800;
+
+    private const DISCOVER_TTL_SECONDS = 600;
+
+    private const STATIC_TTL_SECONDS = 86400;
 
     private string $baseUrl;
 
@@ -96,7 +104,7 @@ class TmdbService
             }
         }
 
-        return $this->getMovieFeed('/discover/movie', (int) ($filters['page'] ?? 1), $query);
+        return $this->getMovieFeed('/discover/movie', (int) ($filters['page'] ?? 1), $query, self::DISCOVER_TTL_SECONDS);
     }
 
     /**
@@ -126,6 +134,11 @@ class TmdbService
 
     public function getMovieGenres(): array
     {
+        return Cache::remember('tmdb:v1:genres', self::STATIC_TTL_SECONDS, fn (): array => $this->fetchMovieGenres());
+    }
+
+    private function fetchMovieGenres(): array
+    {
         $response = $this->get('/genre/movie/list', ['language' => 'en-US']);
         $genres = $response->json('genres');
         if (! $response->ok() || ! is_array($genres) || ! array_is_list($genres) || $genres === []) {
@@ -143,7 +156,14 @@ class TmdbService
         return $result;
     }
 
-    private function getMovieFeed(string $endpoint, int $page, array $query = []): array
+    private function getMovieFeed(string $endpoint, int $page, array $query = [], int $ttl = self::FEED_TTL_SECONDS): array
+    {
+        $key = 'tmdb:v1:feed:'.$endpoint.':'.$page.':'.http_build_query($query);
+
+        return Cache::remember($key, $ttl, fn (): array => $this->fetchMovieFeed($endpoint, $page, $query));
+    }
+
+    private function fetchMovieFeed(string $endpoint, int $page, array $query): array
     {
         $response = $this->get($endpoint, [
             'language' => 'en-US',
@@ -257,6 +277,11 @@ class TmdbService
             );
         }
 
+        return Cache::remember('tmdb:v1:details:'.$movieId, self::STATIC_TTL_SECONDS, fn (): array => $this->fetchMovieDetails($movieId));
+    }
+
+    private function fetchMovieDetails(int $movieId): array
+    {
         $response = $this->get("/movie/{$movieId}", [
             'language' => 'en-US',
             'append_to_response' => 'credits,videos',
