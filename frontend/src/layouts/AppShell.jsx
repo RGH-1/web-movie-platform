@@ -7,6 +7,7 @@ import {
     LuCompass,
     LuHouse,
     LuSearch,
+    LuSparkles,
     LuUser,
     LuX,
 } from 'react-icons/lu';
@@ -284,7 +285,12 @@ export default function AppShell() {
                     </nav>
                     <ShellSearch key={location.pathname} />
                     {isAuthenticated ? (
-                        <AccountMenu key={location.key} user={user} signOut={signOut} />
+                        <div className="mp-shell__member-actions">
+                            <NavLink className="mp-shell__chat-link" to="/ai-chat">
+                                <LuSparkles aria-hidden="true" /> AI Chat
+                            </NavLink>
+                            <AccountMenu key={location.key} user={user} signOut={signOut} />
+                        </div>
                     ) : !loading && (
                         <div className="mp-shell__guest">
                             <Link className="mp-shell__guest-signin" to="/login">Sign in</Link>

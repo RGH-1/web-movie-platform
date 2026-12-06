@@ -40,6 +40,11 @@ return [
         'token' => env('TMDB_API_READ_TOKEN'),
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+    ],
+
     'azure_language' => [
         'endpoint' => env('AZURE_LANGUAGE_ENDPOINT'),
         'key' => env('AZURE_LANGUAGE_KEY'),

@@ -85,18 +85,60 @@ class TmdbService
     public function discoverMovies(array $filters = []): array
     {
         $sort = $filters['sort_by'] ?? 'popularity_desc';
-        if (! isset(self::DISCOVERY_SORTS[$sort])) {
+        $providerSort = $sort === 'vote_count_desc' ? 'vote_count.desc' : (self::DISCOVERY_SORTS[$sort] ?? null);
+        if ($providerSort === null) {
             throw new InvalidArgumentException('Unsupported movie sort option.');
         }
 
-        $query = ['sort_by' => self::DISCOVERY_SORTS[$sort]];
-        foreach (['genre_id' => 'with_genres', 'year' => 'primary_release_year', 'min_rating' => 'vote_average.gte'] as $input => $parameter) {
+        $query = ['sort_by' => $providerSort];
+        foreach ([
+            'genre_id' => 'with_genres',
+            'actor_id' => 'with_cast',
+            'director_id' => 'with_crew',
+            'year' => 'primary_release_year',
+            'min_rating' => 'vote_average.gte',
+            'excluded_genre_id' => 'without_genres',
+            'max_runtime' => 'with_runtime.lte',
+            'released_by' => 'primary_release_date.lte',
+            'keyword_id' => 'with_keywords',
+        ] as $input => $parameter) {
             if (array_key_exists($input, $filters)) {
                 $query[$parameter] = $filters[$input];
             }
         }
+        if (isset($filters['genre_ids'])) {
+            $query['with_genres'] = implode(',', $filters['genre_ids']);
+        }
+        $fromDate = $filters['from_date'] ?? '';
+        if (isset($filters['from_year'])) {
+            $fromDate = max($fromDate, sprintf('%04d-01-01', $filters['from_year']));
+        }
+        if ($fromDate !== '') {
+            $query['primary_release_date.gte'] = $fromDate;
+        }
 
         return $this->getMovieFeed('/discover/movie', (int) ($filters['page'] ?? 1), $query);
+    }
+
+    public function findPersonId(string $name): ?int
+    {
+        $people = $this->get('/search/person', ['query' => $name, 'include_adult' => false])->json('results', []);
+        $matches = array_filter($people, fn ($person) => is_int($person['id'] ?? null)
+            && $person['id'] > 0 && is_string($person['name'] ?? null)
+            && mb_strtolower($person['name']) === mb_strtolower($name));
+
+        usort($matches, fn ($a, $b) => ($b['popularity'] ?? 0) <=> ($a['popularity'] ?? 0));
+        if (isset($matches[1]) && ($matches[0]['popularity'] ?? 0) <= 2 * ($matches[1]['popularity'] ?? 0)) {
+            return null;
+        }
+
+        return $matches[0]['id'] ?? null;
+    }
+
+    public function directedMovieIds(int $personId): array
+    {
+        $credits = $this->get("/person/{$personId}/movie_credits")->json('crew', []);
+        return array_column(array_filter($credits, fn ($credit) => ($credit['job'] ?? null) === 'Director'), 'id');
     }
 
     /**
