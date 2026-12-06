@@ -10,6 +10,7 @@ use App\Http\Controllers\FollowController;
 use App\Http\Controllers\FollowingFeedController;
 use App\Http\Controllers\LocalMovieDetailsController;
 use App\Http\Controllers\MovieDetailsController;
+use App\Http\Controllers\MovieChatController;
 use App\Http\Controllers\MovieFeedController;
 use App\Http\Controllers\MovieListController;
 use App\Http\Controllers\MovieSearchController;
@@ -96,6 +97,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('profile.complete')->group(function () {
             Route::get('/recommendations', [RecommendationController::class, 'index'])->middleware('throttle:recommendations');
             Route::get('/recommendations/city', [RecommendationController::class, 'city'])->middleware('throttle:10,1,recommendation-city');
+            Route::post('/recommendations/chat', MovieChatController::class)->middleware('throttle:6,1,movie-chat');
             Route::post('/lists', [MovieListController::class, 'store']);
             Route::patch('/lists/{listId}', [MovieListController::class, 'update']);
             Route::delete('/lists/{listId}', [MovieListController::class, 'destroy']);

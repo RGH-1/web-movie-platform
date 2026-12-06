@@ -32,6 +32,7 @@ const AdminMoviesPage = lazy(() => import("./pages/AdminMoviesPage.jsx"));
 const AdminReviewsPage = lazy(() => import("./pages/AdminReviewsPage.jsx"));
 const NearbyCinemasPage = lazy(() => import("./pages/NearbyCinemasPage.jsx"));
 const WatchRoomPage = lazy(() => import("./pages/WatchRoomPage.jsx"));
+const MovieChatPage = lazy(() => import("./pages/MovieChatPage.jsx"));
 
 const DevelopmentDiagnostics = import.meta.env.DEV ? lazy(() => import("./pages/DevelopmentDiagnostics.jsx")) : null;
 function App() {
@@ -76,6 +77,7 @@ function App() {
                         path="/recommendations"
                         element={<RecommendationsPage />}
                     />
+                    <Route path="/ai-chat" element={<MovieChatPage />} />
                     <Route path="/cinemas/nearby" element={<NearbyCinemasPage />} />
                     <Route path="/profile" element={<ProfilePage />} />
                     <Route
