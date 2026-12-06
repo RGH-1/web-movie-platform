@@ -415,7 +415,7 @@ describe('completion guidance', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Your profile was saved.');
     expect(screen.queryByRole('heading', { name: 'Complete your profile' })).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Current location')).toHaveTextContent(/^\/profile$/);
+    await waitFor(() => expect(screen.getByLabelText('Current location')).toHaveTextContent(/^\/profile$/));
   });
 
   it('keeps optional fields optional and does not invent a completion warning', async () => {
